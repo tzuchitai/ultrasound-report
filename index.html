@@ -584,7 +584,7 @@ const CARD=[
   G('v3',['左心室收縮功能正常[，FS {fs}%]','左心室收縮功能下降[，FS {fs}%]','左心室收縮功能亢進[，FS {fs}%]']),
   G('v4',['舒張功能未見明顯異常[（E/A {ea}）]','E/A 倒置，提示左心室鬆弛異常[（E/A {ea}）]','E/A 升高呈限制性充填型態[（E/A {ea}）]'],-1),
   G('v5',['未見收縮期二尖瓣前葉前移（SAM）','可見 SAM 合併左心室流出道動態阻塞[，流速 {av} m/s]'],0,CAT)],
-  lib:['左心室呈球形化','左心室壁不對稱性增厚，以室中隔基部為主','乳頭肌肥大','左心室壁局部變薄且運動減少','可見左心室假腱索（臨床意義不明）','心內膜可見高回音，需考慮限制型心肌病變','EPSS 增加，提示收縮功能下降','左心室容積負荷增加']},
+  lib:['左心室呈球形化','左心室壁不對稱性增厚，以室中隔基部為主','左心室壁對稱性增厚，需先排除全身性高血壓、甲狀腺機能亢進、肢端肥大症等擬表型','室中隔基部局部增厚、左心房不大，可能為老化變化，需與 B1 期 HCM 區分','檢查時心跳偏快，左心室壁厚度可能被高估（假性增厚）','左心室收縮功能下降合併局部室壁變薄，需考慮末期 HCM（與 DCM 表型重疊）','乳頭肌肥大','左心室壁局部變薄且運動減少','可見左心室假腱索（臨床意義不明）','心內膜可見高回音，需考慮限制型心肌病變','EPSS 增加，提示收縮功能下降','左心室容積負荷增加']},
  {id:'rh',title:'右心與三尖瓣',items:[
   G('r1',['未見明顯三尖瓣逆流','可見輕度三尖瓣逆流[，TR Vmax {tr} m/s]','可見中度三尖瓣逆流[，TR Vmax {tr} m/s，估計壓力差 {trpg} mmHg]','可見嚴重三尖瓣逆流[，TR Vmax {tr} m/s，估計壓力差 {trpg} mmHg]']),
   G('r2',['右心房與右心室大小在可接受範圍內','右心房擴張','右心室擴張','右心房與右心室擴張']),
@@ -604,7 +604,7 @@ const CARD=[
   lib:['心包膜積液合併右心房舒張期塌陷','右心房／右心耳可見腫塊，需考慮血管肉瘤','心基部可見腫塊，需考慮化學受體瘤','檢查過程中可見心律不整']},
 ];
 const DISEASE={[DOG]:['','黏液樣二尖瓣疾病 (MMVD)','擴張型心肌病 (DCM)','肺動脈瓣狹窄 (PS)','主動脈瓣下狹窄 (SAS)','開放性動脈導管 (PDA)','肺高壓 (PH)','心包膜積液'],
- [CAT]:['','肥厚型心肌病 (HCM) 表型','限制型心肌病 (RCM) 表型','擴張型心肌病 (DCM) 表型','未分類型心肌病 (NCM) 表型','甲狀腺機能亢進相關心肌變化','高血壓相關心肌肥厚']};
+ [CAT]:['','肥厚型心肌病 (HCM) 表型','限制型心肌病 (RCM) 表型','擴張型心肌病 (DCM) 表型','非特異性心肌病 (NSCM) 表型','致心律不整性右心室心肌病 (ARVC) 表型','暫時性心肌增厚 (TMT)','甲狀腺機能亢進相關心肌變化','高血壓相關心肌肥厚','肢端肥大症相關心肌肥厚']};
 const ECG_LIB=['竇性心律','竇性心律不整','竇性心搏過速','竇性心搏過緩','偶發心房早期收縮','偶發心室早期收縮','心房顫動','一度房室傳導阻滯','平均電軸在正常範圍'];
 const XR_LIB=['心臟輪廓大小在正常範圍','左心房明顯擴張','心臟整體擴大','右心擴大','肺靜脈擴張','右後肺部間質影像輕微增加','可見肺水腫影像','未見明顯肺水腫影像','未見明顯胸膜腔積液','氣管受壓上抬','支氣管影像增加','肝臟邊緣較鈍'];
 const NOTE_LIB=['如有呼吸次數變快、運動不耐、黏膜偏白，後腳無力等，請儘早回診','請在家記錄睡眠呼吸次數，每分鐘超過 30 次請回診','請依指示按時給藥，勿自行停藥'];
@@ -612,6 +612,7 @@ const REFS={
  mmvd:{short:'ACVIM 2019 MMVD 共識',full:'Keene BW, et al. ACVIM consensus guidelines for the diagnosis and treatment of myxomatous mitral valve disease in dogs. J Vet Intern Med. 2019;33:1127-1140.',sp:DOG},
  ph:{short:'ACVIM 2020 犬肺高壓共識',full:'Reinero C, et al. ACVIM consensus statement guidelines for the diagnosis, classification, treatment, and monitoring of pulmonary hypertension in dogs. J Vet Intern Med. 2020;34:549-573.',sp:DOG},
  fcm:{short:'ACVIM 2020 貓心肌病共識',full:'Luis Fuentes V, et al. ACVIM consensus statement guidelines for the classification, diagnosis, and management of cardiomyopathies in cats. J Vet Intern Med. 2020;34:1062-1077.',sp:CAT},
+ cote:{short:'Côté 2026 FASAVA 貓心臟講座',full:'Côté E. Feline heart disease: introduction and classification; Feline cardiomyopathies: diagnosis; Feline cardiomyopathies: treatment. FASAVA Congress 2026 lecture notes.\nPayne JR, et al. J Vet Cardiol. 2015 (CatScan).\nNovo Matos J, et al. J Vet Intern Med. 2018 (transient myocardial thickening).\nSnyder PS, Sadek D, Jones GL. J Vet Intern Med. 2001.\nFox PR, et al. J Vet Intern Med. 2018 (REVEAL).\nWells SM, et al. J Am Vet Med Assoc. 2014 (cTnI).\nWard JL, et al. J Vet Intern Med. 2018 (TFAST).\nSleeper MM, Roland R, Drobatz KJ. J Am Vet Med Assoc. 2013 (VHS).\nHogan DF, et al. J Vet Emerg Crit Care. 2015 (FATCAT).\nKing JN, et al. J Vet Intern Med. 2019 (benazepril).\nReina-Doreste Y, et al. J Am Vet Med Assoc. 2014 (pimobendan).\nSchober KE, et al. J Vet Intern Med. 2021 (pimobendan).\nKaplan JL, et al. J Am Vet Med Assoc. 2023 (RAPACAT).',sp:CAT},
  nut:{short:'AAHA 2021 營養與體重管理指引',full:'Cline MG, Burns KM, Coe JB, et al. 2021 AAHA nutrition and weight management guidelines for dogs and cats. J Am Anim Hosp Assoc. 2021;57(4):153-178. doi:10.5326/JAAHA-MS-7232',sp:null},
  felife:{short:'AAHA/AAFP 2021 貓生命階段指引',full:'Quimby J, Gowland S, Carney HC, et al. 2021 AAHA/AAFP feline life stage guidelines. J Am Anim Hosp Assoc. 2021;57(2):51-72. doi:10.5326/JAAHA-MS-7189',sp:CAT,hc:true},
  feenv:{short:'AAFP/ISFM 2013 貓環境需求指引',full:'Ellis SLH, Rodan I, Carney HC, et al. AAFP and ISFM feline environmental needs guidelines. J Feline Med Surg. 2013;15:219-230. doi:10.1177/1098612X13477537',sp:CAT,hc:true},
@@ -659,6 +660,33 @@ const EVID={
   ['meds','有心衰竭病史且合併中重度左心房擴大者，建議預防性給予 clopidogrel 18.75 mg/cat PO q24h'],
   ['meds','慢性心衰竭：furosemide 0.5–2 mg/kg PO q8–12h，依在家呼吸次數 <30 次/分調整；開始後 3–7 天檢查腎指數與電解質'],
   ['meds','D 期：furosemide >6 mg/kg/day 仍持續心衰竭時，可改用 torsemide 0.1–0.2 mg/kg PO q24h 起始；spironolactone 1–2 mg/kg PO q12–24h 也可考慮']],
+ cote:[
+  ['dx','HCM 為排除性診斷：需先排除全身性高血壓、甲狀腺機能亢進、肢端肥大症、主動脈狹窄、心跳過快與暫時性心肌增厚等擬表型'],
+  ['dx','高血壓、甲狀腺機能亢進與肢端肥大症造成的左心室增厚多為對稱性，原發病控制後可逆轉；不對稱增厚較支持 HCM，但對稱不能排除 HCM'],
+  ['dx','心跳過快時舒張期縮短，左心室腔變小、室壁看起來較厚（假性肥厚），判讀壁厚時應一併參考檢查時心跳'],
+  ['dx','6 歲以上貓出現左心室增厚建議檢測 T4；並測量血壓（排除緊迫造成的情境性高血壓）與眼底檢查；糖尿病難以控制時需考慮肢端肥大症（IGF-1）'],
+  ['dx','年輕貓於麻醉、輸液或車禍等誘發事件後出現心衰竭，若左心房擴大較輕、cTnI 明顯上升，需考慮暫時性心肌增厚（TMT），預後明顯優於 HCM，建議數週至數月後複查心臟超音波'],
+  ['dx','B2 期高風險特徵：奔馬律、心律不整、中重度左心房擴大或功能差、極度左心室肥厚、收縮功能異常、自發性顯影或心內血栓、局部室壁變薄、限制型充填'],
+  ['dx','末期 HCM 可出現收縮功能下降、局部室壁變薄，與 DCM 表型重疊，預後較差、血栓風險較高'],
+  ['dx','貓的第三心音不一定是奔馬律，也可能是二尖瓣收縮期前向運動（SAM）造成的收縮期喀答聲，與心衰竭無關'],
+  ['dx','看似健康的貓約 15% 有心臟病，其中 96% 為 HCM；有心雜音的貓約 30–40% 有 HCM'],
+  ['dx','呼吸困難的貓以床邊超音波評估：左心房擴大診斷心衰竭的敏感度 97%、特異度 100%；每個掃描點超過 3 條 B 線，敏感度 79%、特異度 83%'],
+  ['dx','床邊 cTnI <0.24 ng/mL 時心因性呼吸困難非常不可能，>0.66 ng/mL 時非常可能（切點依檢驗儀器而異）'],
+  ['dx','SNAP NT-proBNP 陽性診斷呼吸困難貓心衰竭的敏感度 94%、特異度 72%；無症狀貓陰性不能排除輕微心肌病'],
+  ['dx','呼吸窘迫貓的 VHS <8.0 時心衰竭不太可能，>9.3 時可能；X 光不適合用來篩檢無症狀的貓'],
+  ['meds','無症狀 HCM（B1 期）：atenolol 與 ACE 抑制劑皆未證實能改善存活，通常不需用藥，定期追蹤心臟超音波'],
+  ['meds','預防血栓：clopidogrel 18.75 mg/cat PO q24h 是唯一有確定證據者（FATCAT）；aspirin 效果很小'],
+  ['meds','高血栓風險（曾發生 ATE、心內血栓或自發性顯影）可考慮 clopidogrel 18.75 mg/cat 加上 rivaroxaban 2.5 mg/cat PO q24h，需注意出血副作用'],
+  ['meds','急性心衰竭：furosemide 2–4 mg/kg IV、給氧，大量胸腔積液時胸腔穿刺，並保持安靜（可考慮 butorphanol）'],
+  ['meds','慢性心衰竭：furosemide 1–3 mg/kg PO q12h，調整至能控制睡眠呼吸次數的最低劑量'],
+  ['meds','benazepril 對 HCM 貓（含心衰竭）沒有可辨識的好處（隨機雙盲安慰劑對照試驗）'],
+  ['meds','pimobendan 可考慮用於確定由嚴重 HCM、RCM 或 NSCM 造成心衰竭的進展病例；貓的半衰期約為犬的 2.5 倍、最高血中濃度約 9 倍，需謹慎使用'],
+  ['meds','rapamycin（0.3 mg/kg PO 每週一次）可延緩左心室肥厚進展，已獲美國 FDA 有條件核准，但長期存活效益與副作用仍未知'],
+  ['rec','分期說明：B1 期有此病但風險低，多數貓可多年無症狀、定期追蹤即可；B2 期心房已擴大，需預防血栓並在家量睡眠呼吸次數；C 期曾發生心衰竭或血栓，需長期用藥'],
+  ['rec','HCM 貓診斷後 10 年約 72% 未發生心血管死亡（REVEAL 研究），多數無症狀貓預後良好'],
+  ['rec','新近出現心衰竭的貓需詢問鈉攝取（如鮪魚零食、加沙丁魚），B2 期貓攝取過量鈉可能誘發心衰竭'],
+  ['rec','貓心衰竭很少咳嗽；飼主描述的「用肚子呼吸」常是呼吸困難，應儘早回診'],
+  ['rec','偶然發現心雜音時，不建議未經檢查就直接開藥；應以心臟超音波確認是否需要治療']],
  nut:[
   ['rec','每次就診都應進行營養評估，包括體重、體態評分（BCS）與肌肉量評分（MCS）'],
   ['rec','建議使用 9 分制 BCS 並以整數記錄；每 1 分約代表體脂 5% 的差異，高於 5/9 時每多 1 分約超重 10%'],
@@ -1126,7 +1154,7 @@ function renderEditor(k){
     h+=calCard('card')+dietCard('card');
     h+=`<div class="card"><h2>診斷與結論・用藥・注意事項</h2>${ta(k,'dx','每行一點',4,'診斷與結論')}${ta(k,'meds','每行一點',3,'建議用藥')}
       <p class="sub">注意事項</p>${tchips(k,'notes',NOTE_LIB)}${ta(k,'notes','',2)}<p class="sub">下次建議回診時間（點選或自行輸入，每行一項；日期依檢查日期推算）</p><div id="next-chips">${tchips(k,'next',nextOpts())}</div>${ta(k,'next','例：心臟超音波 2027/01 月',2)}${aiDraftRow(k)}</div>`;
-    h+=`<div class="card"><h2>指引證據引用 <small>ACVIM 心臟指引、AAHA 營養與高齡照護、IRIS 2026 腎臟指引；點選後加入「診斷與結論」或「建議用藥」，句尾自動標註出處，報告最後附參考文獻</small></h2>${evidenceHTML('card')}</div>`;
+    h+=`<div class="card"><h2>指引證據引用 <small>ACVIM 心臟指引、Côté 2026 FASAVA 貓心臟講座（貓）、AAHA 營養與高齡照護、IRIS 2026 腎臟指引；點選後加入「診斷與結論」或「建議用藥」，句尾自動標註出處，報告最後附參考文獻</small></h2>${evidenceHTML('card')}</div>`;
   }
   el.innerHTML=h;
   el.querySelectorAll('textarea').forEach(autoGrow);
