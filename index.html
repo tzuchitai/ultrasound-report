@@ -146,6 +146,13 @@ details summary{cursor:pointer;font-weight:700}
 .hcrow.pup>input[type=date]{flex:0 0 9.5em;width:auto}
 .hcrow.pup>input:not([type=date]){flex:1 1 9em;width:auto}
 .hcrow.pup .chip{white-space:nowrap}
+.eyetab{display:flex;flex-direction:column;gap:2px}
+.eyerow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;padding:6px 0;border-top:1px solid var(--line)}
+.eyelab{display:flex;flex-direction:column;font-size:13px}
+.eyecol{display:flex;flex-direction:column;gap:3px;min-width:0}
+.eyetag{font-size:11px;font-weight:700;color:var(--muted)}
+.eyetx{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 8px;width:100%;min-width:0;margin-top:4px}
+@media (max-width:620px){.eyerow{grid-template-columns:1fr}}
 .calgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:8px 12px}
 .calgrid input,.calgrid select{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:5px 8px;width:100%;min-width:0;color:inherit;font:inherit}
 .calout{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:14px;line-height:1.7}
@@ -249,94 +256,149 @@ details summary{cursor:pointer;font-weight:700}
 .rpt-card .nx .r{text-align:center}
 .rpt-hc{font-size:12.5px;color:#222}
 .rpt-pup{font-size:12.5px;color:#222}
+.rpt-eye{font-size:12.5px;color:#222}
 .rpt-hc .pbody{left:44px;right:44px}
 .rpt-pup .pbody{left:44px;right:44px}
+.rpt-eye .pbody{left:44px;right:44px}
 #measure .rpt-hc .pbody{width:706px}
 #measure .rpt-pup .pbody{width:706px}
+#measure .rpt-eye .pbody{width:706px}
 .rpt-hc .phd{position:absolute;top:30px;left:44px;right:44px;display:flex;justify-content:space-between;align-items:center}
 .rpt-pup .phd{position:absolute;top:30px;left:44px;right:44px;display:flex;justify-content:space-between;align-items:center}
+.rpt-eye .phd{position:absolute;top:30px;left:44px;right:44px;display:flex;justify-content:space-between;align-items:center}
 .rpt-hc .phd .lg{background:#F6F6F4;padding:18px 20px}
 .rpt-pup .phd .lg{background:#F6F6F4;padding:18px 20px}
+.rpt-eye .phd .lg{background:#F6F6F4;padding:18px 20px}
 .rpt-hc .phd .lg img{height:36px;display:block}
 .rpt-pup .phd .lg img{height:36px;display:block}
+.rpt-eye .phd .lg img{height:36px;display:block}
 .rpt-hc .phd .t{text-align:right}
 .rpt-pup .phd .t{text-align:right}
+.rpt-eye .phd .t{text-align:right}
 .rpt-hc .phd .t b{display:block;font-size:30px;font-weight:500;color:#1a1a1a;letter-spacing:.04em}
 .rpt-pup .phd .t b{display:block;font-size:30px;font-weight:500;color:#1a1a1a;letter-spacing:.04em}
+.rpt-eye .phd .t b{display:block;font-size:30px;font-weight:500;color:#1a1a1a;letter-spacing:.04em}
 .rpt-hc .phd .t span{font-size:10.5px;letter-spacing:.04em;color:#444}
 .rpt-pup .phd .t span{font-size:10.5px;letter-spacing:.04em;color:#444}
+.rpt-eye .phd .t span{font-size:10.5px;letter-spacing:.04em;color:#444}
 .rpt-hc .rule{position:absolute;top:138px;left:44px;right:44px;border-top:4px solid #F2A500;border-bottom:1px solid #F2A500;height:4px}
 .rpt-pup .rule{position:absolute;top:138px;left:44px;right:44px;border-top:4px solid #F2A500;border-bottom:1px solid #F2A500;height:4px}
+.rpt-eye .rule{position:absolute;top:138px;left:44px;right:44px;border-top:4px solid #F2A500;border-bottom:1px solid #F2A500;height:4px}
 .rpt-hc .pft{position:absolute;bottom:26px;left:58px;right:58px;display:flex;justify-content:space-between;font-size:9px;color:#555}
 .rpt-pup .pft{position:absolute;bottom:26px;left:58px;right:58px;display:flex;justify-content:space-between;font-size:9px;color:#555}
+.rpt-eye .pft{position:absolute;bottom:26px;left:58px;right:58px;display:flex;justify-content:space-between;font-size:9px;color:#555}
 .rpt-hc .hsec{color:#E89A00;font-size:14px;padding:2px 10px 4px;border-bottom:1px solid #F3DDB0;margin-top:4px}
 .rpt-pup .hsec{color:#E89A00;font-size:14px;padding:2px 10px 4px;border-bottom:1px solid #F3DDB0;margin-top:4px}
+.rpt-eye .hsec{color:#E89A00;font-size:14px;padding:2px 10px 4px;border-bottom:1px solid #F3DDB0;margin-top:4px}
 .rpt-hc .hsec.rec{margin-top:10px;border-top:3px solid #F2A500;padding-top:8px}
 .rpt-pup .hsec.rec{margin-top:10px;border-top:3px solid #F2A500;padding-top:8px}
+.rpt-eye .hsec.rec{margin-top:10px;border-top:3px solid #F2A500;padding-top:8px}
 .rpt-hc .hend{border-top:3px solid #F2A500;margin-top:8px}
 .rpt-pup .hend{border-top:3px solid #F2A500;margin-top:8px}
+.rpt-eye .hend{border-top:3px solid #F2A500;margin-top:8px}
 .rpt-hc .bi .r{display:flex;padding:4px 10px;line-height:1.5;font-size:12px;border-bottom:1px solid #F3E6C8;white-space:nowrap}
 .rpt-pup .bi .r{display:flex;padding:4px 10px;line-height:1.5;font-size:12px;border-bottom:1px solid #F3E6C8;white-space:nowrap}
+.rpt-eye .bi .r{display:flex;padding:4px 10px;line-height:1.5;font-size:12px;border-bottom:1px solid #F3E6C8;white-space:nowrap}
 .rpt-hc .bi .r span{flex:none}
 .rpt-pup .bi .r span{flex:none}
+.rpt-eye .bi .r span{flex:none}
 .rpt-hc .bi .r span:last-child{flex:1}
 .rpt-pup .bi .r span:last-child{flex:1}
+.rpt-eye .bi .r span:last-child{flex:1}
 .rpt-hc .bi .r.c{background:#FFF7E6;border-bottom-color:#F7DFA6}
 .rpt-pup .bi .r.c{background:#FFF7E6;border-bottom-color:#F7DFA6}
+.rpt-eye .bi .r.c{background:#FFF7E6;border-bottom-color:#F7DFA6}
 .rpt-hc .bi b{font-weight:700}
 .rpt-pup .bi b{font-weight:700}
+.rpt-eye .bi b{font-weight:700}
 .rpt-hc table.ex{border-collapse:collapse;border-spacing:0;table-layout:fixed;width:100%}
 .rpt-pup table.ex{border-collapse:collapse;border-spacing:0;table-layout:fixed;width:100%}
+.rpt-eye table.ex{border-collapse:collapse;border-spacing:0;table-layout:fixed;width:100%}
 .rpt-hc .ex th{background:#F5A800;color:#fff;font-weight:500;padding:4px;font-size:12px}
 .rpt-pup .ex th{background:#F5A800;color:#fff;font-weight:500;padding:4px;font-size:12px}
+.rpt-eye .ex th{background:#F5A800;color:#fff;font-weight:500;padding:4px;font-size:12px}
 .rpt-hc .ex td{border-bottom:1px solid #F3E2B8;padding:3px 8px;font-size:11.5px;line-height:1.4}
 .rpt-pup .ex td{border-bottom:1px solid #F3E2B8;padding:3px 8px;font-size:11.5px;line-height:1.4}
+.rpt-eye .ex td{border-bottom:1px solid #F3E2B8;padding:3px 8px;font-size:11.5px;line-height:1.4}
 .rpt-hc .ex td.cat{background:#FFF7E6;color:#B97700;text-align:center;vertical-align:middle;border-right:1px solid #fff}
 .rpt-pup .ex td.cat{background:#FFF7E6;color:#B97700;text-align:center;vertical-align:middle;border-right:1px solid #fff}
+.rpt-eye .ex td.cat{background:#FFF7E6;color:#B97700;text-align:center;vertical-align:middle;border-right:1px solid #fff}
 .rpt-hc .ex td.cat span{font-size:11px}
 .rpt-pup .ex td.cat span{font-size:11px}
+.rpt-eye .ex td.cat span{font-size:11px}
 .rpt-hc .ex td.it{text-align:center}
 .rpt-pup .ex td.it{text-align:center}
+.rpt-eye .ex td.it{text-align:center}
 .rpt-hc .ex td.ok,.rpt-hc .ex td.abn{color:#9a9a9a}
 .rpt-pup .ex td.ok,.rpt-pup .ex td.abn{color:#9a9a9a}
+.rpt-eye .ex td.ok,.rpt-eye .ex td.abn{color:#9a9a9a}
 .rpt-hc .ex td.on{color:#111;font-weight:700}
 .rpt-pup .ex td.on{color:#111;font-weight:700}
+.rpt-eye .ex td.on{color:#111;font-weight:700}
 .rpt-hc .ex td.abn.on{color:#B42318}
 .rpt-pup .ex td.abn.on{color:#B42318}
+.rpt-eye .ex td.abn.on{color:#B42318}
 .rpt-hc img.pw{width:13px;height:12px;vertical-align:-1px;margin-right:6px;opacity:.45}
 .rpt-pup img.pw{width:13px;height:12px;vertical-align:-1px;margin-right:6px;opacity:.45}
+.rpt-eye img.pw{width:13px;height:12px;vertical-align:-1px;margin-right:6px;opacity:.45}
 .rpt-hc img.pw.on{opacity:1}
 .rpt-pup img.pw.on{opacity:1}
+.rpt-eye img.pw.on{opacity:1}
 .rpt-hc ul.hrec{margin:0;padding-left:28px}
 .rpt-pup ul.hrec{margin:0;padding-left:28px}
+.rpt-eye ul.hrec{margin:0;padding-left:28px}
 .rpt-hc ul.hrec li{padding:2px 0;line-height:1.55}
 .rpt-pup ul.hrec li{padding:2px 0;line-height:1.55}
+.rpt-eye ul.hrec li{padding:2px 0;line-height:1.55}
 .rpt-hc table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
 .rpt-pup table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
+.rpt-eye table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
 .rpt-hc .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
 .rpt-pup .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
+.rpt-eye .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
 .rpt-hc .bt td{border-bottom:1px solid #F3E6C8;padding:4px 10px;font-size:12px}
 .rpt-pup .bt td{border-bottom:1px solid #F3E6C8;padding:4px 10px;font-size:12px}
+.rpt-eye .bt td{border-bottom:1px solid #F3E6C8;padding:4px 10px;font-size:12px}
 .rpt-hc .bt tr.hd td{color:#8C6425;font-size:11px}
 .rpt-pup .bt tr.hd td{color:#8C6425;font-size:11px}
+.rpt-eye .bt tr.hd td{color:#8C6425;font-size:11px}
 .rpt-hc .bt td.v{font-weight:700;font-variant-numeric:tabular-nums}
 .rpt-pup .bt td.v{font-weight:700;font-variant-numeric:tabular-nums}
+.rpt-eye .bt td.v{font-weight:700;font-variant-numeric:tabular-nums}
 .rpt-hc .bt tr.fH td.v,.rpt-hc .bt tr.fH td.fl{color:#B42318}
 .rpt-pup .bt tr.fH td.v,.rpt-pup .bt tr.fH td.fl{color:#B42318}
+.rpt-eye .bt tr.fH td.v,.rpt-eye .bt tr.fH td.fl{color:#B42318}
 .rpt-hc .bt tr.fL td.v,.rpt-hc .bt tr.fL td.fl{color:#1D5FB4}
 .rpt-pup .bt tr.fL td.v,.rpt-pup .bt tr.fL td.fl{color:#1D5FB4}
+.rpt-eye .bt tr.fL td.v,.rpt-eye .bt tr.fL td.fl{color:#1D5FB4}
 .rpt-hc .bt.abn th{background:#FBE1DC;color:#9A2A1A}
 .rpt-pup .bt.abn th{background:#FBE1DC;color:#9A2A1A}
+.rpt-eye .bt.abn th{background:#FBE1DC;color:#9A2A1A}
 .rpt-hc .ex.pt2 td{font-size:11.5px}
 .rpt-hc .pnote{display:block;font-size:10.5px;color:#8C6425;font-weight:400}
 .rpt-hc .pdone{color:#2F7D4F}
 .rpt-hc .pplan{color:#C77E00}
 .rpt-pup .ex.pt2 td{font-size:11.5px}
+.rpt-eye .ex.pt2 td{font-size:11.5px}
 .rpt-pup .pnote{display:block;font-size:10.5px;color:#8C6425;font-weight:400}
+.rpt-eye .pnote{display:block;font-size:10.5px;color:#8C6425;font-weight:400}
 .rpt-pup .pdone{color:#2F7D4F}
+.rpt-eye .pdone{color:#2F7D4F}
 .rpt-pup .pplan{color:#C77E00}
+.rpt-eye .pplan{color:#C77E00}
 .rpt-hc .hnote{white-space:pre-line;font-size:11px;color:#666;margin:6px 10px}
 .rpt-pup .hnote{white-space:pre-line;font-size:11px;color:#666;margin:6px 10px}
+.rpt-eye .hnote{white-space:pre-line;font-size:11px;color:#666;margin:6px 10px}
+.rpt-eye .eyt td{font-size:10.5px;line-height:1.5;padding:3px 6px;vertical-align:middle}
+.rpt-eye .eyt td.cat{text-align:left}
+.rpt-eye .eyt td.cat b{display:block;color:#8C5A00;font-size:11px}
+.rpt-eye .eyt td.cat span{font-size:9.5px;color:#B97700}
+.rpt-eye .eon{color:#111;font-weight:700}
+.rpt-eye .eoff{color:#9a9a9a}
+.rpt-eye .elab{color:#8C6425;font-size:10px}
+.rpt-eye .esub{font-size:11px;color:#C9962F}
+.rpt-eye .bi .r.ew{white-space:normal}
+.rpt-eye .hnote{font-size:10px}
 .rpt-card .refs .tx{font-size:12.5px;color:#555;line-height:1.55;margin:0 0 6px}
 </style>
 
@@ -350,6 +412,7 @@ details summary{cursor:pointer;font-weight:700}
     <button class="tab" role="tab" id="tab-card" data-kind="card" aria-selected="false">心臟超音波</button>
     <button class="tab" role="tab" id="tab-hc" data-kind="hc" aria-selected="false">健康檢查</button>
     <button class="tab" role="tab" id="tab-pup" data-kind="pup" aria-selected="false">幼犬貓手冊</button>
+    <button class="tab" role="tab" id="tab-eye" data-kind="eye" aria-selected="false">眼科檢查</button>
   </div>
   <div class="actions">
     <button class="btn primary" id="btn-pdf" hidden>下載 PDF</button>
@@ -388,6 +451,7 @@ details summary{cursor:pointer;font-weight:700}
     <div id="ed-card" hidden></div>
     <div id="ed-hc" hidden></div>
     <div id="ed-pup" hidden></div>
+    <div id="ed-eye" hidden></div>
 
     <div class="card">
       <details id="settings">
@@ -808,13 +872,13 @@ const EVID={
   ['rec','IRIS 急性腎損傷分級（creatinine mg/dl）：I <1.6、II 1.7–2.5、III 2.6–5.0、IV 5.1–10.0、V >10.0；48 小時內上升 ≥0.3 mg/dl 即符合，再依尿量（<1 ml/kg/h 持續 6 小時為寡尿）與是否需腎臟替代療法細分']]};
 const evLine=(g,t)=>`${t}〔${REFS[g].short}〕`;
 const PFIELDS=[['name','動物名字'],['chart','病歷號碼'],['wt','體重 (kg)'],['sp','種別'],['age','年紀'],['bcs','體態評分'],['breed','品種'],['sex','性別'],['mcs','肌肉量評分'],['date','檢查日期']];
-const TITLES={abd:'腹部超音波報告',card:'心肺評估檢查報告',hc:'健康檢查報告書',pup:'幼犬貓疫苗與照護手冊'};
+const TITLES={abd:'腹部超音波報告',card:'心肺評估檢查報告',hc:'健康檢查報告書',pup:'幼犬貓疫苗與照護手冊',eye:'眼科檢查表'};
 
 /* ================= state ================= */
 const KEY='usReportGen.v2', SKEY='usReportGen.settings.v2';
 const today=()=>new Date().toISOString().slice(0,10);
 const blankP=()=>({att:'',owner:'',chip:'',name:'',chart:'',wt:'',sp:DOG,age:'',bcs:'',breed:'',sex:'',mcs:'',date:today()});
-const blankK=k=>k==='pup'?blankPUP():k==='hc'?blankHC():k==='abd'?{p:blankP(),vals:{},sel:{},extra:{},skip:{},dx:'',rec:'',ctx:'',prev:blankPrev()}
+const blankK=k=>k==='eye'?blankEYE():k==='pup'?blankPUP():k==='hc'?blankHC():k==='abd'?{p:blankP(),vals:{},sel:{},extra:{},skip:{},dx:'',rec:'',ctx:'',prev:blankPrev()}
   :{p:blankP(),vals:{},sel:{},extra:{},skip:{},dis:'',stage:'',stageNote:'',hist:'',pe:{aus:'',bp:'',hr:'',heart:'',vhs:'',vlas:'',vessel:''},ecg:'',xray:'',dx:'',meds:'',notes:NOTE_LIB[0],next:'',ctx:'',en:'',table:true,prev:blankPrev()};
 function exAbd(){return blankK('abd')}
 function exCard(){return blankK('card')}
@@ -823,7 +887,7 @@ let S,SET;
 try{S=JSON.parse((localStorage.getItem(KEY)||'null').split('AAHA 2010 營養評估指引').join('AAHA 2021 營養與體重管理指引'))}catch(e){}
 const PUBLIC=!!window.US_PUBLIC;
 if(!S||!S.abd||!S.card) S=PUBLIC?{abd:blankK('abd'),card:blankK('card'),ex:{abd:false,card:false}}:{abd:exAbd(),card:exCard(),ex:{abd:true,card:true}};
-['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
+['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.eye={...blankEYE(),...(S.eye||{})};S.eye.od=S.eye.od||{};S.eye.os=S.eye.os||{};S.ex.eye=false;S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
 try{SET={...DEFSET,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){SET={...DEFSET}}
 let KIND='abd';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -906,9 +970,9 @@ function contentCard(){
 }
 
 /* ================= report blocks & pagination ================= */
-const PH=1123, GEO={abd:{head:108,foot:100},card:{head:182,foot:92},hc:{head:154,head2:44,foot:56},pup:{head:154,head2:44,foot:56}};
+const PH=1123, GEO={abd:{head:108,foot:100},card:{head:182,foot:92},hc:{head:154,head2:44,foot:56},pup:{head:154,head2:44,foot:56},eye:{head:154,head2:44,foot:56}};
 const headH=(k,n)=>n>1&&GEO[k].head2?GEO[k].head2:GEO[k].head;
-const blocksFor=k=>k==='abd'?blocksAbd():k==='card'?blocksCard():k==='pup'?blocksPup():blocksHc();
+const blocksFor=k=>k==='abd'?blocksAbd():k==='card'?blocksCard():k==='pup'?blocksPup():k==='eye'?blocksEye():blocksHc();
 function ptTable(p){const d=x=>esc(x)||'&nbsp;';
   return `<table class="pt"><tr><th colspan="6">病患基本資料</th></tr>
   <tr><td class="l">動物名字</td><td class="v">${d(p.name)}</td><td class="l">病歷號碼</td><td class="v">${d(p.chart)}</td><td class="l">體　　重</td><td class="v">${p.wt?esc(p.wt)+'kg':'&nbsp;'}</td></tr>
@@ -957,6 +1021,8 @@ function blocksCard(){
 }
 const boxHead=t=>`<img src="${IMG.heart}" alt="">${esc(t)}`;
 function chrome(k,n,total){
+  if(k==='eye')return {head:n>1?'':`<div class="phd"><div class="lg"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div><div class="t"><b>眼科檢查表</b><span>OPHTHALMIC EXAMINATION FORM｜犬 Dog・貓 Cat</span></div></div><div class="rule"></div>`,
+    foot:`<div class="pft"><span>本表為臨床檢查紀錄，診斷與治療仍由醫師依個別狀況判斷</span><span>聯盟動物醫院／聯盟教育中心</span></div>`};
   if(k==='pup'){const cat=S.pup.p.sp===CAT;return {head:n>1?'':`<div class="phd"><div class="lg"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div><div class="t"><b>${cat?'幼貓':'幼犬'}疫苗與照護手冊</b><span>${cat?'KITTEN':'PUPPY'} VACCINATION &amp; CARE GUIDE</span></div></div><div class="rule"></div>`,
     foot:`<div class="pft"><span>實際接種、檢查及用藥，仍由醫師依個別狀況判斷</span><span>聯盟動物醫院／聯盟教育中心</span></div>`}}
   if(k==='hc') return {head:n>1?'':`<div class="phd"><div class="lg"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div><div class="t"><b>健康檢查報告書</b><span>HEALTH EXAMINATION REPORT</span></div></div><div class="rule"></div>`,
@@ -1040,6 +1106,7 @@ $('#le-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.c
 function reportText(k){
   if(k==='hc')return hcText();
   if(k==='pup')return pupText();
+  if(k==='eye')return eyeText();
   const p=S[k].p,o=[TITLES[k],`主治醫師：${p.att||SET.doctor}　檢查日期：${fmtDate(p.date)}`,'','【病患基本資料】',
     `動物名字：${p.name}　病歷號碼：${p.chart}　體重：${p.wt?p.wt+'kg':''}`,`種別：${p.sp}　年紀：${p.age}　體態評分：${p.bcs}`,`品種：${p.breed}　性別：${p.sex}　肌肉量評分：${p.mcs}`,''];
   if(k==='abd'){const m=contentAbd();o.push('【超音波檢查結果】');m.secs.forEach(s=>{o.push(s.title);s.lines.forEach(l=>o.push('・'+l))});
@@ -1126,6 +1193,7 @@ const aiDraftRow=k=>`<div class="ai-only" style="margin-top:10px;border-top:1px 
 function renderEditor(k){
   if(k==='hc'){renderHc();return}
   if(k==='pup'){renderPup();return}
+  if(k==='eye'){renderEye();return}
   const el=$('#ed-'+k),st=S[k];let h=patientHTML(k);
   if(k==='abd'){
     h+=cmpCardHTML(k);
@@ -1217,10 +1285,10 @@ document.addEventListener('click',e=>{
     S[k].dx=D.dx.join('\n');if(k==='abd')S.abd.rec=D.rec.join('\n');renderEditor(k);changed(k);toast('已套用草稿');return}
 });
 function setKind(k){KIND=k;document.querySelectorAll('.top .tabs:not(.mobileswitch) .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.kind===k));
-  $('#ed-abd').hidden=k!=='abd';$('#ed-card').hidden=k!=='card';$('#ed-hc').hidden=k!=='hc';$('#ed-pup').hidden=k!=='pup';$('#ed-'+k).querySelectorAll('textarea').forEach(autoGrow);
+  $('#ed-abd').hidden=k!=='abd';$('#ed-card').hidden=k!=='card';$('#ed-hc').hidden=k!=='hc';$('#ed-pup').hidden=k!=='pup';$('#ed-eye').hidden=k!=='eye';$('#ed-'+k).querySelectorAll('textarea').forEach(autoGrow);
   $('#imp-wrap').hidden=!(k==='abd'||k==='card');if($('#imp-wrap').hidden)$('#imp-target').value='cur';
   updateBanner();renderReport(true);try{localStorage.setItem('usReportGen.tab',k)}catch(e){}}
-$('#tab-abd').onclick=()=>setKind('abd');$('#tab-card').onclick=()=>setKind('card');$('#tab-hc').onclick=()=>setKind('hc');$('#tab-pup').onclick=()=>setKind('pup');
+$('#tab-abd').onclick=()=>setKind('abd');$('#tab-card').onclick=()=>setKind('card');$('#tab-hc').onclick=()=>setKind('hc');$('#tab-pup').onclick=()=>setKind('pup');$('#tab-eye').onclick=()=>setKind('eye');
 function setView(v){document.body.dataset.view=v;$('#v-edit').setAttribute('aria-selected',v==='edit');$('#v-prev').setAttribute('aria-selected',v==='preview');if(v==='preview')scalePreview()}
 $('#v-edit').onclick=()=>setView('edit');$('#v-prev').onclick=()=>setView('preview');
 
@@ -1506,10 +1574,10 @@ function normPat(p){const o={};if(!p||typeof p!=='object')return o;
   return o}
 // Fill patient data into BOTH reports. A different chart number means a new patient: overwrite; otherwise only fill blanks.
 function applyPatientAll(pat,vit){
-  const P0=normPat(pat),out={abd:new Set(),card:new Set(),hc:new Set(),pup:new Set()},warn=[];
+  const P0=normPat(pat),out={abd:new Set(),card:new Set(),hc:new Set(),pup:new Set(),eye:new Set()},warn=[];
   const hr=parseFloat(vit?.hr),bs=parseFloat(vit?.bp_s),bd=parseFloat(vit?.bp_d),tp=parseFloat(vit?.temp),rr=parseFloat(vit?.rr);
   if(!Object.keys(P0).length&&!(hr>0)&&!(bs>0))return {out,warn};
-  for(const k of ['abd','card','hc','pup']){
+  for(const k of ['abd','card','hc','pup','eye']){
     let P=S[k].p;const fresh=!!P0.chart&&P0.chart!==P.chart;
     if(fresh&&S.ex[k]){S[k]=blankK(k);S.ex[k]=false;P=S[k].p}
     else if(fresh&&Object.values(S[k].vals||{}).some(x=>String(x).trim()))warn.push(`${k==='abd'?'腹部':'心臟'}報告的檢查內容仍是前一位病患的，若是新報告請先按「新報告」清空內容`);
@@ -1603,7 +1671,7 @@ ${allT?'\n文字資料：\n'+allT.slice(0,12000):''}`;
       st.className='aistatus'+(hit.size?'':' err');
       st.textContent=(hit.size?`已帶入前次檢查 ${hit.size} 項量測${pdate?`（${fmtDate(pdate)}）`:'，未讀到日期，請在「與前次檢查比較」手動填寫'}。`:'沒有讀到可帶入的數值。')+(msgs.length?'\n'+msgs.join('\n'):'')+(notes?`\n未對應的量測：${notes}`:'');
       return}
-    const others=['abd','card','hc','pup'].filter(kk=>kk!==k&&PCH[kk]);others.forEach(kk=>renderEditor(kk));if(others.length)save();
+    const others=['abd','card','hc','pup','eye'].filter(kk=>kk!==k&&PCH[kk]);others.forEach(kk=>renderEditor(kk));if(others.length)save();
     if(hit.size||ph.size){if(S.ex[k]){S.ex[k]=false}updateBanner();renderEditor(k);changed(k);
       hit.forEach(id=>document.querySelector(`#ed-${k} .num[data-n="${id}"]`)?.classList.add('hit'));
       ph.forEach(id=>document.getElementById(id.startsWith('p-')?`p-${k}-${id.slice(2)}`:`t-${k}-${id.slice(2)}`)?.parentElement.classList.add('hit'))}
@@ -2379,6 +2447,193 @@ function pupText(){const st=S.pup,p=st.p,o=[`${p.sp==='貓'?'幼貓':'幼犬'}�
   const rf=Object.values(REFS).filter(r=>[...diet,...adv].some(l=>l.includes(r.short)));if(rf.length){o.push('','【參考文獻】');rf.forEach(r=>o.push(r.full))}
   if(st.next.trim())o.push('','下次回診：'+st.next.trim());return o.join('\n')}
 
+/* ================= 眼科檢查表 (ophthalmic examination form, 2026 clinic version) ================= */
+// Rows follow the clinic's Google Docs form section by section. Each row has parts:
+// {o:[options], s:true for single choice, l:'part label'} and optionally t:'free-text label'.
+const EYE_SEC=[
+ {id:'s1',title:'① 遠距觀察',en:'Distance examination（不碰觸病患，避免改變眼瞼裂）',rows:[
+  {id:'sym',l:'臉部／眼瞼裂對稱',en:'Symmetry',parts:[{o:['對稱','不對稱'],s:1}],t:'描述',ok:'對稱'},
+  {id:'bleph',l:'眼瞼痙攣／疼痛',en:'Blepharospasm',parts:[{o:['無','有','畏光']}],ok:'無'},
+  {id:'dis',l:'分泌物',en:'Discharge',parts:[{o:['無','漿液','黏液','黏膿','血性']}],ok:'無'},
+  {id:'globe',l:'眼球位置／大小',en:'Globe position & size',parts:[{o:['正常','突出','凹陷','牛眼','斜視']}],ok:'正常'},
+  {id:'te3',l:'第三眼瞼',en:'Third eyelid position',parts:[{o:['正常','突出'],s:1}],ok:'正常'},
+  {id:'retro',l:'眼球後推 ⚠疑眼球破裂勿做',en:'Retropulsion',parts:[{o:['正常','阻力增加','未做'],s:1}],ok:'正常'}]},
+ {id:'s3',title:'③ 神經眼科與視覺評估',en:'Neuro-ophthalmic & vision（＋正常／↓減弱／−消失）',rows:[
+  {id:'menace',l:'威嚇反應',en:'Menace response',parts:[{o:['＋','↓','−'],s:1}],ok:'＋'},
+  {id:'dazzle',l:'炫光反射',en:'Dazzle reflex',parts:[{o:['＋','↓','−'],s:1}],ok:'＋'},
+  {id:'plrd',l:'瞳孔光反射－直接',en:'PLR direct',parts:[{o:['＋','↓','−'],s:1}],ok:'＋'},
+  {id:'plrc',l:'瞳孔光反射－間接',en:'PLR consensual（照此眼→看對側）',parts:[{o:['＋','↓','−'],s:1}],ok:'＋'},
+  {id:'palp',l:'眼瞼反射',en:'Palpebral reflex（內眥／外眥）',parts:[{o:['＋','↓','−'],s:1}],ok:'＋'},
+  {id:'vis',l:'視覺測試',en:'Cotton ball / Maze（亮／暗）',parts:[{l:'棉球',o:['＋','−'],s:1},{l:'迷宮 亮',o:['＋','−'],s:1},{l:'暗',o:['＋','−'],s:1}]}],
+  note:'威嚇反應需遮蓋對側眼、勿碰觸觸鬚或造成氣流；約 12 週齡前尚未發育，部分正常貓反應弱或缺失，陽性僅表示有部分視力。炫光反射為皮質下反射，不代表有視力；威嚇或炫光缺失時需測眼瞼反射（Stiles & Kimmitt 2016）。'},
+ {id:'s45',title:'④ 眼壓 IOP ・ ⑤ 螢光染色',en:'Tonometry ・ Fluorescein stain',rows:[
+  {id:'fluo',l:'螢光染色',en:'Fluorescein',parts:[{o:['陰性','陽性'],s:1},{l:'陽性',o:['淺層','深層基質','後彈力膜膨出','惰性']}],ok:'陰性'},
+  {id:'seidel',l:'Seidel test',en:'房水滲漏',parts:[{o:['陰性','陽性','未做'],s:1}]},
+  {id:'jones',l:'Jones test',en:'鼻淚管通暢（鼻孔／口腔見螢光）',parts:[{o:['通暢','未見','未做'],s:1}]}]},
+ {id:'s67',title:'⑥ 眼前段（暗室、放大／裂隙燈）・ ⑦ 眼底（散瞳後）',en:'Slit-lamp biomicroscopy ・ Fundoscopy',rows:[
+  {id:'adnexa',l:'眼瞼／眼周',en:'Adnexa & eyelids',parts:[{o:['WNL','內翻','外翻','倒睫／雙排睫／異位睫毛','腫塊','兔眼（閉合不全）']}],ok:'WNL'},
+  {id:'te3b',l:'第三眼瞼',en:'Third eyelid',parts:[{o:['WNL','櫻桃眼（腺體脫出）','軟骨外翻','濾泡','腫塊']}],ok:'WNL'},
+  {id:'conj',l:'結膜／鞏膜',en:'Conjunctiva / sclera',parts:[{o:['WNL','結膜充血','上鞏膜血管充血','結膜水腫','濾泡']}],ok:'WNL'},
+  {id:'cornea',l:'角膜',en:'Cornea',parts:[{o:['WNL','水腫','血管新生','色素沉著','浸潤／融解','瘢痕','沉積物']}],ok:'WNL'},
+  {id:'ac',l:'前房',en:'Anterior chamber',parts:[{l:'Flare',o:['0','1+','2+','3+','4+'],s:1},{l:'Cells',o:['0','0.5+','1+','2+','3+','4+'],s:1},{o:['前房積血','前房積膿','纖維素']},{l:'深度',o:['正常','淺','深'],s:1}],ok:['0','0',null,'正常']},
+  {id:'iris',l:'虹膜',en:'Iris',t:'顏色／變色',parts:[{o:['WNL','色素斑','虹膜增厚','前表面不規則','虹膜囊腫','後粘連','萎縮','已拍照記錄']},{l:'色素斑',o:['扁平','隆起／結節']},{l:'色素散佈',o:['前房','水晶體前囊','前房角']}],ok:'WNL'},
+  {id:'pupil',l:'瞳孔',en:'Pupil',t:'大小',parts:[{o:['WNL','瞳孔不等','瞳孔變形 dyscoria','活動度下降','縮瞳','散瞳']}],ok:'WNL'},
+  {id:'lens',l:'水晶體',en:'Lens',parts:[{o:['WNL','核硬化','前脫位','後脫位','半脫位']},{l:'白內障',o:['初期','未成熟','成熟','過熟'],s:1}],ok:'WNL'},
+  {id:'vitr',l:'玻璃體',en:'Vitreous',parts:[{o:['WNL','混濁','出血','退化／液化','星狀玻璃體症']}],ok:'WNL'},
+  {id:'fundus',l:'眼底：反光毯／非反光毯',en:'Fundus: tapetal / non-tapetal',parts:[{o:['WNL','反光增強','反光降低','色素變化','浸潤','看不到眼底']}],ok:'WNL'},
+  {id:'retina',l:'視網膜／血管',en:'Retina & vessels',parts:[{o:['WNL','血管變細','血管迂曲','出血','水腫']},{l:'剝離',o:['部分','全'],s:1}],ok:'WNL'},
+  {id:'disc',l:'視神經盤',en:'Optic disc',parts:[{o:['WNL','杯狀凹陷','水腫／隆起','萎縮']}],ok:'WNL'}],
+  note:'前房分級（SUN，Jabs et al. 2005；獸醫應用見 Wilkie 2013）：Flare 0 無／1+ 微弱／2+ 中度（虹膜、水晶體細節清楚）／3+ 明顯（細節模糊）／4+ 強烈（纖維素或凝膠狀房水）；Cells＝1×1 mm 裂隙光束內細胞數：0 <1／0.5+ 1–5／1+ 6–15／2+ 16–25／3+ 26–50／4+ >50；前房積膿另記。虹膜欄位依 Spornberger 2026 記錄之術前徵象。貓虹膜色素病變建議拍照＋量眼壓並定期同角度比對；增厚或色素散佈→考慮轉診（Kayes & Blacklock 2022; Spornberger 2026）。'}];
+const EYE_CC=['紅眼','白眼／混濁','分泌物','瞇眼／疼痛','視力下降','眼球大小／位置改變','虹膜顏色改變','其他'];
+const EYE_TESTS=['眼科超音波','細胞學／培養','血壓','血液／生化／感染症','前房角鏡','ERG','其他'];
+const EYE_COMM=['已說明檢查結果與計畫','已示範點藥','頭套'];
+const EYE_REFS='Featherstone HJ, Heinrich CL 2021, in Gelatt\'s Veterinary Ophthalmology 6th ed., 引自 Grundon R, et al. Dry Eye Disease guideline (Dômes Pharma).\nLiapis IK. Hellenic J Companion Anim Med 2015;4(2):67.\nWilkie DA. Determining intraocular pressure. Clinician\'s Brief 2013.\nHamor RE. Glaucoma in animals. MSD/Merck Veterinary Manual 2023.\nMiller PE. The glaucomas. In: Slatter\'s Fundamentals of Veterinary Ophthalmology, 4th ed. 2008.\nKayes D, Blacklock B. Vet Sci 2022;9:46.\nSpornberger J, et al. Front Vet Sci 2026;13:1795617.\nSebbag L, Kass PH, Maggs DJ. JAVMA 2015;246:426–435.\nRajaei SM, et al. Vet Rec 2019;184:799.\nStiles J, Kimmitt B. J Feline Med Surg 2016;18:702–711.\nBinder DR, Herring IP. Am J Vet Res 2010;71:570–574.\nTownsend WM. Vet Clin North Am Small Anim Pract 2008;38:323–346.\nNewbold GM. Tonometry technique tips. Clinician\'s Brief 2021 (Pe\'er O, et al. Vet Ophthalmol 2021;24 Suppl 1:146–153).\nJabs DA, et al. (SUN Working Group). Am J Ophthalmol 2005;140:509–516.\nWilkie DA. In: Ocular Pharmacology and Toxicology. Springer 2013.';
+const STT_NOTE='參考：犬 >15 mm/min 正常；10–15 若有相符臨床症狀可符合水液性淚液不足；5–10 高度懷疑；<5 為重度 KCS（Featherstone & Heinrich 2021）。貓：健康貓中位數 18（95% 範圍 9–34）mm/min，<9 應懷疑淚液不足（Sebbag et al. 2015）；低值須合併角膜潰瘍、無光澤、黏液性分泌物等徵象才診斷 KCS（Stiles & Kimmitt 2016）。深層潰瘍／後彈力膜膨出／穿孔眼勿做。';
+const IOP_NOTE='參考：犬貓正常約 10–20 mmHg（Wilkie 2013）；貓 12–19 mmHg（Stiles & Kimmitt 2016）。>20 mmHg 合併其他徵象（尤其前葡萄膜炎）可疑青光眼；犬 >25、貓 >27 mmHg 合併相符徵象可推定青光眼（Miller 2008）。雙眼差 >20% 可能異常，先量的眼讀值常較高，宜重測（Newbold 2021）；眼壓雖在正常範圍但比對側低 5 mmHg 可為早期葡萄膜炎徵象（Townsend 2008）。保定時勿壓迫眼瞼、眼球或頸靜脈。Jones（螢光滴劑法）：正常犬中位 48 秒、貓 7 秒，觀察至 30 分鐘；短頭犬參考價值低（Binder & Herring 2010）。';
+function blankEYE(){return {p:blankP(),branch:'',doctor:'',neut:'',cc:[],ccOther:'',eye:'',course:'',onset:'',referral:'',hist:'',sys:[],sysOther:'',meds:'',
+  od:{},os:{},stt:{od:'',os:''},iop:{od:'',os:'',dev:'',devOther:'',time:''},mydr:'',mydrNote:'',scope:'',retroOD:'',retroOS:'',lesion:'',
+  dx:{od:'',os:''},tests:[],testsOther:'',plan:'',recheck:'',recheckIn:'',refer:'',referTo:'',referReason:'',comm:[]}}
+const eyeVal=(e,key)=>S.eye[e][key];
+const eyeOn=(e,key,o)=>{const v=eyeVal(e,key);return Array.isArray(v)?v.includes(o):v===o};
+function sttFlag(v){const x=parseFloat(v);if(!isFinite(x))return '';const cat=S.eye.p.sp===CAT;
+  if(cat)return x<9?'偏低，應懷疑淚液不足（需合併臨床徵象）':'在健康貓範圍內';
+  return x>15?'正常':x>=10?'臨界，若有相符症狀可符合淚液不足':x>=5?'高度懷疑淚液不足（KCS）':'重度 KCS'}
+function iopFlag(v){const x=parseFloat(v);if(!isFinite(x))return '';const hi=S.eye.p.sp===CAT?27:25;
+  return x>hi?`偏高（>${hi}），合併相符徵象可推定青光眼`:x>20?'偏高，合併其他徵象需懷疑青光眼':x<10?'偏低，需考慮葡萄膜炎等':'正常範圍'}
+function iopDiff(){const a=parseFloat(S.eye.iop.od),b=parseFloat(S.eye.iop.os);if(!isFinite(a)||!isFinite(b))return '';
+  const d=Math.abs(a-b),pct=Math.max(a,b)?d/Math.max(a,b)*100:0,lo=a<b?'OD':'OS',n=[];
+  if(pct>20)n.push('雙眼差 >20%，宜重測');if(d>=5&&Math.max(a,b)<=20&&Math.min(a,b)>=10)n.push(`${lo} 比對側低 ${d} mmHg，可為早期葡萄膜炎徵象`);
+  return `雙眼差 ${d} mmHg（${pct.toFixed(0)}%）${n.length?'：'+n.join('；'):''}`}
+// ---- editor ----
+const eyeChips=(e,key,part)=>`<div class="grp">${part.o.map(o=>`<button type="button" class="chip${eyeOn(e,key,o)?' on':''}" data-eyeo="${e}" data-key="${key}" data-v="${esc(o)}"${part.s?' data-single="1"':''}>${esc(o)}</button>`).join('')}</div>`;
+const eyeCell=(e,r)=>r.parts.map((pt,i)=>`${pt.l?`<span class="hint">${esc(pt.l)}</span>`:''}${eyeChips(e,r.id+'#'+i,pt)}`).join('')+(r.t?`<input class="eyetx" data-k="eye" data-f="${e}.${r.id}_t" value="${esc(S.eye[e][r.id+'_t']||'')}" placeholder="${esc(r.t)}">`:'');
+const eyeList=(path,arr)=>`<div class="grp">${arr.map(o=>`<button type="button" class="chip${(S.eye[path]||[]).includes(o)?' on':''}" data-eyel="${path}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+const eyePick=(path,arr)=>`<div class="grp">${arr.map(o=>`<button type="button" class="chip${S.eye[path]===o?' on':''}" data-eyep="${path}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+function eyeTable(sec){return `<div class="eyetab">${sec.rows.map(r=>`<div class="eyerow"><div class="eyelab"><b>${esc(r.l)}</b><span class="hint">${esc(r.en)}</span></div><div class="eyecol"><span class="eyetag">OD</span>${eyeCell('od',r)}</div><div class="eyecol"><span class="eyetag">OS</span>${eyeCell('os',r)}</div></div>`).join('')}</div>`}
+function renderEye(){
+  const st=S.eye,p=st.p,el=$('#ed-eye');
+  const pIn=(f,l,x='')=>`<div class="fld"><label for="p-eye-${f}">${l}</label><input id="p-eye-${f}" data-k="eye" data-p="${f}" value="${esc(p[f]||'')}" ${x}></div>`;
+  const fIn=(path,l,ph='',type='')=>`<div class="fld"><label for="t-eye-${path}">${l}</label><input id="t-eye-${path}" data-k="eye" data-f="${path}" value="${esc(getP(st,path)||'')}" placeholder="${ph}"${type?` type="${type}"`:''}></div>`;
+  const wnl=id=>`<div class="airow" style="margin-top:0">${['od','os','ou'].map(e=>`<button type="button" class="btn" data-eyewnl="${id}" data-e="${e}" style="font-size:12px;padding:3px 10px">${e==='ou'?'雙眼':e.toUpperCase()} 全部正常</button>`).join('')}</div>`;
+  let h=`<div class="card"><h2>基本資料 Signalment<button class="btn" data-eyepull="1">從其他報告帶入</button></h2><div class="pgrid">
+    <div class="fld"><label for="p-eye-date">日期</label><input type="date" id="p-eye-date" data-k="eye" data-p="date" value="${esc(p.date)}"></div>
+    ${pIn('chart','病歷號')}${fIn('branch','院區','萬壽')}${fIn('doctor','醫師',SET.doctor||'')}${attIn('eye')}
+    ${pIn('owner','飼主姓名')}${pIn('name','寵物姓名')}
+    <div class="fld"><label for="p-eye-sp">物種</label><select id="p-eye-sp" data-k="eye" data-p="sp"><option${p.sp===DOG?' selected':''}>${DOG}</option><option${p.sp===CAT?' selected':''}>${CAT}</option></select></div>
+    ${pIn('breed','品種')}${pIn('sex','性別','list="dl-sex"')}${fIn('neut','絕育','是／否')}${pIn('age','年齡')}${pIn('wt','體重 (kg)','inputmode="decimal"')}</div></div>`;
+  h+=`<div class="card"><h2>主訴與病史 Chief complaint & History</h2>
+    <p class="sub">主訴</p>${eyeList('cc',EYE_CC)}<input class="eyetx" data-k="eye" data-f="ccOther" value="${esc(st.ccOther)}" placeholder="其他主訴">
+    <p class="sub">患眼</p>${eyePick('eye',['OD','OS','OU'])}<p class="sub">病程</p>${eyePick('course',['急性','慢性'])}
+    <div class="pgrid" style="margin-top:6px">${fIn('onset','發生時間／多久')}${fIn('referral','轉介／諮詢來源')}</div>
+    ${ta('eye','hist','',1,'既往眼科病史／外傷')}
+    <p class="sub">全身性疾病</p>${eyeList('sys',['糖尿病','高血壓','其他'])}<input class="eyetx" data-k="eye" data-f="sysOther" value="${esc(st.sysOther)}" placeholder="其他全身性疾病">
+    ${ta('eye','meds','',1,'目前用藥（含眼藥、最後一次點藥時間）')}
+    <p class="hint" style="margin:8px 0 0">檢查順序：① 遠距觀察 → ② STT-1（任何點藥、觸碰眼周前）→ ③ 神經眼科／視覺 → ④ 眼壓 → ⑤ 螢光染色 → ⑥ 暗室・放大檢查眼前段 → ⑦ 散瞳後眼底</p></div>`;
+  const s=id=>EYE_SEC.find(x=>x.id===id);
+  h+=`<div class="card"><h2>${s('s1').title} <small>${s('s1').en}</small></h2>${wnl('s1')}${eyeTable(s('s1'))}</div>`;
+  h+=`<div class="card"><h2>② 淚液分泌試驗 STT-1 <small>不點麻醉、先於其他操作</small></h2><div class="pgrid">
+    ${['od','os'].map(e=>`<div class="fld"><label for="t-eye-stt.${e}">${e.toUpperCase()} (mm/min)</label><input id="t-eye-stt.${e}" data-k="eye" data-f="stt.${e}" value="${esc(st.stt[e])}" inputmode="decimal"><span class="hint" id="eye-sttf-${e}">${sttFlag(st.stt[e])}</span></div>`).join('')}</div>
+    <p class="hint">${STT_NOTE}</p></div>`;
+  h+=`<div class="card"><h2>${s('s3').title} <small>${s('s3').en}</small></h2>${wnl('s3')}${eyeTable(s('s3'))}<p class="hint">${s('s3').note}</p></div>`;
+  h+=`<div class="card"><h2>${s('s45').title} <small>${s('s45').en}</small></h2><div class="pgrid">
+    ${['od','os'].map(e=>`<div class="fld"><label for="t-eye-iop.${e}">眼壓 ${e.toUpperCase()} (mmHg)</label><input id="t-eye-iop.${e}" data-k="eye" data-f="iop.${e}" value="${esc(st.iop[e])}" inputmode="decimal"><span class="hint" id="eye-iopf-${e}">${iopFlag(st.iop[e])}</span></div>`).join('')}
+    ${fIn('iop.time','測量時間','')}</div><p class="hint" id="eye-iopd">${iopDiff()}</p>
+    <p class="sub">眼壓計</p>${eyePick('iopdev',['TonoVet','Tono-Pen','其他'])}<input class="eyetx" data-k="eye" data-f="iop.devOther" value="${esc(st.iop.devOther)}" placeholder="其他眼壓計">
+    ${wnl('s45')}${eyeTable(s('s45'))}<p class="hint">${IOP_NOTE}</p></div>`;
+  h+=`<div class="card"><h2>${s('s67').title} <small>${s('s67').en}</small></h2>${wnl('s67')}${eyeTable(s('s67'))}
+    <p class="sub">散瞳</p>${eyePick('mydr',['是','否'])}<input class="eyetx" data-k="eye" data-f="mydrNote" value="${esc(st.mydrNote)}" placeholder="藥物／時間">
+    <p class="sub">眼底鏡</p>${eyePick('scope',['直接','間接'])}
+    <div class="pgrid" style="margin-top:6px">${fIn('retroOD','後照明 OD')}${fIn('retroOS','後照明 OS')}</div>
+    <p class="hint">${s('s67').note}</p></div>`;
+  h+=`<div class="card"><h2>病灶描述 <small>角膜／水晶體前、後囊／眼底；繪圖請另附照片</small></h2>${ta('eye','lesion','例：OD 角膜中央 3 mm 淺層潰瘍，邊緣平整',2)}</div>`;
+  h+=`<div class="card"><h2>評估與計畫 Assessment & Plan</h2>
+    <div class="pgrid">${fIn('dx.od','初步診斷／鑑別診斷 OD')}${fIn('dx.os','初步診斷／鑑別診斷 OS')}</div>
+    <p class="sub">進階檢查</p>${eyeList('tests',EYE_TESTS)}<input class="eyetx" data-k="eye" data-f="testsOther" value="${esc(st.testsOther)}" placeholder="其他進階檢查">
+    ${ta('eye','plan','每行一點',3,'治療計畫')}
+    <div class="pgrid" style="margin-top:6px">${fIn('recheck','回診日期','','date')}${fIn('recheckIn','幾天／週後','例：2 週後')}</div>
+    <p class="sub">轉診眼科</p>${eyePick('refer',['否','是'])}<div class="pgrid">${fIn('referTo','院區／醫師')}${fIn('referReason','原因')}</div>
+    <p class="sub">飼主溝通與衛教</p>${eyeList('comm',EYE_COMM)}</div>`;
+  el.innerHTML=h;el.querySelectorAll('textarea').forEach(autoGrow);refreshTchips(el);
+}
+function eyeSetChip(e,key,v,single){const st=S.eye[e],cur=st[key];
+  if(single){st[key]=cur===v?'':v;return}
+  let a=Array.isArray(cur)?cur.slice():[];const NORM=['WNL','無','正常'];
+  if(a.includes(v))a=a.filter(x=>x!==v);else{if(NORM.includes(v))a=[v];else a=a.filter(x=>!NORM.includes(x)).concat(v)}
+  st[key]=a}
+function eyeWNL(secId,e){const sec=EYE_SEC.find(x=>x.id===secId);for(const ee of e==='ou'?['od','os']:[e])for(const r of sec.rows){if(r.ok==null)continue;
+  const oks=Array.isArray(r.ok)?r.ok:[r.ok];r.parts.forEach((pt,i)=>{const ok=oks[i]??(i===0?oks[0]:null);if(ok==null)return;S.eye[ee][r.id+'#'+i]=pt.s?ok:[ok]})}}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-eyeo]');if(c){eyeSetChip(c.dataset.eyeo,c.dataset.key,c.dataset.v,!!c.dataset.single);
+    c.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',eyeOn(c.dataset.eyeo,c.dataset.key,b.dataset.v)));changed('eye');return}
+  const l=e.target.closest('[data-eyel]');if(l){const k=l.dataset.eyel,a=S.eye[k]||(S.eye[k]=[]),i=a.indexOf(l.dataset.v);i>=0?a.splice(i,1):a.push(l.dataset.v);l.classList.toggle('on',i<0);changed('eye');return}
+  const pk=e.target.closest('[data-eyep]');if(pk){const k=pk.dataset.eyep;if(k==='iopdev'){S.eye.iop.dev=S.eye.iop.dev===pk.dataset.v?'':pk.dataset.v}else S.eye[k]=S.eye[k]===pk.dataset.v?'':pk.dataset.v;
+    const cur=k==='iopdev'?S.eye.iop.dev:S.eye[k];pk.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));changed('eye');return}
+  const w=e.target.closest('[data-eyewnl]');if(w){eyeWNL(w.dataset.eyewnl,w.dataset.e);renderEye();changed('eye');toast('已設為正常，請再確認個別項目');return}
+  if(e.target.closest('[data-eyepull]')){const src=['hc','abd','card','pup'].find(k=>S[k].p.name)||'hc',P=S[src].p;
+    for(const f of ['name','chart','owner','chip','wt','sp','breed','sex','age','att'])if(P[f]&&!String(S.eye.p[f]||'').trim())S.eye.p[f]=P[f];
+    renderEye();changed('eye');toast('已從其他報告帶入（只補空白欄位）');return}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k!=='eye')return;const f=t.dataset.f||'';
+  if(/^stt\./.test(f)){const x=f.slice(4);setTimeout(()=>{const o=document.getElementById('eye-sttf-'+x);if(o)o.textContent=sttFlag(S.eye.stt[x])},0)}
+  if(/^iop\.(od|os)$/.test(f)){const x=f.slice(4);setTimeout(()=>{const o=document.getElementById('eye-iopf-'+x);if(o)o.textContent=iopFlag(S.eye.iop[x]);const d=document.getElementById('eye-iopd');if(d)d.textContent=iopDiff()},0)}});
+// ---- paper report: the clinic form with ■ for what was checked ----
+const bx=(on,t)=>on?`<b class="eon">■${esc(t)}</b>`:`<span class="eoff">□${esc(t)}</span>`;
+const eyeRepCell=(e,r)=>r.parts.map((pt,i)=>`${pt.l?`<span class="elab">${esc(pt.l)}</span> `:''}${pt.o.map(o=>bx(eyeOn(e,r.id+'#'+i,o),o)).join(' ')}`).join('　')+(r.t?`　${esc(r.t)}：${S.eye[e][r.id+'_t']?`<b>${esc(S.eye[e][r.id+'_t'])}</b>`:'＿＿＿＿'}`:'');
+function eyeRepTable(sec,B){B.push({h:`<div class="hsec">${esc(sec.title)}　<span class="esub">${esc(sec.en)}</span></div>`,keep:1});
+  sec.rows.forEach(r=>B.push({h:`<table class="ex eyt"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup>
+    <tr><td class="cat"><b>${esc(r.l)}</b><span>${esc(r.en)}</span></td><td>${eyeRepCell('od',r)}</td><td>${eyeRepCell('os',r)}</td></tr></table>`}))}
+const eyeHead=()=>`<table class="ex eyt"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup><tr><th>項目</th><th>OD 右眼</th><th>OS 左眼</th></tr></table>`;
+function blocksEye(){
+  const st=S.eye,p=st.p,B=[],cat=p.sp===CAT,sx=sexSplit(p.sex);
+  const list=(arr,sel)=>arr.map(o=>bx((sel||[]).includes(o),o)).join(' ');
+  B.push({h:`<div class="hsec">基本資料　<span class="esub">Signalment</span></div><div class="bi">
+    <div class="r"><span style="width:31%">日期：${hcDate(p.date)}</span><span style="width:23%">病歷號：${blank(p.chart)}</span><span style="width:20%">院區：${blank(st.branch,4)}</span><span>醫師：${blank(st.doctor||SET.doctor)}</span></div>
+    <div class="r"><span style="width:31%">飼主姓名：${blank(p.owner)}</span><span style="width:23%">寵物姓名：${blank(p.name)}</span><span style="width:20%">物種：${bx(!cat,'犬')} ${bx(cat,'貓')}</span><span>品種：${blank(p.breed)}</span></div>
+    <div class="r"><span style="width:31%">性別：${bx(sx.g==='公','公')} ${bx(sx.g==='母','母')}</span><span style="width:23%">絕育：${blank(st.neut||(sx.n?(/已/.test(sx.n)?'是':'否'):''),3)}</span><span style="width:20%">年齡：${blank(p.age,4)}</span><span>體重：${p.wt?`<b>${esc(p.wt)} kg</b>`:'＿＿ kg'}</span></div>
+    ${p.att?`<div class="r"><span>主治醫師：<b>${esc(p.att)}</b></span></div>`:''}</div>`});
+  B.push({h:`<div class="hsec">主訴與病史　<span class="esub">Chief complaint &amp; History</span></div><div class="bi">
+    <div class="r ew"><span>主訴：${list(EYE_CC,st.cc)}${st.ccOther?` <b>${esc(st.ccOther)}</b>`:''}</span></div>
+    <div class="r ew"><span>患眼：${['OD','OS','OU'].map(o=>bx(st.eye===o,o)).join(' ')}　病程：${['急性','慢性'].map(o=>bx(st.course===o,o)).join(' ')}　發生時間／多久：${blank(st.onset,5)}　轉介／諮詢來源：${blank(st.referral,5)}</span></div>
+    <div class="r ew"><span>既往眼科病史／外傷：${blank(st.hist,10)}　全身性疾病：${list(['糖尿病','高血壓','其他'],st.sys)}${st.sysOther?` <b>${esc(st.sysOther)}</b>`:''}</span></div>
+    <div class="r ew"><span>目前用藥（含眼藥、最後一次點藥時間）：${blank(st.meds,16)}</span></div></div>`});
+  B.push({h:`<p class="hnote">檢查順序：① 遠距觀察 → ② STT-1 → ③ 神經眼科／視覺 → ④ 眼壓 → ⑤ 螢光染色 → ⑥ 暗室・放大檢查眼前段 → ⑦ 散瞳後眼底</p>`});
+  const S1=EYE_SEC[0];B.push({h:eyeHead(),keep:1});eyeRepTable(S1,B);
+  const v=(x,u)=>x?`<b>${esc(x)}</b> ${u}`:`＿＿ ${u}`;
+  B.push({h:`<div class="hsec">② 淚液分泌試驗 STT-1　<span class="esub">Schirmer tear test I</span></div><table class="ex eyt"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup>
+    <tr><td class="cat"><b>STT-1</b><span>mm/min</span></td>${['od','os'].map(e=>`<td>${e.toUpperCase()}：${v(st.stt[e],'mm/min')}${sttFlag(st.stt[e])?`<span class="pnote">${sttFlag(st.stt[e])}</span>`:''}</td>`).join('')}</tr></table><p class="hnote">${STT_NOTE}</p>`});
+  eyeRepTable(EYE_SEC[1],B);B.push({h:`<p class="hnote">${EYE_SEC[1].note}</p>`});
+  B.push({h:`<div class="hsec">④ 眼壓 IOP ・ ⑤ 螢光染色　<span class="esub">Tonometry ・ Fluorescein stain</span></div><table class="ex eyt"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup>
+    <tr><td class="cat"><b>眼壓 IOP</b><span>mmHg</span></td>${['od','os'].map(e=>`<td>${e.toUpperCase()}：${v(st.iop[e],'mmHg')}${iopFlag(st.iop[e])?`<span class="pnote">${iopFlag(st.iop[e])}</span>`:''}</td>`).join('')}</tr></table>`,keep:1});
+  EYE_SEC[2].rows.forEach(r=>B.push({h:`<table class="ex eyt"><colgroup><col style="width:22%"><col style="width:39%"><col style="width:39%"></colgroup><tr><td class="cat"><b>${esc(r.l)}</b><span>${esc(r.en)}</span></td><td>${eyeRepCell('od',r)}</td><td>${eyeRepCell('os',r)}</td></tr></table>`}));
+  B.push({h:`<p class="hnote" style="color:#333">眼壓計：${['TonoVet','Tono-Pen','其他'].map(o=>bx(st.iop.dev===o,o)).join(' ')}${st.iop.devOther?` <b>${esc(st.iop.devOther)}</b>`:''}　測量時間：${blank(st.iop.time,4)}　${iopDiff()?`<b>${esc(iopDiff())}</b>`:'雙眼差：＿＿ mmHg'}</p><p class="hnote">${IOP_NOTE}</p>`});
+  eyeRepTable(EYE_SEC[3],B);
+  B.push({h:`<p class="hnote" style="color:#333">散瞳：${bx(st.mydr==='是','是')}${st.mydrNote?`（<b>${esc(st.mydrNote)}</b>）`:'（藥物／時間＿＿＿＿）'} ${bx(st.mydr==='否','否')}　眼底鏡：${bx(st.scope==='直接','直接')} ${bx(st.scope==='間接','間接')}　後照明 Retroillumination：OD ${blank(st.retroOD,4)}　OS ${blank(st.retroOS,4)}</p><p class="hnote">${EYE_SEC[3].note}</p>`});
+  const les=lines(st.lesion);B.push({h:`<div class="hsec">病灶描述　<span class="esub">Lesion diagram（角膜／水晶體前、後囊／眼底）</span></div>`,keep:1});
+  if(les.length)les.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:lesion">${esc(l)}</li></ul>`}));else B.push({h:'<div style="height:60px"></div>'});
+  B.push({h:`<div class="hsec rec">評估與計畫　<span class="esub">Assessment &amp; Plan</span></div><div class="bi">
+    <div class="r ew"><span>初步診斷／鑑別診斷：OD ${blank(st.dx.od,10)}　OS ${blank(st.dx.os,10)}</span></div>
+    <div class="r ew"><span>進階檢查：${list(EYE_TESTS,st.tests)}${st.testsOther?` <b>${esc(st.testsOther)}</b>`:''}</span></div></div>`,keep:1});
+  const plan=lines(st.plan);B.push({h:'<p class="hnote" style="color:#333;margin-bottom:0">治療計畫：</p>',keep:1});
+  if(plan.length)plan.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:plan">${esc(l)}</li></ul>`}));else B.push({h:'<div style="height:40px"></div>'});
+  B.push({h:`<div class="bi"><div class="r ew"><span>回診日期：${hcDate(st.recheck)}${st.recheckIn?`（<b>${esc(st.recheckIn)}</b>）`:''}　轉診眼科：${bx(st.refer==='否','否')} ${bx(st.refer==='是','是')} → 院區／醫師 ${blank(st.referTo,5)} 原因 ${blank(st.referReason,6)}</span></div>
+    <div class="r ew"><span>飼主溝通與衛教：${list(EYE_COMM,st.comm)}　醫師簽名：＿＿＿＿＿＿</span></div></div><div class="hend"></div>`});
+  B.push({h:'<div class="hsec">參考文獻</div>',keep:1});B.push({h:`<p class="hnote">${esc(EYE_REFS)}</p>`});
+  return B;
+}
+function eyeText(){const st=S.eye,p=st.p,o=['眼科檢查表',`日期：${fmtDate(p.date)}　病歷號：${p.chart}　院區：${st.branch}　醫師：${st.doctor||SET.doctor}`,
+  `飼主：${p.owner}　寵物：${p.name}　${p.sp}　${p.breed}　${p.sex}　${p.age}　${p.wt?p.wt+' kg':''}`,''];
+  const sel=(e,r)=>r.parts.map((pt,i)=>{const v=S.eye[e][r.id+'#'+i];const a=Array.isArray(v)?v:(v?[v]:[]);return a.length?(pt.l?pt.l+' ':'')+a.join('、'):''}).filter(Boolean).join('；')+(S.eye[e][r.id+'_t']?`（${S.eye[e][r.id+'_t']}）`:'');
+  o.push('【主訴與病史】',`主訴：${[...st.cc,st.ccOther].filter(Boolean).join('、')}　患眼：${st.eye}　病程：${st.course}　${st.onset}`);
+  if(st.hist)o.push('既往病史：'+st.hist);if(st.meds)o.push('目前用藥：'+st.meds);
+  const fl=(v,fn)=>v?`${v}（${fn(v)}）`:'—';o.push('',`【STT-1】OD ${fl(st.stt.od,sttFlag)}　OS ${fl(st.stt.os,sttFlag)}`,`【眼壓】OD ${fl(st.iop.od,iopFlag)}　OS ${fl(st.iop.os,iopFlag)}${iopDiff()?'　'+iopDiff():''}`);
+  for(const sec of EYE_SEC){const rows=sec.rows.map(r=>{const a=sel('od',r),b=sel('os',r);return a||b?`${r.l}：OD ${a||'—'}／OS ${b||'—'}`:''}).filter(Boolean);if(rows.length){o.push('',`【${sec.title}】`);o.push(...rows)}}
+  if(lines(st.lesion).length){o.push('','【病灶描述】');lines(st.lesion).forEach(l=>o.push('・'+l))}
+  o.push('','【評估與計畫】',`初步診斷：OD ${st.dx.od||'—'}　OS ${st.dx.os||'—'}`);
+  if(st.tests.length||st.testsOther)o.push('進階檢查：'+[...st.tests,st.testsOther].filter(Boolean).join('、'));
+  lines(st.plan).forEach(l=>o.push('・'+l));
+  if(st.recheck)o.push(`回診日期：${fmtDate(st.recheck)}${st.recheckIn?`（${st.recheckIn}）`:''}`);if(st.refer==='是')o.push(`轉診眼科：${st.referTo}　原因：${st.referReason}`);
+  return o.join('\n')}
+
 /* ---- events ---- */
 const PACKKEY='usReportGen.packs';
 document.addEventListener('click',e=>{
@@ -2524,7 +2779,7 @@ function makeExtAI(cfg){
 }
 function enableExtAI(){const cfg=loadExt();if(!cfg)return false;
   SAMPLE=makeExtAI(cfg);IMG_OK=true;LIM={images:{maxCount:10}};AI_ON=true;NOT_OWNER=false;
-  ['abd','card','hc','pup'].forEach(k=>renderEditor(k));document.querySelectorAll('.ai-only').forEach(x=>x.hidden=false);
+  ['abd','card','hc','pup','eye'].forEach(k=>renderEditor(k));document.querySelectorAll('.ai-only').forEach(x=>x.hidden=false);
   $('#ai-hint').textContent=`已用 ${cfg.provider==='gemini'?'Google Gemini':'OpenAI GPT'}（${cfg.model||EXT_DEF[cfg.provider]}）啟用 AI：截圖讀取、Soulvet 影像 PDF、AI 草擬、翻譯與擴寫。資料會送到該服務處理，費用由金鑰所屬帳號支付。Mindray PDF 仍直接讀取，不用 AI。`;
   return true}
 function extStatus(m,err){const s=$('#ext-status');s.className='aistatus'+(err?' err':'');s.textContent=m}
@@ -2537,7 +2792,7 @@ $('#ext-test').onclick=async()=>{const cfg={provider:$('#ext-prov').value,key:$(
   if(!cfg.key){extStatus('請先貼上 API 金鑰',true);return}extStatus('測試中…');
   try{const r=await makeExtAI(cfg).json('請回傳 JSON：{"ok":true}');extStatus(r&&r.ok?'連線成功':'有回應，但格式不如預期',!(r&&r.ok))}catch(e){extStatus(errMsg(e),true)}};
 $('#ext-clear').onclick=()=>{try{localStorage.removeItem(EXTKEY)}catch(e){}$('#ext-key').value='';SAMPLE=null;disableAI(PUBLIC?'public':false);
-  ['abd','card','hc','pup'].forEach(k=>renderEditor(k));extStatus('已清除金鑰，AI 功能已關閉')};
+  ['abd','card','hc','pup','eye'].forEach(k=>renderEditor(k));extStatus('已清除金鑰，AI 功能已關閉')};
 
 /* ---- AI 擴寫 in the sentence editor ---- */
 function secOf(el){const box=el&&el.closest('.box');if(box)return box.querySelector('.bxh')?.textContent||'';
@@ -2565,9 +2820,9 @@ function attList(){return [...new Set([...String(SET.atts||'').split('\n'),SET.d
 function refreshAtt(){const d=document.getElementById('dl-att');if(d)d.innerHTML=attList().map(n=>`<option value="${esc(n)}">`).join('')}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.p==='att'){const v=t.value.trim();if(v&&!attList().includes(v)){SET.atts=[...String(SET.atts||'').split('\n').map(x=>x.trim()).filter(Boolean),v].join('\n');saveSet();const a=document.getElementById('s-atts');if(a)a.value=SET.atts;refreshAtt();toast('已加入主治醫師名單：'+v)}}});
 refreshAtt();
-renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');
+renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');renderEditor('eye');
 let tab='abd';try{tab=localStorage.getItem('usReportGen.tab')||'abd'}catch(e){}
-setKind(['abd','card','hc','pup'].includes(tab)?tab:'abd');setView('edit');
+setKind(['abd','card','hc','pup','eye'].includes(tab)?tab:'abd');setView('edit');
 document.fonts&&document.fonts.ready.then(()=>renderReport(true));
 (async()=>{
   const use=window.claude&&window.claude.use?window.claude.use.bind(window.claude):null;
