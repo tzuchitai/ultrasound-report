@@ -2515,7 +2515,7 @@ function renderEye(){
   const pIn=(f,l,x='')=>`<div class="fld"><label for="p-eye-${f}">${l}</label><input id="p-eye-${f}" data-k="eye" data-p="${f}" value="${esc(p[f]||'')}" ${x}></div>`;
   const fIn=(path,l,ph='',type='')=>`<div class="fld"><label for="t-eye-${path}">${l}</label><input id="t-eye-${path}" data-k="eye" data-f="${path}" value="${esc(getP(st,path)||'')}" placeholder="${ph}"${type?` type="${type}"`:''}></div>`;
   const wnl=id=>`<div class="airow" style="margin-top:0">${['od','os','ou'].map(e=>`<button type="button" class="btn" data-eyewnl="${id}" data-e="${e}" style="font-size:12px;padding:3px 10px">${e==='ou'?'雙眼':e.toUpperCase()} 全部正常</button>`).join('')}</div>`;
-  let h=`<div class="card"><h2>基本資料 Signalment<button class="btn" data-eyepull="1">從其他報告帶入</button></h2><div class="pgrid">
+  let h=eyeImpCard()+`<div class="card"><h2>基本資料 Signalment${EYE_ONLY?'':'<button class="btn" data-eyepull="1">從其他報告帶入</button>'}</h2><div class="pgrid">
     <div class="fld"><label for="p-eye-date">日期</label><input type="date" id="p-eye-date" data-k="eye" data-p="date" value="${esc(p.date)}"></div>
     ${pIn('chart','病歷號')}${fIn('branch','院區','萬壽')}${fIn('doctor','醫師',SET.doctor||'')}${attIn('eye')}
     ${pIn('owner','飼主姓名')}${pIn('name','寵物姓名')}
@@ -2555,6 +2555,134 @@ function renderEye(){
     <p class="sub">飼主溝通與衛教</p>${eyeList('comm',EYE_COMM)}</div>`;
   el.innerHTML=h;el.querySelectorAll('textarea').forEach(autoGrow);refreshTchips(el);
 }
+/* ---- 匯入眼科資料：.json 資料檔（完整還原）、紙本檢查表照片／舊報告 PDF／病歷截圖（AI 讀取） ---- */
+const EYE_ONLY=!!window.US_EYE_ONLY;
+let EYE_FILES=[];
+function eyeImpCard(){
+  const th=EYE_FILES.map((f,i)=>`<div class="thumb">${f.url?`<img src="${f.url}" alt="">`:esc(f.file.name)}<button type="button" data-eyeimp-rm="${i}" aria-label="移除">×</button></div>`).join('');
+  return `<div class="card ai"><h2>匯入眼科資料 <small>之前下載的眼科檢查表（Word／PDF／HTML）、資料檔、紙本照片、病歷截圖</small><button class="btn" id="eyeimp-export">匯出眼科資料</button></h2>
+  <div class="drop" id="eyeimp-drop" tabindex="0">點這裡選檔，或把檔案拖進來、⌘V 貼上截圖<input type="file" id="eyeimp-file" accept=".json,.docx,.html,.htm,application/json,image/*,application/pdf" multiple hidden></div>
+  <div class="thumbs">${th}</div>
+  <textarea id="eyeimp-text" placeholder="（可選）貼上文字，例如：STT OD 18 OS 6 mm/min，IOP OD 16 OS 32 mmHg，OS 角膜水腫、螢光陽性…" style="margin-top:8px"></textarea>
+  <div class="airow"><button class="btn primary" id="eyeimp-go" style="background:var(--ai);border-color:var(--ai)">讀取並帶入</button><span class="aistatus" id="eyeimp-st"></span></div>
+  <p class="hint" style="margin:6px 0 0">從這裡下載的 Word、PDF、HTML 檢查表可以直接匯入，依 ■ 勾選的項目與填寫的數值帶回，不需要 AI。「匯出眼科資料」存成 .json 檔，匯入可完整還原（含未印在紙本上的欄位）。紙本照片、病歷截圖與其他文字由 AI 讀取${PUBLIC?'，請先到最下方「報告頁首與頁尾設定」輸入 Gemini 或 GPT 的 API 金鑰':''}；帶入後請逐項核對。</p></div>`}
+function eyeImpAdd(files){for(const f of files){if(!f)continue;const img=/^image\//.test(f.type);
+  EYE_FILES.push({file:f,url:img?URL.createObjectURL(f):'',json:/\.json$/i.test(f.name)||f.type==='application/json',pdf:f.type==='application/pdf'||/\.pdf$/i.test(f.name),doc:/\.(docx|html?)$/i.test(f.name)})}
+  renderEye()}
+function eyeSchema(){return EYE_SEC.flatMap(sec=>sec.rows.map(r=>`${r.id}｜${r.l}（${r.en}）：`+r.parts.map((pt,i)=>`${r.id}#${i}${pt.l?'〔'+pt.l+'〕':''} ${pt.s?'單選':'可複選'} [${pt.o.join('、')}]`).join('；')+(r.t?`；${r.id}_t 文字「${r.t}」`:''))).join('\n')}
+function eyeApplyAI(r){
+  const st=S.eye,n={chips:0,pat:0,num:0,txt:0};if(!r||typeof r!=='object')return n;
+  const P=normPat(r.patient);for(const f of ['name','chart','sp','breed','sex','age','wt','date'])if(P[f]&&st.p[f]!==P[f]){st.p[f]=P[f];n.pat++}
+  for(const e of ['od','os']){const src=r[e]||{};
+    for(const sec of EYE_SEC)for(const row of sec.rows){
+      row.parts.forEach((pt,i)=>{const key=row.id+'#'+i;let v=src[key];if(v==null||v==='')return;
+        const arr=(Array.isArray(v)?v:[v]).map(x=>String(x).trim()).filter(x=>pt.o.includes(x));if(!arr.length)return;
+        st[e][key]=pt.s?arr[0]:arr;n.chips++});
+      const t=src[row.id+'_t'];if(row.t&&t&&String(t).trim()){st[e][row.id+'_t']=String(t).trim();n.txt++}}}
+  for(const k of ['stt','iop'])for(const e of ['od','os']){const x=parseFloat(r?.[k]?.[e]);if(isFinite(x)){st[k][e]=String(x);n.num++}}
+  if(Array.isArray(r.cc)){const cc=r.cc.filter(x=>EYE_CC.includes(x));if(cc.length){st.cc=[...new Set([...(st.cc||[]),...cc])];n.txt++}}
+  if(['OD','OS','OU'].includes(r.eye)){st.eye=r.eye;n.txt++}
+  if(['急性','慢性'].includes(r.course)){st.course=r.course;n.txt++}
+  for(const f of ['onset','hist','meds','plan'])if(r[f]&&String(r[f]).trim()&&!String(st[f]||'').trim()){st[f]=String(r[f]).trim();n.txt++}
+  for(const e of ['od','os'])if(r?.dx?.[e]&&!String(st.dx[e]||'').trim()){st.dx[e]=String(r.dx[e]).trim();n.txt++}
+  return n}
+// 讀回本工具匯出的眼科檢查表（Word／PDF／HTML）：■ 為已勾選，不需要 AI
+async function unzipEntry(file,want){const b=new Uint8Array(await file.arrayBuffer()),dv=new DataView(b.buffer);
+  let e=b.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  let off=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true),td=new TextDecoder();
+  for(let i=0;i<n;i++){const m=dv.getUint16(off+10,true),cs=dv.getUint32(off+20,true),fl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true);
+    const name=td.decode(b.subarray(off+46,off+46+fl));off+=46+fl+xl+cl;if(name!==want)continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=b.subarray(ds,ds+cs);
+    if(m===0)return td.decode(raw);
+    return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+  throw new Error('entry')}
+const xmlText=x=>x.replace(/<w:tab\/>/g,' ').replace(/<\/w:p>/g,'\n').replace(/<\/w:tc>/g,'\n').replace(/<[^>]+>/g,'')
+  .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+async function eyeFileText(f){const nm=f.file.name;
+  if(/\.docx$/i.test(nm))return xmlText(await unzipEntry(f.file,'word/document.xml'));
+  if(/\.html?$/i.test(nm)){const d=new DOMParser().parseFromString(await f.file.text(),'text/html');d.querySelectorAll('td,th,p,div,br,tr').forEach(x=>x.append('\n'));return d.body.textContent}
+  if(f.pdf)return await pdfText(f.file);return ''}
+const isEyeForm=t=>/眼科檢查表/.test(t)&&((t.match(/[■□]/g)||[]).length>40);
+function eyeParseForm(t){
+  t=t.replace(/\r/g,'');const r={patient:{},od:{},os:{},stt:{},iop:{},dx:{}};let cur=0;
+  const val=x=>{x=(x||'').replace(/＿+/g,'').trim();return x};
+  const get=re=>{const m=t.match(re);return m?val(m[1]):''};
+  // 依序找選項：■ 選項 或 □ 選項，後面不能接著同一個字（避免 0 撞到 0.5+）
+  const findOpt=(o,from)=>{const re=new RegExp('([■□])\\s*'+o.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\d.+A-Za-z一-鿿])','g');re.lastIndex=from;const m=re.exec(t);return m?{on:m[1]==='■',end:re.lastIndex}:null};
+  for(const sec of EYE_SEC)for(const row of sec.rows){const at=t.indexOf(row.l,cur);if(at<0)continue;cur=at+row.l.length;
+    for(const e of ['od','os']){row.parts.forEach((pt,i)=>{const on=[];for(const o of pt.o){const m=findOpt(o,cur);if(!m)continue;cur=m.end;if(m.on)on.push(o)}
+        if(on.length)r[e][row.id+'#'+i]=pt.s?on[0]:on});
+      if(row.t){const m=t.slice(cur,cur+80).match(new RegExp(row.t+'：([^\\n　]*)'));if(m&&val(m[1]))r[e][row.id+'_t']=val(m[1])}}}
+  const d=t.match(/日期：\s*(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);if(d)r.patient.date=`${d[1]}-${d[2]}-${d[3]}`;
+  r.patient.chart=get(/病歷號：\s*([^\s　]+)/);r.patient.name=get(/寵物姓名：\s*([^\s　]+)/);r.patient.breed=get(/品種：\s*([^\s　]+)/);
+  r.patient.age=get(/年齡：\s*([^\s　]+)/);r.patient.wt=get(/體重：\s*([\d.]+)\s*kg/);
+  if(/■\s*犬/.test(t))r.patient.sp='犬';else if(/■\s*貓/.test(t))r.patient.sp='貓';
+  const sx=t.match(/性別：\s*([■□])\s*公\s*([■□])\s*母/);if(sx)r.patient.sex=sx[1]==='■'?'公':sx[2]==='■'?'母':'';
+  r.cc=EYE_CC.filter(o=>new RegExp('■\\s*'+o.replace(/[／]/g,'／')).test(t));
+  r.eye=['OU','OD','OS'].find(o=>new RegExp('患眼：[^\\n]*■\\s*'+o).test(t))||'';
+  r.course=['急性','慢性'].find(o=>new RegExp('病程：[^\\n]*■\\s*'+o).test(t))||'';
+  r.onset=get(/發生時間／多久：\s*([^\n　]*?)(?:\s+轉介|　|\n|$)/);r.hist=get(/既往眼科病史／外傷：\s*([^\n　]*?)(?:\s+全身性|　|\n|$)/);
+  r.meds=get(/目前用藥（含眼藥、最後一次點藥時間）：\s*([^\n]*)/);
+  for(const e of ['od','os']){const E=e.toUpperCase();
+    const s1=t.match(new RegExp('STT-1[\\s\\S]{0,200}?'+E+'：\\s*([\\d.]+)\\s*mm\\/min'));if(s1)r.stt[e]=s1[1];
+    const i1=t.match(new RegExp('眼壓 IOP[\\s\\S]{0,200}?'+E+'：\\s*([\\d.]+)\\s*mmHg'));if(i1)r.iop[e]=i1[1]}
+  const dx=t.match(/初步診斷／鑑別診斷：\s*OD\s*([\s\S]*?)\s*OS\s*([^\n]*)/);if(dx){r.dx.od=val(dx[1]);r.dx.os=val(dx[2])}
+  const pl=t.match(/治療計畫：\s*([\s\S]*?)\s*回診日期/);if(pl)r.plan=val(pl[1]);
+  return r}
+async function eyeImport(){
+  const stEl=()=>$('#eyeimp-st'),say=(m,err)=>{const el=stEl();if(el){el.className='aistatus'+(err?' err':'');el.textContent=m}};
+  const txt=($('#eyeimp-text')?.value||'').trim();
+  if(!EYE_FILES.length&&!txt){say('請先加入檔案，或貼上文字。',1);return}
+  const msgs=[];let restored=false;
+  for(const f of EYE_FILES.filter(x=>x.json)){try{const j=JSON.parse(await f.file.text()),d=j?.kind==='eye'?j.data:j;
+      if(!d||typeof d!=='object'||!d.od||!d.os)throw 0;
+      const b=blankEYE();S.eye={...b,...d,p:{...b.p,...(d.p||{})},stt:{...b.stt,...(d.stt||{})},iop:{...b.iop,...(d.iop||{})},dx:{...b.dx,...(d.dx||{})}};
+      S.ex.eye=false;restored=true;msgs.push(`已從 ${f.file.name} 還原整份檢查表`)}
+    catch(e){msgs.push(`${f.file.name} 不是眼科資料檔`)}}
+  const rest=EYE_FILES.filter(x=>!x.json);let pdfT='';const imgs=[];let n=null;
+  const addN=m=>{n=n||{chips:0,pat:0,num:0,txt:0};for(const k in m)n[k]+=m[k]};
+  for(const f of rest){if(f.doc||f.pdf){try{const t=(await eyeFileText(f)).trim();
+        if(isEyeForm(t)){const att=S.eye.p.att;S.eye=blankEYE();if(att)S.eye.p.att=att;addN(eyeApplyAI(eyeParseForm(t)));S.ex.eye=false;msgs.push(`已讀取 ${f.file.name}（整份檢查表依 ■ 勾選重新帶入）`)}
+        else if(t)pdfT+=`\n【${f.file.name}】\n${t}\n`;else msgs.push(`${f.file.name} 沒有文字，請改成截圖或拍照再匯入`)}
+      catch(e){msgs.push(`無法讀取 ${f.file.name}`)}}else imgs.push(f.file)}
+  const allT=(pdfT+'\n'+txt).trim();
+  if(imgs.length||allT){
+    if(!SAMPLE||(imgs.length&&!IMG_OK))msgs.push(PUBLIC?'照片、PDF 與文字需要 AI：請到最下方「報告頁首與頁尾設定」輸入 Gemini 或 GPT 的 API 金鑰。':'照片、PDF 與文字需要 AI，僅限網站管理者在 claude.ai 使用。');
+    else{const btn=$('#eyeimp-go');if(btn)btn.disabled=true;say('AI 讀取中，約需 10–60 秒…');
+      const max=LIM?.images?.maxCount||imgs.length,use=imgs.slice(0,max);if(imgs.length>max)msgs.push(`影像太多，只送出前 ${max} 張`);
+      const prompt=`你是台灣小動物醫院的眼科檢查助理。請從${use.length?'附圖（紙本眼科檢查表照片、舊眼科報告或病歷系統截圖）':''}${use.length&&allT?'與':''}${allT?'下方文字':''}讀出眼科檢查結果，對應到聯盟動物醫院眼科檢查表的欄位。
+規則：
+1. OD＝右眼、OS＝左眼；紙本上打勾、圈選或塗黑（■）的選項才算有勾選；OU 表示兩眼相同，兩眼都要填。
+2. 選項值必須和下列清單的文字完全一致；「單選」填一個字串，「可複選」填字串陣列。沒有勾選、看不清楚或沒有記載的項目一律不要填，不要猜測。
+3. STT 單位 mm/min、IOP 單位 mmHg，只填數字。
+4. 病患資料只有清楚可見時才填；不要讀取飼主姓名、電話、地址等飼主個資。
+欄位（OD 與 OS 各自使用同一組代碼）：
+${eyeSchema()}
+主訴 cc 可選：${EYE_CC.join('、')}。
+只回傳 JSON：{"patient":{"name":"","chart":"","sp":"犬或貓","breed":"","sex":"","age":"","wt":"","date":"YYYY-MM-DD"},"od":{"代碼#序號":"值或陣列","代碼_t":"文字"},"os":{},"stt":{"od":"","os":""},"iop":{"od":"","os":""},"cc":[],"eye":"OD/OS/OU","course":"急性或慢性","onset":"","hist":"","meds":"","dx":{"od":"","os":""},"plan":"","notes":"讀到但沒有對應欄位的內容，用中文簡短列出"}
+${allT?'\n文字資料：\n'+allT.slice(0,12000):''}`;
+      try{const r=await SAMPLE.json(prompt,{images:use.length?use:undefined});addN(eyeApplyAI(r));S.ex.eye=false;if(r?.notes)msgs.push('其他：'+r.notes)}
+      catch(e){msgs.push(errMsg(e))}finally{const b=$('#eyeimp-go');if(b)b.disabled=false}}}
+  const any=restored||(n&&(n.chips+n.pat+n.num+n.txt)>0);
+  if(any){EYE_FILES=[];renderEye();changed('eye');save();if(typeof updateBanner==='function')updateBanner()}
+  const head=n&&(n.chips+n.pat+n.num+n.txt)?`已帶入 ${n.chips} 個勾選項目${n.num?`、${n.num} 個數值`:''}${n.pat?`、${n.pat} 項病患資料`:''}${n.txt?`、${n.txt} 項文字`:''}，請逐項核對。`:restored?'':'沒有讀到可帶入的內容。';
+  say([head,...msgs].filter(Boolean).join('\n'),!any)}
+async function eyeExport(){
+  const p=S.eye.p,name=`眼科資料_${(p.name||'未命名').replace(/[\\/:*?"<>|]/g,'')}_${p.date||today()}.json`;
+  if(!DL){toast('這個檢視無法下載檔案');return}
+  const blob=new Blob([JSON.stringify({kind:'eye',version:1,exported:new Date().toISOString(),data:S.eye},null,1)],{type:'application/json'});
+  const T=await saveTarget(name);if(T===null)return;await save_(name,blob,T)}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#eyeimp-drop')&&!e.target.closest('input')){$('#eyeimp-file')?.click();return}
+  const rm=e.target.closest('[data-eyeimp-rm]');if(rm){const i=+rm.dataset.eyeimpRm,f=EYE_FILES[i];if(f?.url)URL.revokeObjectURL(f.url);EYE_FILES.splice(i,1);renderEye();return}
+  if(e.target.closest('#eyeimp-go')){eyeImport();return}
+  if(e.target.closest('#eyeimp-export')){eyeExport();return}});
+document.addEventListener('change',e=>{if(e.target.id==='eyeimp-file'){eyeImpAdd([...e.target.files]);e.target.value=''}});
+document.addEventListener('keydown',e=>{if(e.target.id==='eyeimp-drop'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#eyeimp-file')?.click()}});
+document.addEventListener('dragover',e=>{const d=e.target.closest?.('#eyeimp-drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{e.target.closest?.('#eyeimp-drop')?.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest?.('#eyeimp-drop');if(d){e.preventDefault();e.stopPropagation();d.classList.remove('over');eyeImpAdd([...e.dataTransfer.files])}},true);
+document.addEventListener('paste',e=>{if(KIND!=='eye')return;const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();e.stopImmediatePropagation();eyeImpAdd(fs)}},true);
 function eyeSetChip(e,key,v,single){const st=S.eye[e],cur=st[key];
   if(single){st[key]=cur===v?'':v;return}
   let a=Array.isArray(cur)?cur.slice():[];const NORM=['WNL','無','正常'];
@@ -2824,6 +2952,10 @@ renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');
 let tab='abd';try{tab=localStorage.getItem('usReportGen.tab')||'abd'}catch(e){}
 const TABS=['abd','card','hc','pup','eye'],hashTab=location.hash.slice(1);if(TABS.includes(hashTab))tab=hashTab; // e.g. …/ultrasound-report/#eye opens 眼科檢查
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))setKind(h)});
+if(EYE_ONLY){tab='eye';document.querySelectorAll('.top .tabs:not(.mobileswitch) .tab').forEach(b=>{if(b.dataset.kind!=='eye')b.hidden=true});
+  $('#tab-eye').closest('.tabs').hidden=true;$('#ai-box').hidden=true;
+  const br=document.querySelector('.brand');if(br){br.querySelector('b').textContent='聯盟動物醫院　眼科檢查表';br.querySelector('span').textContent='邊檢查邊點選 OD／OS，右邊即時排出院內格式，可下載 PDF'}
+  document.title='聯盟動物醫院 眼科檢查表'}
 setKind(['abd','card','hc','pup','eye'].includes(tab)?tab:'abd');setView('edit');
 document.fonts&&document.fonts.ready.then(()=>renderReport(true));
 (async()=>{
