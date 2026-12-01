@@ -209,6 +209,18 @@ details summary{cursor:pointer;font-weight:700}
 .dtooth.sel{outline:3px solid var(--ai);outline-offset:1px}
 #dent-panel{scroll-margin-top:118px;scroll-margin-bottom:16px}
 #dent-xlist{font-weight:700}
+.dchart{position:relative;width:100%;max-width:760px}
+.dchart img{width:100%;height:auto;display:block}
+.dchart svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.dchart .hot{fill:transparent;stroke:transparent;cursor:pointer}
+.dchart.showspots .hot{stroke:#c0392b;stroke-width:1.4;fill:rgba(192,57,43,.12)}
+.dchart .hot.sel{stroke:#2456a8;stroke-width:2.4;fill:rgba(36,86,168,.16)}
+.dchart .mk{pointer-events:none}
+.rpt-dent .split{align-items:flex-start}
+.rpt-dent .dchart{flex:1;min-width:0;max-width:none}
+.pricectrl{display:flex;gap:6px;align-items:center;min-width:9em}
+.pricectrl input[type=range]{flex:1;min-width:72px}
+.pricectrl input[type=number]{width:5.2em;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 6px}
 .dhead{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .dhead img{height:36px}
 .dhead .dt{font-weight:900;font-size:16px}
@@ -1469,6 +1481,15 @@ const dataBytes=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for
 const hexOf=c=>{const m=String(c||'').match(/[\d.]+/g);if(!m||m.length<3||(m.length>3&&+m[3]<0.05))return null;return m.slice(0,3).map(x=>(Math.round(+x)).toString(16).padStart(2,'0')).join('').toUpperCase()};
 const isBlockEl=n=>n.nodeType===1&&/^(block|flex|grid|table|list-item|flow-root)$/.test(getComputedStyle(n).display)&&n.tagName!=='BR';
 async function imgSize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([0,0]);i.src=src})}
+async function chartPng(el){const img=el.querySelector('img');if(!img||!img.complete||!img.naturalWidth)return null;
+  const w=Math.max(30,Math.round(parseFloat(getComputedStyle(img).width)||img.clientWidth||img.naturalWidth));
+  const h=Math.round(w*img.naturalHeight/img.naturalWidth);
+  const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  const svg=el.querySelector('svg');
+  if(svg){const xml=new XMLSerializer().serializeToString(svg),u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+    await new Promise(res=>{const i=new Image();i.onload=()=>{x.drawImage(i,0,0,c.width,c.height);res()};i.onerror=()=>res();i.src=u})}
+  return {data:dataBytes(c.toDataURL('image/jpeg',0.9)),w,h}}
 async function svgPng(svg,w){const xml=new XMLSerializer().serializeToString(svg),u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
   const vb=(svg.getAttribute('viewBox')||'0 0 600 200').split(/\s+/).map(Number),h=Math.round(w*vb[3]/vb[2]);
   return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);r({data:dataBytes(c.toDataURL('image/png')),w,h})};i.onerror=()=>r(null);i.src=u})}
@@ -1481,7 +1502,8 @@ async function runsOf(nodes){const D=docx,out=[];
       else{const t=n.data.replace(/\s+/g,' ');if(t.trim()||(t===' '&&out.length))out.push(new D.TextRun({text:t,...st}))}continue}
     if(n.nodeType!==1)continue;const cs=getComputedStyle(n);if(cs.display==='none'||cs.visibility==='hidden')continue;
     if(n.tagName==='BR'){out.push(new D.TextRun({break:1}));continue}
-    if(n.tagName==='IMG'){const w=parseFloat(cs.width)||n.width,h=parseFloat(cs.height)||n.height;
+      if(n.classList&&n.classList.contains('dchart')){const pic=await chartPng(n);if(pic)out.push(new D.ImageRun({data:pic.data,transformation:{width:pic.w,height:pic.h}}));continue}
+      if(n.tagName==='IMG'){const w=parseFloat(cs.width)||n.width,h=parseFloat(cs.height)||n.height;
       if(n.classList.contains('pw')){out.push(new D.TextRun({text:n.classList.contains('on')?'● ':'○ ',...runStyle(n.parentElement)}));continue}
       if(w<30||!/^data:image\/(png|jpe?g)/.test(n.src))continue;out.push(new D.ImageRun({data:dataBytes(n.src),transformation:{width:Math.round(w),height:Math.round(h)}}));continue}
     if(n.tagName.toLowerCase()==='svg'){const p=await svgPng(n,600);if(p)out.push(new D.ImageRun({data:p.data,transformation:{width:p.w,height:p.h}}));continue}
@@ -3023,7 +3045,13 @@ function dentAnesBand(){const wt=dentWt();
 function ntd(n){return 'NT$'+Math.round(n).toLocaleString('en-US')}
 function ntdR(a,b){return a===b?ntd(a):ntd(a)+'–'+ntd(b)}
 function dentMoney(s){const n=parseFloat(String(s||'').replace(/,/g,''));return isFinite(n)&&n>=0?n:NaN}
-function dentEstimate(){const est=S.dent.est||blankEst(),rows=[],add=r=>rows.push(r);
+function dentClamp(v,min,max,step){let n=Math.round(Number(v)/step)*step;if(!isFinite(n))n=Math.round(((min+max)/2)/step)*step;return Math.min(max,Math.max(min,n))}
+function dentPick(key,min,max,step){const est=S.dent.est;est.prices=est.prices||{};
+  if(est.prices[key]==null)est.prices[key]=dentClamp((min+max)/2,min,max,step);
+  est.prices[key]=dentClamp(est.prices[key],min,max,step);return est.prices[key]}
+function dentEstimate(){const est=S.dent.est||blankEst(),rows=[],add=r=>{
+    if(r.range){const qty=r.qty||1,each=dentPick(r.key,r.range[0],r.range[1],r.step);r.each=each;r.min=each*qty;r.max=r.min;r.text=ntd(r.min)}
+    rows.push(r)};
   if(est.pkgOn!==false){const p=dentPkg();
     if(p.manual){const n=dentMoney(est.pkgManual);add({code:'',name:p.name,text:isFinite(n)?ntd(n):'未定價，請手動輸入',min:isFinite(n)?n:null,max:isFinite(n)?n:null})}
     else if(p.need)add({code:'',name:p.name,text:p.need,min:null,max:null});
@@ -3035,16 +3063,31 @@ function dentEstimate(){const est=S.dent.est||blankEst(),rows=[],add=r=>rows.pus
   if(est.routine)add({code:'FA030278',name:'常規手術',text:ntd(2500),min:2500,max:2500});
   const eq=+est.extraQty||0;if(eq>0)add({code:'FA030279',name:'麻醉費加價 ×'+eq,text:ntd(1000*eq),min:1000*eq,max:1000*eq});
   dentXIds().forEach(id=>{const f=dentXFee(id),t=S.dent.teeth[id];
-    add({code:'',name:id+' '+dentName(id)+' '+dentRootLabel(f.roots)+(f.canine?'・犬齒':(t.roots?'・已改齒根':''))+' '+t.proc,text:ntdR(f.min,f.max),min:f.min,max:f.max})});
+    const row={code:'',name:id+' '+dentName(id)+' '+dentRootLabel(f.roots)+(f.canine?'・犬齒':(t.roots?'・已改齒根':''))+' '+t.proc,min:f.min,max:f.max,text:ntd(f.min)};
+    if(f.min!==f.max){row.key='x:'+id;row.range=[f.min,f.max];row.step=50}
+    add(row)});
   const sq=+est.sutureQty||0;if(sq>0)add({code:'',name:'縫合 ×'+sq,text:ntd(1000*sq),min:1000*sq,max:1000*sq});
-  const fq=+est.flapQty||0;if(fq>0)add({code:'',name:'皮瓣手術 ×'+fq,text:ntdR(2000*fq,3000*fq),min:2000*fq,max:3000*fq});
-  let min=0,max=0,open=false;rows.forEach(r=>{if(r.min==null)open=true;else{min+=r.min;max+=r.max}});
-  return {rows,min,max,open}}
+  const fq=+est.flapQty||0;if(fq>0)add({code:'',name:'皮瓣手術 ×'+fq,key:'flap',range:[2000,3000],step:100,qty:fq,min:2000*fq,max:3000*fq,text:''});
+  let sum=0,open=false;rows.forEach(r=>{if(r.min==null)open=true;else sum+=r.min});
+  return {rows,sum,open}}
+function dentPriceCtrl(r){if(!r.range)return esc(r.text);
+  const v=r.each,qty=r.qty||1,id='pr-'+r.key.replace(':','-');
+  const bounds=`${r.range[0]},${r.range[1]},${r.step}`;
+  return `<div class="pricectrl"><input id="${id}" type="range" min="${r.range[0]}" max="${r.range[1]}" step="${r.step}" value="${v}" data-dprice="${r.key}" data-qty="${qty}" data-bounds="${bounds}" aria-label="${esc(r.name)} 金額"><input type="number" min="${r.range[0]}" max="${r.range[1]}" step="${r.step}" value="${v}" data-dprice="${r.key}" data-qty="${qty}" data-bounds="${bounds}" aria-label="${esc(r.name)} 金額"><b>${esc(r.text)}</b></div>`}
+function dentApplyPrice(t){const b=t.dataset.bounds.split(',').map(Number),v=dentClamp(t.value,b[0],b[1],b[2]);
+  S.dent.est.prices=S.dent.est.prices||{};S.dent.est.prices[t.dataset.dprice]=v;
+  const qty=+t.dataset.qty||1;
+  document.querySelectorAll('#dent-est [data-dprice]').forEach(el=>{if(el!==t&&el.dataset.dprice===t.dataset.dprice)el.value=String(v)});
+  if(t.type==='number')t.value=String(v);
+  const bEl=t.closest('.pricectrl')&&t.closest('.pricectrl').querySelector('b');if(bEl)bEl.textContent=ntd(v*qty);
+  const E=dentEstimate(),tot=document.querySelector('#dent-est .esttot');
+  if(tot)tot.innerHTML=`<b>合計 ${E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'}</b>${E.open?'（未含未定價或未填體重的項目）':''}`;
+  save();renderReport()}
 function dentEstBody(){const est=S.dent.est||blankEst(),E=dentEstimate(),pkg=dentPkg(),anes=dentAnesBand();
   const tog=(k,lab)=>`<button type="button" class="chip${est[k]?' on':''}" data-don="${k}">${lab}</button>`;
   const qty=(k,lab)=>`<div class="estep"><span>${lab}</span><button type="button" data-dqty="${k}" data-dir="-1" aria-label="減少">−</button><b>${+est[k]||0}</b><button type="button" data-dqty="${k}" data-dir="1" aria-label="增加">+</button></div>`;
   const manual=(show,id,field,val)=>show?`<div class="fld"><label for="${id}">未定價，請手動輸入（NT$）</label><input id="${id}" data-k="dent" data-f="est.${field}" inputmode="decimal" value="${esc(val||'')}" placeholder="金額"></div>`:'';
-  return `<p class="hint" style="margin:0 0 6px">依物種與體重自動帶價。拔牙（X／XS／XSS）依齒根數計範圍。這不是帳單。</p>
+  return `<p class="hint" style="margin:0 0 6px">有範圍的項目可在最低與最高之間選一個金額（預設中間價）。合計是一個確定數字。這不是帳單。</p>
   <div class="grp">${tog('pkgOn','套餐')}${tog('anesOn','麻醉費')}${tog('routine','常規手術 FA030278 $2,500')}${tog('print','報告附上估價（獨立段落）')}</div>
   ${manual(pkg.manual,'est-pkg-manual','pkgManual',est.pkgManual)}
   ${manual(anes.manual,'est-anes-manual','anesManual',est.anesManual)}
@@ -3054,9 +3097,9 @@ function dentEstBody(){const est=S.dent.est||blankEst(),E=dentEstimate(),pkg=den
     ${qty('flapQty','皮瓣 $2,000–3,000')}
   </div>
   <table class="btable" style="min-width:0"><tr><th>代碼</th><th>項目</th><th>金額</th></tr>
-  ${E.rows.map(r=>`<tr><td>${esc(r.code||'')}</td><td>${esc(r.name)}</td><td>${esc(r.text)}</td></tr>`).join('')||'<tr><td colspan="3">尚未計入項目</td></tr>'}
+  ${E.rows.map(r=>`<tr><td>${esc(r.code||'')}</td><td>${esc(r.name)}</td><td>${dentPriceCtrl(r)}</td></tr>`).join('')||'<tr><td colspan="3">尚未計入項目</td></tr>'}
   </table>
-  <p class="esttot"><b>合計 ${E.rows.some(r=>r.min!=null)?ntdR(E.min,E.max):'—'} </b>${E.open?'（未含未定價或未填體重的項目）':''}</p>`}
+  <p class="esttot"><b>合計 ${E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'} </b>${E.open?'（未含未定價或未填體重的項目）':''}</p>`}
 function dentEstRefresh(){const el=document.getElementById('dest-body');if(!el)return;
   const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;
   el.innerHTML=dentEstBody();
@@ -3150,7 +3193,7 @@ function dentPaintTooth(id){const t=S.dent.teeth[id]||{},on=toothRec(id),ab=toot
     const badge=b.querySelector('.badge');
     if(badge)badge.textContent=face==='tx'?(t.proc||(t.rec&&t.rec.length?'計':'')):(t.miss?'O':(t.pd||t.proc||(t.gi?('G'+t.gi):'')||''));
   })}
-function dentPaintAll(){dentAllIds().forEach(dentPaintTooth);
+function dentPaintAll(){dentAllIds().forEach(dentPaintTooth);dentSyncMarks();
   const step=document.getElementById('dent-step');
   if(step){const o=dentOrder(),i=o.indexOf(S.dent.open);step.textContent=S.dent.open?`第 ${i+1}/${o.length} 顆・${S.dent.open}`:'尚未選牙'}
   const c=document.getElementById('dent-cwd');if(c)c.classList.toggle('on',DENT_CWD);
@@ -3191,17 +3234,82 @@ function dentPanel(id){const t=S.dent.teeth[id]||{},ex=t.extra||[],rec=t.rec||[]
 function dentPpNote(){const el=document.getElementById('pp-note'),id=S.dent.open;if(!el||!id)return;
   const raw=S.dent.teeth[id]&&S.dent.teeth[id].pp;if(!String(raw||'').trim()){el.textContent='';return}
   el.textContent=ppAbn(id)?'偏深':'在常見範圍內'}
-function dentChartCard(){const q=dentQuads(S.dent.p.sp),cat=S.dent.p.sp===CAT,nb=S.dent.nb||{};
-  return `<div class="card" id="dent-chartcard"><h2>${cat?'貓':'犬'}牙位圖 <small>本院記錄單排法・${cat?'30':'42'} 顆</small>
+function dentHot(id,face){const p=id.slice(1);let rx=13,ry=16;
+  if(p==='04'){rx=16;ry=26}else if(p==='01'||p==='02'||p==='03'){rx=9;ry=13}
+  else if(p==='05'){rx=8;ry=11}else if(id==='108'||id==='208'){rx=20;ry=24}
+  else if(id==='109'||id==='209'){rx=18;ry=16}else if(id==='409'||id==='309'||id==='410'||id==='310'){rx=16;ry=22}
+  else if(p==='11'||p==='10'){rx=11;ry=12}
+  if(face==='pic'){rx=Math.max(7,Math.round(rx*0.72));ry=Math.max(8,Math.round(ry*0.65))}
+  return [rx,ry]}
+function dentSpec(){const cat=S.dent.p.sp===CAT;
+  if(cat){const lines=[58,98,144,192,240,288,336,384,434,482,532,580,629,678,726,774,822,870,920,968,1010];
+    const ids=['109','108','107','106',null,'104','103','102','101','201','202','203','204',null,'206','207','208','209'];
+    const boxes=[];ids.forEach((id,i)=>{if(!id)return;const a=lines[i+1],b=lines[i+2];boxes.push([id,(a+b)/2/1067*100,76.32,(b-a)/1067*100,3.2])});
+    return {w:1067,h:1474,src:'assets/feline-dental-record.jpg',dx:45.60,extra:null,boxes,
+      arch:{103:[24.04,27.92],102:[25.45,27.85],101:[26.76,27.88],201:[27.88,27.92],202:[29.01,27.88],203:[30.41,27.92],
+        104:[21.04,28.93],106:[19.49,32.80],107:[17.53,35.24],108:[14.90,38.77],109:[13.64,41.69],
+        204:[33.46,28.93],206:[35.10,32.77],207:[37.25,35.21],208:[39.83,38.70],209:[41.38,41.62],
+        409:[16.31,49.08],408:[18.46,52.14],407:[20.76,54.82],404:[22.91,58.92],
+        403:[24.65,59.09],402:[25.63,59.26],401:[26.76,59.33],301:[27.88,59.33],302:[29.05,59.23],303:[30.08,59.09],
+        304:[31.82,58.92],307:[34.16,54.78],308:[36.27,52.14],309:[38.38,49.05]},
+      lat:[['109',9.51,68.11],['108',14.53,67.94],['107',19.21,67.98],['106',23.71,67.88],['104',32.61,68.69],['103',38.33,68.05],['102',42.88,68.22],['101',47.52,68.18],['201',52.25,68.18],['202',56.89,68.22],['203',61.57,68.05],['204',67.57,68.69],['206',76.52,67.91],['207',81.07,67.98],['208',85.43,68.01],['209',90.53,68.11],
+        ['409',9.42,85.41],['408',14.67,85.35],['407',19.26,85.45],['404',32.76,85.69],['403',38.24,85.58],['402',42.92,85.52],['401',47.75,85.41],['301',52.01,85.41],['302',56.89,85.58],['303',61.48,85.65],['304',66.92,85.89],['307',80.65,85.72],['308',85.33,85.58],['309',90.77,85.89]]}}
+  const lines=[40,85,130,176,222,268,314,360,406,452,498,544,590,636,682,728,774,822,868,913,960,1004,1050];
+  const ids='110 109 108 107 106 105 104 103 102 101 201 202 203 204 205 206 207 208 209 210'.split(' ');
+  const boxes=ids.map((id,i)=>{const a=lines[i+1],b=lines[i+2];return [id,(a+b)/2/1091*100,80.7,(b-a)/1091*100,3.15]});
+  return {w:1091,h:1441,src:'assets/canine-dental-record.jpg',dx:44.50,
+    extra:[['201',27.73,28.26]],boxes,
+    arch:{103:[22.73,29.08],102:[24.52,28.56],101:[26.17,28.14],201:[29.19,28.28],202:[30.93,28.73],203:[32.72,28.97],
+      104:[21.13,30.85],105:[20.53,34.39],106:[19.66,36.02],107:[18.19,38.34],108:[16.09,41.74],109:[15.44,45.42],110:[15.72,47.43],
+      411:[16.82,49.76],410:[17.05,51.42],409:[18.33,54.68],408:[19.84,58.36],407:[21.17,60.79],406:[21.77,62.80],405:[22.23,64.40],404:[22.91,66.93],
+      403:[24.01,68.46],402:[25.62,68.53],401:[27.22,68.63],301:[29.29,68.70],302:[31.12,68.56],303:[32.49,68.46],304:[33.32,66.90],
+      305:[33.91,64.37],306:[34.28,62.87],307:[34.83,60.86],308:[36.07,58.22],309:[37.49,54.68],310:[38.36,51.42],311:[38.73,49.65],
+      210:[39.96,47.26],209:[40.19,45.39],208:[39.55,41.57],207:[37.35,38.34],206:[35.75,36.02],205:[34.83,34.35],204:[34.28,30.92]},
+    lat:[['110',9.49,73.66],['109',13.93,73.46],['108',18.70,73.32],['107',23.14,73.42],['106',27.22,73.42],['105',31.16,73.25],['104',33.78,73.73],['103',39.14,73.46],['102',43.63,73.77],['101',47.53,74.05],['201',52.61,74.01],['202',56.42,73.80],['203',61.00,73.49],['204',66.27,73.73],['205',68.74,73.32],['206',72.91,73.42],['207',76.99,73.42],['208',81.39,73.32],['209',86.21,73.53],['210',90.51,73.73],
+      ['411',6.19,89.07],['410',9.81,88.58],['409',13.98,88.34],['408',18.93,88.38],['407',22.96,88.72],['406',27.18,88.69],['405',31.07,88.86],['404',35.06,88.65],['403',39.87,88.76],['402',43.95,88.83],['401',48.26,88.86],['301',51.97,88.86],['302',56.23,88.93],['303',60.22,88.76],['304',64.85,88.65],['305',68.88,88.90],['306',72.82,88.69],['307',76.90,88.62],['308',81.39,88.38],['309',86.16,88.38],['310',90.24,88.65],['311',93.81,89.04]]}}
+function dentSpecFixed(){return dentSpec()}
+function dentMarkSVG(id,face,x,y){const t=S.dent.teeth[id]||{};let h='';
+  const s=dentSpecFixed(),local=face==='tx'?x-s.dx/100*s.w:x,left=local<s.w*0.30;
+  const show=!!document.querySelector('#dchart.showspots');
+  if(show&&face==='path')h+=`<text class="mk" x="${left?x-18:x+16}" y="${y-10}" text-anchor="${left?'end':'start'}" font-size="20" font-weight="700" fill="#c0392b" stroke="#fff" stroke-width="4" paint-order="stroke">${id}</text>`;
+  const miss=face!=='tx'&&t.miss, proc=(face==='tx'||face==='pic'||face==='box')&&t.proc;
+  if((face==='path'||face==='pic'||face==='box')&&t.miss)h+=`<circle class="mk" cx="${x}" cy="${y}" r="18" fill="none" stroke="#B4410C" stroke-width="3"/>`;
+  if(face==='path'&&toothAbn(id)&&!t.miss)h+=`<circle class="mk" cx="${x}" cy="${y}" r="16" fill="rgba(180,65,12,.16)" stroke="#B4410C" stroke-width="2.4"/>`;
+  if(proc){h+=`<line class="mk" x1="${x-12}" y1="${y-12}" x2="${x+12}" y2="${y+12}" stroke="#6E4E1F" stroke-width="3"/><line class="mk" x1="${x+12}" y1="${y-12}" x2="${x-12}" y2="${y+12}" stroke="#6E4E1F" stroke-width="3"/>`}
+  let lab='';
+  if(face==='path'){const bits=[];if(t.miss)bits.push(t.miss==='O'?'O':t.miss);if(t.pd)bits.push(t.pd);if(t.fx)bits.push(String(t.fx).replace('T/FX/',''));if(t.cwd)bits.push('CWD');lab=bits.join(' ')}
+  else if(face==='tx'&&t.proc)lab=t.proc==='CR/A'?'冠':t.proc;
+  if(lab&&face!=='box'&&face!=='pic'){const dy=+id%2?28:-26;h+=`<text class="mk" x="${left?x-22:x+20}" y="${y+dy}" text-anchor="${left?'end':'start'}" font-size="22" font-weight="700" fill="${face==='tx'?'#6E4E1F':'#B4410C'}" stroke="#fff" stroke-width="5" paint-order="stroke">${lab}</text>`}
+  if(S.dent.open===id&&face==='path')h+=`<circle class="mk" cx="${x}" cy="${y}" r="22" fill="none" stroke="#2456a8" stroke-width="3"/>`;
+  return h}
+function dentFormSVG(interactive){const s=dentSpecFixed(),X=p=>(p/100*s.w).toFixed(1),Y=p=>(p/100*s.h).toFixed(1);
+  let hits='',marks='';
+  const put=(id,xp,yp,face,nomark)=>{
+    const x=+X(xp),y=+Y(yp),[rx,ry]=dentHot(id,face==='tx'?'path':face);
+    if(interactive)hits+=`<ellipse class="hot" data-tooth="${id}" data-face="${face}" ${nomark?'data-nomark="1" ':''}cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+    if(!nomark)marks+=dentMarkSVG(id,face,x,y)};
+  Object.entries(s.arch).forEach(([id,xy])=>{if(!xy)return;put(id,xy[0],xy[1],'path');put(id,xy[0]+s.dx,xy[1],'tx')});
+  (s.extra||[]).forEach(([id,x,y])=>{put(id,x,y,'path',true);put(id,x+s.dx,y,'tx',true)});
+  s.lat.forEach(([id,x,y])=>put(id,x,y,'pic'));
+  if(s.boxes)s.boxes.forEach(([id,x,y,w,h])=>{
+    const cx=+X(x),cy=+Y(y),rw=+X(w),rh=+Y(h);
+    if(interactive)hits+=`<rect class="hot" data-tooth="${id}" data-face="box" x="${(cx-rw/2).toFixed(1)}" y="${(cy-rh/2).toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}"/>`;
+    marks+=dentMarkSVG(id,'box',cx,cy)});
+  return `<svg viewBox="0 0 ${s.w} ${s.h}" class="doverlay">${hits}<g class="mks" ${interactive?'id="dmarks"':''} pointer-events="none">${interactive?'':marks}</g></svg>`}
+function dentSyncMarks(){const g=document.getElementById('dmarks');if(!g)return;g.innerHTML=[...document.querySelectorAll('#dchart .hot')].map(el=>{
+    if(el.dataset.nomark)return '';
+    const id=el.dataset.tooth,face=el.dataset.face,tag=el.tagName.toLowerCase();
+    const x=tag==='rect'?(+el.getAttribute('x')+(+el.getAttribute('width'))/2):+el.getAttribute('cx');
+    const y=tag==='rect'?(+el.getAttribute('y')+(+el.getAttribute('height'))/2):+el.getAttribute('cy');
+    return dentMarkSVG(id,face,x,y)}).join('')}
+function dentChartCard(){const cat=S.dent.p.sp===CAT,nb=S.dent.nb||{},s=dentSpecFixed();
+  return `<div class="card" id="dent-chartcard"><h2>${cat?'貓':'犬'}牙位圖 <small>本院記錄單・${cat?'30':'42'} 顆</small>
     <button type="button" class="btn" id="dent-cwd" data-dcwd="1">CWD 連選</button>
     <button type="button" class="btn" data-dprev="1">上一顆</button>
     <button type="button" class="btn" data-dnext="1">下一顆</button></h2>
     <p class="hint" id="dent-step" style="margin-top:0"></p>
-    <div class="dhead"><img src="${IMG.logoH}" alt="聯盟動物醫院"><div><div class="dt">${cat?'Feline':'Canine'} Dental Record</div><div class="ds">左：術前病變　右：已完成處置。橫列是牙位格。面向病患，左側為病患右側。</div></div></div>
-    <div class="darches">${occlusalHTML('path','術前病變 Pathology')}${occlusalHTML('tx','已完成處置 Performed')}</div>
-    <p class="dsub">上顎 Maxilla</p>${latRow([...q.UR,...q.UL],true)}
-    <p class="dsub">下顎 Mandible</p>${latRow([...q.LR,...q.LL],false)}
-    <p class="hint">貓不列出本來沒有的牙位。缺失牙畫圓圈。G 只是圖上的牙齦記號，不能點。</p>
+    <p class="hint">點圖上的牙（左半術前、右半處置、下方牙位格）。缺失畫圓圈，拔牙畫叉。</p>
+    <div class="dchart" id="dchart"><img src="${s.src}" alt="${cat?'Feline':'Canine'} Dental Record">${dentFormSVG(true)}</div>
     <p id="dent-xlist" class="hint"></p>
     <div class="grp"><button type="button" class="chip${S.dent.nox?' on':''}" data-dnox="1">本次未拔牙</button>
       <button type="button" class="chip${S.dent.restOk?' on':''}" data-drest="1">其餘未點的牙：未見需要處置的異常</button></div>
@@ -3305,9 +3413,8 @@ function blocksDent(){const M=dentModelBits(),B=[],box=(id,title)=>({id,title});
   B.push({h:miniPair(M.anes.map(x=>({k:x.k,v:x.v,cls:x.cls}))),box:clin});
   B.push({h:miniPair(M.exam.map(x=>({k:x.k,v:x.v,cls:x.cls}))),box:clin});
   const ch=box('chart','牙位圖');
-  const leg='<div class="leg"><b>代碼</b><br>'+DLEGEND.map(([a,b])=>esc(a)+' '+esc(b)).join('<br>')+'<br>108/208 頰側 F 最多 2。犬探測 &gt;3 mm、貓 &gt;1 mm 為偏深。</div>';
-  B.push({h:`<div class="split">${dentReportSVG()}${leg}</div>`,box:ch});
-  B.push({h:latReport(),box:ch});
+  const leg='<div class="leg"><b>代碼</b><br>'+DLEGEND.map(([a,b])=>esc(a)+' '+esc(b)).join('<br>')+'<br>108/208 頰側 F 最多 2。犬探測 &gt;3 mm、貓 &gt;1 mm 為偏深。缺失畫圓圈。</div>';
+  B.push({h:`<div class="split"><div class="dchart"><img src="${dentSpecFixed().src}" alt="牙位圖">${dentFormSVG(false)}</div>${leg}</div>`,box:ch});
   const chunk=8;for(let i=0;i<M.teeth.length||i===0;i+=chunk){const part=M.teeth.slice(i,i+chunk);if(!M.teeth.length&&i>0)break;B.push({h:toothTable(part),box:ch});if(!M.teeth.length)break}
   if(M.cwd.length)B.push({h:`<p class="cap">擁擠 CWD：${esc(M.cwd.join('、'))}${M.cwd.length<2?'（CWD 適用於兩顆以上相鄰牙）':''}</p>`,box:ch});
   const tx=box('tx','處置、放射線與計畫');
@@ -3321,7 +3428,7 @@ function blocksDent(){const M=dentModelBits(),B=[],box=(id,title)=>({id,title});
   B.push({h:miniPair([{k:'用藥',v:med.join('、')||'未做',cls:med.length?'':'nd'},{k:'居家',v:home.join('、')||'未做',cls:home.length?'':'nd'},
     {k:'回診',v:rec.join('、')||'未做',cls:rec.length?'':'nd'},{k:'預後',v:String(S.dent.prog||'').trim()||'未做',cls:String(S.dent.prog||'').trim()?'':'nd'}]),box:tx});
   if(S.dent.est&&S.dent.est.print!==false){const E=dentEstimate(),es=box('est','估價（僅供參考，實際依處置為準）');
-    B.push({h:`<table class="mini"><tr><th>代碼</th><th>項目</th><th>金額</th></tr>${E.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table><p class="cap">合計 ${E.rows.some(r=>r.min!=null)?ntdR(E.min,E.max):'—'}${E.open?'（未含未定價項目）':''}。此估價不屬於病歷發現。</p>`,box:es})}
+    B.push({h:`<table class="mini"><tr><th>代碼</th><th>項目</th><th>金額</th></tr>${E.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table><p class="cap">合計 ${E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'}${E.open?'（未含未定價項目）':''}。此估價不屬於病歷發現。</p>`,box:es})}
   const rf=box('ref','參考文獻');
   B.push({h:DREFS.map(t=>`<p class="tx">${esc(t)}</p>`).join(''),box:rf});
   return B}
@@ -3336,7 +3443,7 @@ function dentText(){const p=S.dent.p,M=dentModelBits(),o=[TITLES.dent,`日期：
   o.push('','【逐牙】');if(!M.teeth.length)o.push('未做');else M.teeth.forEach(t=>o.push(t.id+' 病變：'+t.find+'｜已完成：'+t.did+'｜建議：'+t.plan));
   o.push('','【已完成處置】');o.push(M.did.join('；')||'未做');
   o.push('','【建議處置】');o.push(M.plan.join('；')||'未做');
-  if(S.dent.est&&S.dent.est.print!==false){const E=dentEstimate();o.push('','【估價（僅供參考，實際依處置為準）】');E.rows.forEach(r=>o.push((r.code?r.code+' ':'')+r.name+' '+r.text));o.push('合計 '+(E.rows.some(r=>r.min!=null)?ntdR(E.min,E.max):'—'))}
+  if(S.dent.est&&S.dent.est.print!==false){const E=dentEstimate();o.push('','【估價（僅供參考，實際依處置為準）】');E.rows.forEach(r=>o.push((r.code?r.code+' ':'')+r.name+' '+r.text));o.push('合計 '+(E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'))}
   o.push('','【參考文獻】');DREFS.forEach(t=>o.push(t));
   return o.join('\n')}
 function dentExample(){const s=blankDent();
@@ -3359,9 +3466,12 @@ function dentExample(){const s=blankDent();
   s.est.sutureQty=1;s.est.print=true;s.meds='術後止痛由主治醫師處方';
   s.home='每日以寵物牙膏刷牙';s.recheck='7–10 天看傷口';s.restOk=true;return s}
 function dChips(path,opts,cur){return `<div class="grp">${opts.map(([v,lab,kind])=>`<button type="button" class="chip${kind==='ab'?' ab':kind==='ok'?' ok':''}${cur===v?' on':''}" data-dset="${esc(path)}" data-v="${esc(v)}">${esc(lab)}</button>`).join('')}</div>`}
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.k!=='dent')return;
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.dprice){if(t.type!=='number')dentApplyPrice(t);return}
+  if(!t.dataset||t.dataset.k!=='dent')return;
   if(t.dataset.f&&t.dataset.f.startsWith('teeth.')){const id=t.dataset.f.split('.')[1];dentPaintTooth(id);dentPpNote()}
   if(t.dataset.f&&t.dataset.f.startsWith('nb.')){} });
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.dprice&&t.type==='number')dentApplyPrice(t)});
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#ed-dent'))return;
   const jump=e.target.closest('[data-djump]');if(jump){document.getElementById(jump.dataset.djump)?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(e.target.closest('[data-dnext]')){dentStep(1);return}
