@@ -178,6 +178,41 @@ details summary{cursor:pointer;font-weight:700}
 #pages [data-src]:hover{outline:2px dashed #3d5a99;outline-offset:2px;background:rgba(61,90,153,.06)}
 .flash{animation:flash 1.6s ease-out}@keyframes flash{0%,40%{box-shadow:0 0 0 4px var(--ai)}100%{box-shadow:0 0 0 0 transparent}}
 #measure{position:absolute;left:-10000px;top:0;visibility:hidden}
+
+/* dental surgery form: large tap targets, original tooth chart */
+.djumps{position:sticky;top:62px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.djumps button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;touch-action:manipulation}
+.djumps button:hover{border-color:var(--accent)}
+#ed-dent .chip{min-height:44px;padding:8px 12px;font-size:14.5px;border-radius:12px;line-height:1.25;touch-action:manipulation}
+#ed-dent .chip.ok.on{background:var(--lib-soft);border-color:var(--lib)}
+#ed-dent .fld input,#ed-dent .fld select,#ed-dent textarea,#ed-dent .eyetx{min-height:44px;font-size:16px}
+#ed-dent .card{scroll-margin-top:118px}
+.dentlegend{background:var(--accent-soft);border-radius:10px;padding:8px 12px;font-size:13px;margin:0}
+.dsub{margin:12px 0 4px;font-size:13px;font-weight:900;letter-spacing:.04em}
+.ditem{padding:8px 0;border-top:1px solid var(--line)}
+.ditemh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ditemh b{font-size:14px}
+.ditemh span{color:var(--muted);font-size:12px;text-align:right}
+.darch{display:flex;flex-direction:column;gap:10px}
+.darch .mid{text-align:center;font-size:12px;color:var(--muted);border-top:2px dashed var(--line);margin:2px 0;padding-top:6px}
+.qquad h4{margin:0 0 6px;font-size:13px}
+.qquad h4 span{font-weight:500;color:var(--muted);font-size:11px;margin-left:4px}
+.tgrid{display:flex;flex-wrap:nowrap;gap:4px}
+.dtooth{flex:1 1 0;min-width:0;min-height:58px;padding:3px 0;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.05;touch-action:manipulation}
+.dtooth b{font-size:12px;font-variant-numeric:tabular-nums}
+.dtooth .badge{font-size:9px;min-height:12px;font-weight:700;color:var(--warn);max-width:100%;overflow:hidden}
+.dtooth.has{background:var(--lib-soft);border-color:var(--lib)}
+.dtooth.ab{background:var(--warn-soft);border-color:var(--warn)}
+.dtooth.ext{background:var(--accent-soft);border-color:var(--accent)}
+.dtooth.ab.ext{box-shadow:inset 0 0 0 2px var(--accent)}
+.dtooth.miss{border-style:dashed}
+.dtooth.sel{outline:3px solid var(--ai);outline-offset:1px}
+#dent-panel{scroll-margin-top:118px;scroll-margin-bottom:16px}
+#dent-xlist{font-weight:700}
+@media (max-width:900px){
+  .dtooth{min-height:64px}
+  .dtooth b{font-size:14px}
+}
 </style>
 
 <style id="rpt-css">
@@ -400,6 +435,11 @@ details summary{cursor:pointer;font-weight:700}
 .rpt-eye .bi .r.ew{white-space:normal}
 .rpt-eye .hnote{font-size:10px}
 .rpt-card .refs .tx{font-size:12.5px;color:#555;line-height:1.55;margin:0 0 6px}
+.rpt-dent li.ab{color:#A11B1B;font-weight:700}
+.rpt-dent li.ab::marker{color:#A11B1B}
+.rpt-dent .nd{color:#8d8680;font-weight:500}
+.rpt-dent .toothsvg{display:block;width:100%;height:auto;margin:2px 0 8px}
+.rpt-dent .cap{margin:0 0 8px;font-size:12px;color:#666;line-height:1.45}
 </style>
 
 
@@ -413,6 +453,7 @@ details summary{cursor:pointer;font-weight:700}
     <button class="tab" role="tab" id="tab-hc" data-kind="hc" aria-selected="false">健康檢查</button>
     <button class="tab" role="tab" id="tab-pup" data-kind="pup" aria-selected="false">幼犬貓手冊</button>
     <button class="tab" role="tab" id="tab-eye" data-kind="eye" aria-selected="false">眼科檢查</button>
+    <button class="tab" role="tab" id="tab-dent" data-kind="dent" aria-selected="false">牙科報告</button>
   </div>
   <div class="actions">
     <button class="btn primary" id="btn-pdf" hidden>下載 PDF</button>
@@ -452,6 +493,7 @@ details summary{cursor:pointer;font-weight:700}
     <div id="ed-hc" hidden></div>
     <div id="ed-pup" hidden></div>
     <div id="ed-eye" hidden></div>
+    <div id="ed-dent" hidden></div>
 
     <div class="card">
       <details id="settings">
@@ -872,13 +914,13 @@ const EVID={
   ['rec','IRIS 急性腎損傷分級（creatinine mg/dl）：I <1.6、II 1.7–2.5、III 2.6–5.0、IV 5.1–10.0、V >10.0；48 小時內上升 ≥0.3 mg/dl 即符合，再依尿量（<1 ml/kg/h 持續 6 小時為寡尿）與是否需腎臟替代療法細分']]};
 const evLine=(g,t)=>`${t}〔${REFS[g].short}〕`;
 const PFIELDS=[['name','動物名字'],['chart','病歷號碼'],['wt','體重 (kg)'],['sp','種別'],['age','年紀'],['bcs','體態評分'],['breed','品種'],['sex','性別'],['mcs','肌肉量評分'],['date','檢查日期']];
-const TITLES={abd:'腹部超音波報告',card:'心肺評估檢查報告',hc:'健康檢查報告書',pup:'幼犬貓疫苗與照護手冊',eye:'眼科檢查表'};
+const TITLES={abd:'腹部超音波報告',card:'心肺評估檢查報告',hc:'健康檢查報告書',pup:'幼犬貓疫苗與照護手冊',eye:'眼科檢查表',dent:'牙科手術報告'};
 
 /* ================= state ================= */
 const KEY='usReportGen.v2', SKEY='usReportGen.settings.v2';
 const today=()=>new Date().toISOString().slice(0,10);
 const blankP=()=>({att:'',owner:'',chip:'',name:'',chart:'',wt:'',sp:DOG,age:'',bcs:'',breed:'',sex:'',mcs:'',date:today()});
-const blankK=k=>k==='eye'?blankEYE():k==='pup'?blankPUP():k==='hc'?blankHC():k==='abd'?{p:blankP(),vals:{},sel:{},extra:{},skip:{},dx:'',rec:'',ctx:'',prev:blankPrev()}
+const blankK=k=>k==='dent'?blankDent():k==='eye'?blankEYE():k==='pup'?blankPUP():k==='hc'?blankHC():k==='abd'?{p:blankP(),vals:{},sel:{},extra:{},skip:{},dx:'',rec:'',ctx:'',prev:blankPrev()}
   :{p:blankP(),vals:{},sel:{},extra:{},skip:{},dis:'',stage:'',stageNote:'',hist:'',pe:{aus:'',bp:'',hr:'',heart:'',vhs:'',vlas:'',vessel:''},ecg:'',xray:'',dx:'',meds:'',notes:NOTE_LIB[0],next:'',ctx:'',en:'',table:true,prev:blankPrev()};
 function exAbd(){return blankK('abd')}
 function exCard(){return blankK('card')}
@@ -887,7 +929,7 @@ let S,SET;
 try{S=JSON.parse((localStorage.getItem(KEY)||'null').split('AAHA 2010 營養評估指引').join('AAHA 2021 營養與體重管理指引'))}catch(e){}
 const PUBLIC=!!window.US_PUBLIC;
 if(!S||!S.abd||!S.card) S=PUBLIC?{abd:blankK('abd'),card:blankK('card'),ex:{abd:false,card:false}}:{abd:exAbd(),card:exCard(),ex:{abd:true,card:true}};
-['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.eye={...blankEYE(),...(S.eye||{})};S.eye.od=S.eye.od||{};S.eye.os=S.eye.os||{};S.ex.eye=false;S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
+['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.eye={...blankEYE(),...(S.eye||{})};S.eye.od=S.eye.od||{};S.eye.os=S.eye.os||{};S.ex.eye=false;S.dent={...blankDent(),...(S.dent||{})};S.dent.p={...blankP(),...(S.dent.p||{})};S.dent.exam=S.dent.exam||{};S.dent.examNote=S.dent.examNote||{};S.dent.teeth=S.dent.teeth||{};S.dent.blocks={ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false,...(S.dent.blocks||{})};S.ex.dent=false;S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
 try{SET={...DEFSET,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){SET={...DEFSET}}
 let KIND='abd';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -970,9 +1012,10 @@ function contentCard(){
 }
 
 /* ================= report blocks & pagination ================= */
-const PH=1123, GEO={abd:{head:108,foot:100},card:{head:182,foot:92},hc:{head:154,head2:44,foot:56},pup:{head:154,head2:44,foot:56},eye:{head:154,head2:44,foot:56}};
+const PH=1123, GEO={abd:{head:108,foot:100},card:{head:182,foot:92},hc:{head:154,head2:44,foot:56},pup:{head:154,head2:44,foot:56},eye:{head:154,head2:44,foot:56},dent:{head:182,foot:92}};
 const headH=(k,n)=>n>1&&GEO[k].head2?GEO[k].head2:GEO[k].head;
-const blocksFor=k=>k==='abd'?blocksAbd():k==='card'?blocksCard():k==='pup'?blocksPup():k==='eye'?blocksEye():blocksHc();
+const rptClass=k=>k==='dent'?'rpt rpt-card rpt-dent':'rpt rpt-'+k;
+const blocksFor=k=>k==='abd'?blocksAbd():k==='card'?blocksCard():k==='pup'?blocksPup():k==='eye'?blocksEye():k==='dent'?blocksDent():blocksHc();
 function ptTable(p){const d=x=>esc(x)||'&nbsp;';
   return `<table class="pt"><tr><th colspan="6">病患基本資料</th></tr>
   <tr><td class="l">動物名字</td><td class="v">${d(p.name)}</td><td class="l">病歷號碼</td><td class="v">${d(p.chart)}</td><td class="l">體　　重</td><td class="v">${p.wt?esc(p.wt)+'kg':'&nbsp;'}</td></tr>
@@ -1027,6 +1070,8 @@ function chrome(k,n,total){
     foot:`<div class="pft"><span>實際接種、檢查及用藥，仍由醫師依個別狀況判斷</span><span>聯盟動物醫院／聯盟教育中心</span></div>`}}
   if(k==='hc') return {head:n>1?'':`<div class="phd"><div class="lg"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div><div class="t"><b>健康檢查報告書</b><span>HEALTH EXAMINATION REPORT</span></div></div><div class="rule"></div>`,
     foot:`<div class="pft"><span>實際檢查內容由醫師依動物年齡、健康狀況及健檢方案評估</span><span>聯盟動物醫院／聯盟教育中心</span></div>`};
+  if(k==='dent') return {head:`<div class="phd"><img src="${IMG.logoV}" alt="聯盟動物醫院"><div class="t">牙科手術報告</div><div class="r"><b>${esc(SET.hosp)}</b><br>${esc(SET.contact)}<br>${esc(SET.addr)}</div></div><div class="rule"></div>`,
+    foot:`<div class="pft"><img src="${IMG.foryou}" alt="FOR YOU &amp; THEM"><span class="n">${n}</span></div>`};
   if(k==='abd') return {head:`<div class="phd"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div>`,
     foot:`<div class="pft"><img src="${IMG.tag}" alt="這裏，只有您和牠。FOR YOU &amp; THEM"><div class="r">${esc(SET.hosp)}<br>${esc(SET.contact)}<br>${esc(SET.addr)}</div></div>`};
   return {head:`<div class="phd"><img src="${IMG.logoV}" alt="聯盟動物醫院"><div class="t">心肺評估檢查報告</div><div class="r"><b>${esc(SET.hosp)}</b><br>${esc(SET.contact)}<br>${esc(SET.addr)}</div></div><div class="rule"></div>`,
@@ -1034,7 +1079,7 @@ function chrome(k,n,total){
 }
 function paginate(k){
   const B=blocksFor(k), meas=$('#measure');
-  meas.innerHTML=`<div class="rpt rpt-${k}"><div class="pbody">`+B.map(b=>b.box?`<div class="box"><div class="bxb"><div class="blk">${b.h}</div></div></div>`:`<div class="blk">${b.h}</div>`).join('')
+  meas.innerHTML=`<div class="${rptClass(k)}"><div class="pbody">`+B.map(b=>b.box?`<div class="box"><div class="bxb"><div class="blk">${b.h}</div></div></div>`:`<div class="blk">${b.h}</div>`).join('')
     +`<div class="box" id="m-box"><div class="bxh">${boxHead('標題')}</div><div class="bxb"></div></div></div></div>`;
   const els=meas.querySelectorAll('.blk');B.forEach((b,i)=>b.ht=els[i].getBoundingClientRect().height);
   const mb=$('#m-box'),over=mb.getBoundingClientRect().height+(parseFloat(getComputedStyle(mb).marginBottom)||0);
@@ -1056,7 +1101,7 @@ function pageHTML(k,blocks,n,total){
       body+=`<div class="box ${b.box.cls||''}"><div class="bxh">${boxHead(b.box.title)}</div><div class="bxb">${inner}</div></div>`}
     else{body+=`<div class="blk">${b.h}</div>`;i++}}
   const c=chrome(k,n,total);
-  return `<div class="page rpt rpt-${k}">${c.head}<div class="pbody" style="top:${headH(k,n)}px;height:${PH-headH(k,n)-GEO[k].foot}px">${body}</div>${c.foot}</div>`;
+  return `<div class="page ${rptClass(k)}">${c.head}<div class="pbody" style="top:${headH(k,n)}px;height:${PH-headH(k,n)-GEO[k].foot}px">${body}</div>${c.foot}</div>`;
 }
 let PAGES=[];
 function scalePreview(){const pv=$('.pv'),z=Math.min(1,(pv.clientWidth-32)/794);const el=$('#pages');el.style.transform=`scale(${z})`;
@@ -1107,6 +1152,7 @@ function reportText(k){
   if(k==='hc')return hcText();
   if(k==='pup')return pupText();
   if(k==='eye')return eyeText();
+  if(k==='dent')return dentText();
   const p=S[k].p,o=[TITLES[k],`主治醫師：${p.att||SET.doctor}　檢查日期：${fmtDate(p.date)}`,'','【病患基本資料】',
     `動物名字：${p.name}　病歷號碼：${p.chart}　體重：${p.wt?p.wt+'kg':''}`,`種別：${p.sp}　年紀：${p.age}　體態評分：${p.bcs}`,`品種：${p.breed}　性別：${p.sex}　肌肉量評分：${p.mcs}`,''];
   if(k==='abd'){const m=contentAbd();o.push('【超音波檢查結果】');m.secs.forEach(s=>{o.push(s.title);s.lines.forEach(l=>o.push('・'+l))});
@@ -1125,7 +1171,7 @@ function reportText(k){
 const rptCSS=()=>$('#rpt-css').textContent;
 function contentHTML(k){const B=blocksFor(k);let h='',cur=null;
   for(const b of B){const id=b.box?b.box.id:null;if(id!==cur){if(cur)h+='</div></div>';if(b.box)h+=`<div class="box ${b.box.cls||''}"><div class="bxh">${boxHead(b.box.title)}</div><div class="bxb">`;cur=id}h+=b.h}
-  if(cur)h+='</div></div>';return `<div class="rpt rpt-${k}">${h}</div>`}
+  if(cur)h+='</div></div>';return `<div class="${rptClass(k)}">${h}</div>`}
 function fullDoc(k){return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S[k].p.name)} ${TITLES[k]}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>body{margin:0;background:#e5e5e5}@page{size:A4;margin:0}.page{margin:16px auto}@media print{body{background:#fff}.page{margin:0;page-break-after:always;break-after:page}}${rptCSS()}</style></head><body>${PAGES.join('')}</body></html>`}
@@ -1194,6 +1240,7 @@ function renderEditor(k){
   if(k==='hc'){renderHc();return}
   if(k==='pup'){renderPup();return}
   if(k==='eye'){renderEye();return}
+  if(k==='dent'){renderDent();return}
   const el=$('#ed-'+k),st=S[k];let h=patientHTML(k);
   if(k==='abd'){
     h+=cmpCardHTML(k);
@@ -1285,14 +1332,14 @@ document.addEventListener('click',e=>{
     S[k].dx=D.dx.join('\n');if(k==='abd')S.abd.rec=D.rec.join('\n');renderEditor(k);changed(k);toast('已套用草稿');return}
 });
 function setKind(k){KIND=k;document.querySelectorAll('.top .tabs:not(.mobileswitch) .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.kind===k));
-  $('#ed-abd').hidden=k!=='abd';$('#ed-card').hidden=k!=='card';$('#ed-hc').hidden=k!=='hc';$('#ed-pup').hidden=k!=='pup';$('#ed-eye').hidden=k!=='eye';$('#ed-'+k).querySelectorAll('textarea').forEach(autoGrow);
+  $('#ed-abd').hidden=k!=='abd';$('#ed-card').hidden=k!=='card';$('#ed-hc').hidden=k!=='hc';$('#ed-pup').hidden=k!=='pup';$('#ed-eye').hidden=k!=='eye';$('#ed-dent').hidden=k!=='dent';$('#ed-'+k).querySelectorAll('textarea').forEach(autoGrow);
   $('#imp-wrap').hidden=!(k==='abd'||k==='card');if($('#imp-wrap').hidden)$('#imp-target').value='cur';
   updateBanner();renderReport(true);try{localStorage.setItem('usReportGen.tab',k)}catch(e){}}
-$('#tab-abd').onclick=()=>setKind('abd');$('#tab-card').onclick=()=>setKind('card');$('#tab-hc').onclick=()=>setKind('hc');$('#tab-pup').onclick=()=>setKind('pup');$('#tab-eye').onclick=()=>setKind('eye');
+$('#tab-abd').onclick=()=>setKind('abd');$('#tab-card').onclick=()=>setKind('card');$('#tab-hc').onclick=()=>setKind('hc');$('#tab-pup').onclick=()=>setKind('pup');$('#tab-eye').onclick=()=>setKind('eye');$('#tab-dent').onclick=()=>setKind('dent');
 function setView(v){document.body.dataset.view=v;$('#v-edit').setAttribute('aria-selected',v==='edit');$('#v-prev').setAttribute('aria-selected',v==='preview');if(v==='preview')scalePreview()}
 $('#v-edit').onclick=()=>setView('edit');$('#v-prev').onclick=()=>setView('preview');
 
-$('#btn-new').onclick=e=>{const b=e.currentTarget,name=KIND==='abd'?'腹部':'心臟';
+$('#btn-new').onclick=e=>{const b=e.currentTarget,name={abd:'腹部',card:'心臟',hc:'健康檢查',pup:'幼犬貓',eye:'眼科',dent:'牙科'}[KIND]||'這份';
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent=`再按一次清空${name}報告`;clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('armed');b.textContent='新報告'},3000);return}
   b.classList.remove('armed');b.textContent='新報告';S[KIND]=blankK(KIND);S.ex[KIND]=false;save();
   FILES.length=0;renderThumbs();$('#ai-text').value='';$('#ai-status').textContent='';
@@ -1574,13 +1621,14 @@ function normPat(p){const o={};if(!p||typeof p!=='object')return o;
   return o}
 // Fill patient data into BOTH reports. A different chart number means a new patient: overwrite; otherwise only fill blanks.
 function applyPatientAll(pat,vit){
-  const P0=normPat(pat),out={abd:new Set(),card:new Set(),hc:new Set(),pup:new Set(),eye:new Set()},warn=[];
+  const P0=normPat(pat),out={abd:new Set(),card:new Set(),hc:new Set(),pup:new Set(),eye:new Set(),dent:new Set()},warn=[];
   const hr=parseFloat(vit?.hr),bs=parseFloat(vit?.bp_s),bd=parseFloat(vit?.bp_d),tp=parseFloat(vit?.temp),rr=parseFloat(vit?.rr);
   if(!Object.keys(P0).length&&!(hr>0)&&!(bs>0))return {out,warn};
-  for(const k of ['abd','card','hc','pup','eye']){
+  for(const k of ['abd','card','hc','pup','eye','dent']){
     let P=S[k].p;const fresh=!!P0.chart&&P0.chart!==P.chart;
     if(fresh&&S.ex[k]){S[k]=blankK(k);S.ex[k]=false;P=S[k].p}
-    else if(fresh&&Object.values(S[k].vals||{}).some(x=>String(x).trim()))warn.push(`${k==='abd'?'腹部':'心臟'}報告的檢查內容仍是前一位病患的，若是新報告請先按「新報告」清空內容`);
+    else if(fresh&&k==='dent'&&dentDirty())warn.push('牙科報告的檢查內容仍是前一位病患的，若是新報告請先按「新報告」清空內容');
+    else if(fresh&&k!=='dent'&&Object.values(S[k].vals||{}).some(x=>String(x).trim()))warn.push(`${k==='abd'?'腹部':'心臟'}報告的檢查內容仍是前一位病患的，若是新報告請先按「新報告」清空內容`);
     for(const [f,val] of Object.entries(P0)){
       const empty=!String(P[f]||'').trim()||(f==='date'&&P.date===today());
       if((fresh||empty||f==='sp')&&P[f]!==val){P[f]=val;out[k].add('p-'+f)}}
@@ -1596,7 +1644,7 @@ function applyPatientAll(pat,vit){
   return {out,warn};
 }
 function applyImport(k,fields,pat,toPrev){
-  const valid=new Set(k==='hc'?[]:k==='abd'?ABD.flatMap(s=>s.items.filter(i=>i.t==='n').map(i=>i.id)):CM.flatMap(g=>g.f.map(f=>f.id)));
+  const valid=new Set(k==='hc'||k==='dent'?[]:k==='abd'?ABD.flatMap(s=>s.items.filter(i=>i.t==='n').map(i=>i.id)):CM.flatMap(g=>g.f.map(f=>f.id)));
   const hit=new Set(),ph=new Set(),P=S[k].p;
   const tgt=toPrev?S[k].prev.vals:S[k].vals;
   for(const [id,val] of Object.entries(fields||{}))if(valid.has(id)&&val!==''&&val!=null){tgt[id]=String(val);hit.add(id)}
@@ -1671,12 +1719,12 @@ ${allT?'\n文字資料：\n'+allT.slice(0,12000):''}`;
       st.className='aistatus'+(hit.size?'':' err');
       st.textContent=(hit.size?`已帶入前次檢查 ${hit.size} 項量測${pdate?`（${fmtDate(pdate)}）`:'，未讀到日期，請在「與前次檢查比較」手動填寫'}。`:'沒有讀到可帶入的數值。')+(msgs.length?'\n'+msgs.join('\n'):'')+(notes?`\n未對應的量測：${notes}`:'');
       return}
-    const others=['abd','card','hc','pup','eye'].filter(kk=>kk!==k&&PCH[kk]);others.forEach(kk=>renderEditor(kk));if(others.length)save();
+    const others=['abd','card','hc','pup','eye','dent'].filter(kk=>kk!==k&&PCH[kk]);others.forEach(kk=>renderEditor(kk));if(others.length)save();
     if(hit.size||ph.size){if(S.ex[k]){S.ex[k]=false}updateBanner();renderEditor(k);changed(k);
       hit.forEach(id=>document.querySelector(`#ed-${k} .num[data-n="${id}"]`)?.classList.add('hit'));
       ph.forEach(id=>document.getElementById(id.startsWith('p-')?`p-${k}-${id.slice(2)}`:`t-${k}-${id.slice(2)}`)?.parentElement.classList.add('hit'))}
     st.className='aistatus'+(hit.size||ph.size?'':' err');
-    st.textContent=(hit.size||ph.size?`已帶入${hit.size?` ${hit.size} 項量測`:''}${hit.size&&ph.size?'、':''}${ph.size?` ${ph.size} 項病患資料`:''}（藍框）${others.length?`，${others.map(kk=>({abd:'腹部',card:'心臟',hc:'健檢',pup:'幼犬貓手冊'})[kk]).join('、')}報告的病患資料也已同步`:''}，請逐一核對。`:'沒有讀到可帶入的數值。')+(msgs.length?'\n'+msgs.join('\n'):'')+(notes?`\n未對應的量測：${notes}`:'');
+    st.textContent=(hit.size||ph.size?`已帶入${hit.size?` ${hit.size} 項量測`:''}${hit.size&&ph.size?'、':''}${ph.size?` ${ph.size} 項病患資料`:''}（藍框）${others.length?`，${others.map(kk=>({abd:'腹部',card:'心臟',hc:'健檢',pup:'幼犬貓手冊',eye:'眼科',dent:'牙科'})[kk]).join('、')}報告的病患資料也已同步`:''}，請逐一核對。`:'沒有讀到可帶入的數值。')+(msgs.length?'\n'+msgs.join('\n'):'')+(notes?`\n未對應的量測：${notes}`:'');
   }finally{$('#ai-go').disabled=false;$('#ai-stop').hidden=true}
 };
 $('#ai-stop').onclick=()=>aiCtl?.abort();
@@ -2808,6 +2856,404 @@ $('#le-ai').onclick=async()=>{if(!LE)return;if(!SAMPLE){toast('AI 尚未啟用')
   try{const r=await SAMPLE.json(prompt);if(r&&r.text){$('#le-text').value=String(r.text).trim();autoGrow($('#le-text'));toast('已擴寫，確認後按「套用」')}else toast('AI 沒有回傳內容')}
   catch(e){toast(errMsg(e))}finally{b.disabled=false;b.textContent='AI 擴寫'}};
 
+/* ================= 牙科手術報告（精簡手術版） =================
+   自製勾選表。術語依 AVDC 命名與 2019 AAHA Dental Care Guidelines，
+   不複製 Waltham、BVDA、Underbite 或其他出版品的圖與版面。 */
+function blankDent(){return {p:blankP(),asa:'',premed:'',induction:'',maintenance:'',duration:'',vitals:'',compl:'',complNote:'',
+  exam:{},examNote:{},teeth:{},open:'',restOk:false,nox:false,
+  pdStage:'',pdNote:'',rad:'',radWhy:'',radPost:'',radFind:'',pro:'',
+  blocks:{ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false},
+  blockNone:false,blockDrug:'',blockAsp:'',suture:'',sutureMat:'',sutureSite:'',
+  biopsy:'',sealant:'',declined:'',meds:'',home:'',recheck:'',prog:'',vals:{}}}
+const DQ={'1':'右上','2':'左上','3':'左下','4':'右下'};
+const DPOS={'01':['第一門齒','I1'],'02':['第二門齒','I2'],'03':['第三門齒','I3'],'04':['犬齒','C'],
+  '05':['第一前臼齒','PM1'],'06':['第二前臼齒','PM2'],'07':['第三前臼齒','PM3'],'08':['第四前臼齒','PM4'],
+  '09':['第一臼齒','M1'],'10':['第二臼齒','M2'],'11':['第三臼齒','M3']};
+const DMULTI=new Set(['106','107','108','109','110','206','207','208','209','210','306','307','308','309','310','406','407','408','409','410']);
+const DFXNAME={'T/FX/EI':'琺瑯質裂','T/FX/EF':'琺瑯質斷裂','T/FX/UCF':'單純牙冠斷裂','T/FX/CCF':'複雜牙冠斷裂、牙髓暴露','T/FX/UCRF':'單純牙冠–牙根斷裂','T/FX/CCRF':'複雜牙冠–牙根斷裂、牙髓暴露','T/FX/RF':'牙根斷裂'};
+const DPROCNAME={'X':'閉鎖拔牙、未分割（X）','XS':'閉鎖拔牙、有分割（XS）','XSS':'開放拔牙、翻瓣（XSS）','CR/A':'牙冠切斷（CR/A）'};
+const DEXTRANAME={'RP/C':'閉鎖式根面整平（RP/C）','RP/O':'開放式根面整平（RP/O）','R':'修復填補（R）','VPT':'活髓治療（VPT）','RCT':'根管治療（RCT）'};
+const DBLOCKS=[['ioR','右眶下','Infraorbital R'],['ioL','左眶下','Infraorbital L'],['cmR','右尾側上顎','Caudal maxillary R'],['cmL','左尾側上顎','Caudal maxillary L'],['mmR','右中頦','Middle mental R'],['mmL','左中頦','Middle mental L'],['iaR','右下齒槽','Inferior alveolar R'],['iaL','左下齒槽','Inferior alveolar L']];
+const DEXAM=[
+ {g:'檢查時機',en:'Setting',items:[
+   {id:'when',l:'檢查時機',en:'Exam setting',opts:[['ga','麻醉下檢查','ok'],['awake','僅清醒初步評估（不是完整檢查）','ab']]}]},
+ {g:'口外檢查',en:'Extraoral',items:[
+   {id:'sym',l:'頭臉對稱',en:'Facial symmetry',opts:[['wnl','WNL 未見明顯異常','ok'],['abn','不對稱','ab']]},
+   {id:'ln',l:'下顎淋巴結',en:'Mandibular lymph nodes',opts:[['wnl','WNL','ok'],['abn','腫大或觸痛','ab']]},
+   {id:'on',l:'眼、鼻分泌物',en:'Ocular / nasal discharge',opts:[['wnl','未見','ok'],['abn','有','ab']]},
+   {id:'lip',l:'唇部',en:'Lips',opts:[['wnl','WNL','ok'],['abn','異常','ab']]},
+   {id:'tmj',l:'顳顎關節',en:'TMJ',opts:[['wnl','WNL','ok'],['abn','疼痛或異音','ab']]},
+   {id:'mouth',l:'開口程度',en:'Mouth opening',opts:[['wnl','可充分開口','ok'],['abn','開口受限','ab']]}]},
+ {g:'口內軟組織',en:'Intraoral soft tissue',items:[
+   {id:'muc',l:'口腔黏膜',en:'Oral mucosa',opts:[['wnl','WNL','ok'],['abn','異常','ab']]},
+   {id:'gin',l:'牙齦',en:'Gingiva',opts:[['wnl','WNL','ok'],['abn','發紅、腫脹或出血','ab']]},
+   {id:'vest',l:'前庭',en:'Vestibule',opts:[['wnl','WNL','ok'],['abn','異常','ab']]},
+   {id:'pal',l:'硬腭／軟腭',en:'Hard / soft palate',opts:[['wnl','WNL','ok'],['abn','異常','ab']]},
+   {id:'tong',l:'舌（背側與腹側）',en:'Tongue',opts:[['wnl','WNL','ok'],['abn','異常','ab']]},
+   {id:'floor',l:'口底',en:'Floor of mouth',opts:[['wnl','WNL','ok'],['abn','異常','ab']]},
+   {id:'tonsil',l:'扁桃腺',en:'Tonsils',opts:[['wnl','WNL','ok'],['abn','腫大或顏色異常','ab']]},
+   {id:'sal',l:'唾液腺開口',en:'Salivary duct openings',opts:[['wnl','WNL','ok'],['abn','異常','ab']]},
+   {id:'caud',l:'尾側口腔',en:'Caudal oral cavity',opts:[['wnl','WNL','ok'],['abn','異常','ab']]}]},
+ {g:'咬合、結石與牙齦',en:'Occlusion and indices',items:[
+   {id:'occ',l:'咬合',en:'Occlusion',note:'例如門齒擁擠',opts:[['ok','正常咬合','ok'],['MAL1','MAL1 齒列錯位、顎長正常','ab'],['MAL2','MAL2 下顎遠心咬合','ab'],['MAL3','MAL3 下顎近心咬合','ab'],['MAL4','MAL4 不對稱咬合','ab']]},
+   {id:'calc',l:'牙結石',en:'Calculus',opts:[['0','無','ok'],['1','輕度','ab'],['2','中度','ab'],['3','重度','ab']]},
+   {id:'ging',l:'牙齦炎',en:'Gingivitis',opts:[['0','無','ok'],['1','輕度','ab'],['2','中度','ab'],['3','重度','ab']]}]},
+ {g:'腫塊與潰瘍',en:'Mass and ulcer',items:[
+   {id:'mass',l:'口腔腫塊',en:'Oral mass (OM)',note:'位置、大約大小',opts:[['no','未見','ok'],['yes','有','ab']]},
+   {id:'ulc',l:'潰瘍',en:'Ulceration',note:'位置',opts:[['no','未見','ok'],['yes','有','ab']]}]}];
+const DFLAT=DEXAM.flatMap(g=>g.items);
+function dentQuads(sp){const cat=sp===CAT;return cat?{
+  UR:['109','108','107','106','104','103','102','101'],UL:['201','202','203','204','206','207','208','209'],
+  LR:['409','408','407','404','403','402','401'],LL:['301','302','303','304','307','308','309']}:{
+  UR:['110','109','108','107','106','105','104','103','102','101'],UL:['201','202','203','204','205','206','207','208','209','210'],
+  LR:['411','410','409','408','407','406','405','404','403','402','401'],LL:['301','302','303','304','305','306','307','308','309','310','311']}}
+function dentAllIds(sp){const q=dentQuads(sp);return [...q.UR,...q.UL,...q.LR,...q.LL]}
+function dentName(id){const p=DPOS[id.slice(1)]||['',''];return (DQ[id[0]]||'')+p[0]+'（'+p[1]+'）'}
+function dentT(id){const t=S.dent.teeth[id]||(S.dent.teeth[id]={extra:[]});if(!Array.isArray(t.extra))t.extra=[];return t}
+function toothRec(id){const t=S.dent.teeth[id];if(!t)return false;
+  return !!(t.miss||t.pd||t.mob||t.furc||String(t.gr||'').trim()||t.gh||t.fx||t.tr||t.trt||t.ca||t.at||t.ab||t.pe||t.nv||t.dsc||t.proc||(t.extra&&t.extra.length)||String(t.pp||'').trim()||String(t.note||'').trim())}
+function toothAbn(id){const t=S.dent.teeth[id];if(!t||!toothRec(id))return false;
+  if(t.miss||t.furc||String(t.gr||'').trim()||t.gh||t.fx||t.tr||t.trt||t.ca||t.at||t.ab||t.pe||t.nv||t.dsc||String(t.pp||'').trim())return true;
+  if(t.pd&&t.pd!=='PD0')return true;if(t.mob&&t.mob!=='M0')return true;return false}
+function dentDirty(){if(Object.values(S.dent.exam||{}).some(v=>String(v||'').trim()))return true;
+  if(Object.keys(S.dent.teeth||{}).some(toothRec))return true;
+  return ['asa','premed','induction','maintenance','rad','pro','meds','home','recheck','pdStage'].some(k=>String(S.dent[k]||'').trim())}
+function dentDropForeign(){const keep=new Set(dentAllIds(S.dent.p.sp));let n=0;
+  for(const id of Object.keys(S.dent.teeth))if(!keep.has(id)){delete S.dent.teeth[id];n++}
+  if(S.dent.open&&!keep.has(S.dent.open))S.dent.open='';if(n)toast('已移除這個物種沒有的牙位記錄')}
+function dentExtractions(){return dentAllIds(S.dent.p.sp).filter(id=>S.dent.teeth[id]&&S.dent.teeth[id].proc).map(id=>({id,proc:S.dent.teeth[id].proc,name:dentName(id)}))}
+function dentIcon(id){const pos=id.slice(1),a='viewBox="0 0 24 28" width="18" height="20" aria-hidden="true"';
+  if(pos<='03')return `<svg ${a}><rect x="8" y="2" width="8" height="16" rx="3" fill="currentColor"/><rect x="9" y="18" width="6" height="7" rx="2" fill="currentColor" opacity=".45"/></svg>`;
+  if(pos==='04')return `<svg ${a}><polygon points="12,1 20,14 16,26 8,26 4,14" fill="currentColor"/></svg>`;
+  if(pos<='08')return `<svg ${a}><path d="M4 10 Q4 3 9 5 Q12 9 15 5 Q20 3 20 10 L18 20 Q12 24 6 20 Z" fill="currentColor"/></svg>`;
+  return `<svg ${a}><path d="M2 11 Q3 3 8 6 Q12 10 16 6 Q21 3 22 11 L20 20 Q12 25 4 20 Z" fill="currentColor"/></svg>`}
+function dentBtn(id){return `<button type="button" class="dtooth" data-tooth="${id}" aria-label="${esc(id+' '+dentName(id))}">${dentIcon(id)}<b>${id}</b><span class="badge"></span></button>`}
+function dentPaintTooth(id){const b=document.querySelector('#dent-chart [data-tooth="'+id+'"]');if(!b)return;
+  const t=S.dent.teeth[id]||{},on=toothRec(id),ab=toothAbn(id);
+  b.classList.toggle('has',on&&!ab&&!t.proc);b.classList.toggle('ab',!!ab);b.classList.toggle('ext',!!t.proc);b.classList.toggle('miss',!!t.miss);
+  b.classList.toggle('sel',S.dent.open===id);
+  const badge=b.querySelector('.badge');if(badge)badge.textContent=t.proc||t.miss||t.tr||t.fx||t.pd||t.mob||t.furc||''}
+function dentPaintAll(){dentAllIds(S.dent.p.sp).forEach(dentPaintTooth);dentXList()}
+function dentXList(){const el=document.getElementById('dent-xlist');if(!el)return;const xs=dentExtractions();
+  el.textContent=xs.length?'本次拔牙／冠切（由牙位圖產生）：'+xs.map(x=>x.id+' '+x.proc).join('、'):'本次拔牙／冠切：牙位圖尚未標記'}
+function dChips(path,opts,cur){return `<div class="grp">${opts.map(([v,lab,kind])=>`<button type="button" class="chip${kind==='ab'?' ab':kind==='ok'?' ok':''}${cur===v?' on':''}" data-dset="${esc(path)}" data-v="${esc(v)}">${esc(lab)}</button>`).join('')}</div>`}
+function dentPanel(id){const t=S.dent.teeth[id]||{},ex=t.extra||[];
+  const flags=[['gh','GH／GE 牙齦增生或腫大'],['ca','CA 齲齒'],['at','AT 磨耗'],['ab','AB 磨損'],['pe','T/PE 牙髓暴露'],['nv','T/NV 無活力'],['dsc','變色（discoloration）']];
+  return `<h2>${id} ${esc(dentName(id))}<button type="button" class="btn" data-dclose="1">關閉</button><button type="button" class="btn danger" data-dclear="1">清除此牙</button></h2>
+  <p class="hint" style="margin:0 0 6px">只記有發現或有處置的牙。再點一次可取消。PD0、動搖度 M0 是獸醫師勾的「正常」碼，不是自動填入。</p>
+  <p class="dsub">牙位狀態</p>${dChips('tooth.miss',[['O','O 原已缺失','ab'],['T/U','T/U 未萌出','ab'],['RTR','RTR 殘根','ab'],['T/SN','T/SN 多生牙','ab']],t.miss||'')}
+  <p class="hint">O 是牙位圖上的「原已缺失」標記，不是 AVDC 單一診斷碼。</p>
+  <p class="dsub">牙周分期 PD</p>${dChips('tooth.pd',[['PD0','PD0 臨床正常','ok'],['PD1','PD1 僅牙齦炎','ab'],['PD2','PD2 早期','ab'],['PD3','PD3 中度','ab'],['PD4','PD4 重度','ab']],t.pd||'')}
+  <p class="dsub">動搖度 M0–M3（不是舊稱 MO）</p>${dChips('tooth.mob',[['M0','M0 ≤0.2 mm','ok'],['M1','M1 >0.2–0.5','ab'],['M2','M2 >0.5–1.0','ab'],['M3','M3 >1 mm 或軸向','ab']],t.mob||'')}
+  <p class="dsub">根分叉 F1–F3（不是舊稱 FE）${DMULTI.has(id)?'':'<span class="hint">此牙通常是單根，根分叉多不適用</span>'}</p>
+  ${dChips('tooth.furc',[['F1','F1 不到一半','ab'],['F2','F2 超過一半','ab'],['F3','F3 探針貫穿','ab']],t.furc||'')}
+  <div class="pgrid" style="margin-top:8px">
+    <div class="fld"><label for="tg-${id}">牙齦退縮 GR（mm）</label><input id="tg-${id}" data-k="dent" data-f="teeth.${id}.gr" inputmode="decimal" value="${esc(t.gr||'')}" placeholder="只記有退縮時"></div>
+    <div class="fld"><label for="tp-${id}">最深探測（mm）</label><input id="tp-${id}" data-k="dent" data-f="teeth.${id}.pp" inputmode="decimal" value="${esc(t.pp||'')}" placeholder="只記異常深度"></div>
+  </div>
+  <p class="dsub">其他發現</p><div class="grp">${flags.map(([k,lab])=>`<button type="button" class="chip ab${t[k]?' on':''}" data-dflag="${k}">${lab}</button>`).join('')}</div>
+  <p class="dsub">斷裂 T/FX</p>${dChips('tooth.fx',[['T/FX/EI','EI 琺瑯質裂','ab'],['T/FX/EF','EF 琺瑯質斷裂','ab'],['T/FX/UCF','UCF 單純牙冠','ab'],['T/FX/CCF','CCF 複雜牙冠、露髓','ab'],['T/FX/UCRF','UCRF 單純冠根','ab'],['T/FX/CCRF','CCRF 複雜冠根、露髓','ab'],['T/FX/RF','RF 牙根斷裂','ab']],t.fx||'')}
+  <p class="dsub">牙體吸收 TR（犬貓都可記）</p>${dChips('tooth.tr',[['TR1','TR1 輕度','ab'],['TR2','TR2 至象牙質','ab'],['TR3','TR3 達髓腔','ab'],['TR4a','TR4a 冠根相當','ab'],['TR4b','TR4b 牙冠較重','ab'],['TR4c','TR4c 牙根較重','ab'],['TR5','TR5 牙冠已消失','ab']],t.tr||'')}
+  ${dChips('tooth.trt',[['T1','Type 1','ab'],['T2','Type 2','ab'],['T3','Type 3','ab']],t.trt||'')}
+  <p class="dsub">處置（拔牙碼單選；其餘可複選）</p>${dChips('tooth.proc',[['X','X 閉鎖拔牙','ok'],['XS','XS 閉鎖＋分割','ok'],['XSS','XSS 開放翻瓣','ok'],['CR/A','CR/A 牙冠切斷','ok']],t.proc||'')}
+  <div class="grp">${Object.keys(DEXTRANAME).map(k=>`<button type="button" class="chip${ex.includes(k)?' on':''}" data-dmulti="${k}">${esc(DEXTRANAME[k])}</button>`).join('')}</div>
+  <label class="sub" for="tn-${id}">此牙備註</label><textarea id="tn-${id}" data-k="dent" data-f="teeth.${id}.note" rows="2" placeholder="可留白">${esc(t.note||'')}</textarea>`}
+function dentOpen(id){if(!dentAllIds(S.dent.p.sp).includes(id))return;S.dent.open=id;dentPaintAll();
+  const p=document.getElementById('dent-panel');if(!p)return;p.hidden=false;p.innerHTML=dentPanel(id);
+  p.scrollIntoView({block:'nearest'})}
+function dentExamVal(it){const v=S.dent.exam[it.id]||'',o=it.opts.find(x=>x[0]===v),note=String((S.dent.examNote||{})[it.id]||'').trim();
+  if(!o)return {value:note?('未做；'+note):'未做',cls:'nd'};
+  return {value:o[1]+(note?'；'+note:''),cls:o[2]==='ab'?'ab':''}}
+function toothBits(id){const t=S.dent.teeth[id]||{},b=[];
+  if(t.miss==='O')b.push('原已缺失（O；牙位圖標記，非 AVDC 單一診斷碼）');
+  if(t.miss==='T/U')b.push('未萌出（T/U）');if(t.miss==='RTR')b.push('殘根（RTR）');if(t.miss==='T/SN')b.push('多生牙（T/SN）');
+  if(t.pd)b.push(t.pd==='PD0'?'牙周 PD0（臨床正常）':'牙周 '+t.pd);
+  if(t.mob)b.push('動搖度 '+t.mob);if(t.furc)b.push('根分叉 '+t.furc);
+  if(String(t.gr||'').trim())b.push('牙齦退縮 GR '+String(t.gr).trim()+' mm');
+  if(t.gh)b.push('牙齦增生或腫大（GH／GE）');
+  if(t.fx)b.push(t.fx+'（'+(DFXNAME[t.fx]||t.fx)+'）');
+  if(t.tr)b.push('牙體吸收 '+t.tr+(t.trt?' '+t.trt:''));else if(t.trt)b.push('吸收型別 '+t.trt);
+  if(t.ca)b.push('齲齒（CA）');if(t.at)b.push('磨耗（AT）');if(t.ab)b.push('磨損（AB）');
+  if(t.pe)b.push('牙髓暴露（T/PE）');if(t.nv)b.push('無活力牙（T/NV）');if(t.dsc)b.push('牙變色（discoloration）');
+  if(t.proc)b.push(DPROCNAME[t.proc]||t.proc);
+  (t.extra||[]).forEach(x=>b.push(DEXTRANAME[x]||x));
+  if(String(t.pp||'').trim())b.push('探測最深 '+String(t.pp).trim()+' mm');
+  if(String(t.note||'').trim())b.push(String(t.note).trim());
+  return b}
+function dentLines(s){return String(s||'').split('\n').map(x=>x.trim()).filter(Boolean)}
+function dentJoin(path){const ls=dentLines(getP(S.dent,path)||'');return ls.length?ls.join('、'):''}
+function dentModel(){const st=S.dent,M={anes:[],exam:[],perio:[],teeth:[],tx:[],meds:[],home:[]};
+  const add=(bag,label,value,cls)=>bag.push({label,value,cls:cls||(value&&value!=='未做'?'':'nd')});
+  add(M.anes,'ASA 分級（ASA physical status）',st.asa?('ASA '+st.asa):'未做',st.asa?'':'nd');
+  add(M.anes,'前驅藥物（Premedication）',dentJoin('premed')||'未做');
+  add(M.anes,'誘導（Induction）',dentJoin('induction')||'未做');
+  add(M.anes,'維持（Maintenance）',dentJoin('maintenance')||'未做');
+  add(M.anes,'麻醉時間（Anesthesia duration）',String(st.duration||'').trim()||'未做');
+  add(M.anes,'關鍵生命徵象範圍（Key vitals）',String(st.vitals||'').trim()||'未做');
+  if(!st.compl)add(M.anes,'併發症（Complications）','未做','nd');
+  else if(st.compl==='no')add(M.anes,'併發症（Complications）','無明顯併發症','');
+  else add(M.anes,'併發症（Complications）',String(st.complNote||'').trim()?('有；'+String(st.complNote).trim()):'有','ab');
+  DFLAT.forEach(it=>{const x=dentExamVal(it);M.exam.push({label:it.l+'（'+it.en+'）',value:x.value,cls:x.cls})});
+  const pd=st.pdStage||'';
+  add(M.perio,'全口最重牙周分期（Periodontal staging）',pd?(pd+(String(st.pdNote||'').trim()?'；'+String(st.pdNote).trim():'')):'未做',!pd?'nd':(pd==='PD0'?'':'ab'));
+  const find=String(st.radFind||'').trim(),why=String(st.radWhy||'').trim();
+  if(!st.rad||st.rad==='no')add(M.perio,'口內放射線（RAD）','未做'+(why?'；'+why:''),'nd');
+  else if(st.rad==='full')add(M.perio,'口內放射線（RAD）','已做全口口內放射線檢查。'+(find?'判讀：'+find:'判讀：未做'),'');
+  else add(M.perio,'口內放射線（RAD）','僅拍攝部分牙位'+(why?'；'+why:'')+'。'+(find?'判讀：'+find:'判讀：未做'),'');
+  if(st.radPost==='yes')add(M.perio,'拔牙後確認放射線','已拍攝','');
+  else if(st.radPost==='na')add(M.perio,'拔牙後確認放射線','本次未拔牙','');
+  else add(M.perio,'拔牙後確認放射線','未做','nd');
+  const rec=dentAllIds(st.p.sp).filter(toothRec);
+  rec.forEach(id=>M.teeth.push({label:id+' '+dentName(id),value:toothBits(id).join('、'),cls:toothAbn(id)?'ab':''}));
+  if(!rec.length)M.teeth.push({label:'逐牙記錄',value:'未做',cls:'nd'});
+  if(st.restOk)M.teeth.push({label:'其餘未勾選牙位',value:'獸醫師勾選：探診與口內放射線未見需要處置的異常',cls:''});
+  else M.teeth.push({label:'其餘未勾選牙位',value:'未做（不代表正常）',cls:'nd'});
+  if(st.pro==='done')add(M.tx,'全口專業潔牙（PRO）','已完成刮治、拋光與沖洗','');
+  else if(st.pro==='no')add(M.tx,'全口專業潔牙（PRO）','本次未施行','');
+  else add(M.tx,'全口專業潔牙（PRO）','未做','nd');
+  const xs=dentExtractions();
+  if(xs.length)add(M.tx,'拔牙與牙冠切斷','由牙位圖產生：'+xs.map(x=>x.id+' '+dentName(x.id)+' '+ (DPROCNAME[x.proc]||x.proc)).join('；'),'');
+  else if(st.nox)add(M.tx,'拔牙與牙冠切斷','本次未拔牙，也未做牙冠切斷','');
+  else add(M.tx,'拔牙與牙冠切斷','未做','nd');
+  const sites=DBLOCKS.filter(([k])=>st.blocks&&st.blocks[k]);
+  if(st.blockNone&&!sites.length)add(M.tx,'局部神經阻斷（Nerve block）','本次未施行','');
+  else if(!sites.length&&!String(st.blockDrug||'').trim()&&!st.blockAsp)add(M.tx,'局部神經阻斷（Nerve block）','未做','nd');
+  else{
+    add(M.tx,'局部神經阻斷（Nerve block）',sites.length?sites.map(([,zh,en])=>zh+'（'+en.replace(/ [RL]$/,'')+'）').join('、'):'部位未勾','');
+    add(M.tx,'阻斷藥物',dentJoin('blockDrug')||'未做');
+    add(M.tx,'回抽（Aspiration）',st.blockAsp==='yes'?'已回抽':st.blockAsp==='no'?'未回抽':'未做');
+  }
+  if(st.suture==='yes')add(M.tx,'縫合（Suture）','已縫合'+(dentJoin('sutureMat')?'；'+dentJoin('sutureMat'):'')+(String(st.sutureSite||'').trim()?'；'+String(st.sutureSite).trim():''),'');
+  else if(st.suture==='no')add(M.tx,'縫合（Suture）','本次未縫合','');
+  else add(M.tx,'縫合（Suture）','未做','nd');
+  if(st.biopsy==='sent')add(M.tx,'切片（Biopsy）','已送檢','');
+  else if(st.biopsy==='none')add(M.tx,'切片（Biopsy）','本次無須切片','');
+  else add(M.tx,'切片（Biopsy）','未做','nd');
+  if(st.sealant==='used')add(M.tx,'牙菌斑阻隔劑（Barrier sealant）','已使用','');
+  else if(st.sealant==='no')add(M.tx,'牙菌斑阻隔劑（Barrier sealant）','本次未使用','');
+  else add(M.tx,'牙菌斑阻隔劑（Barrier sealant）','未做','nd');
+  add(M.tx,'飼主本次未同意或拒絕的項目',String(st.declined||'').trim()||'未做');
+  const meds=dentLines(st.meds||'');
+  if(!meds.length)M.meds.push({label:'用藥（Medications）',value:'未做',cls:'nd'});
+  else meds.forEach(l=>M.meds.push({label:'用藥',value:l,cls:''}));
+  const home=dentLines(st.home||'');
+  if(!home.length)M.home.push({label:'居家護理（Home care）',value:'未做',cls:'nd'});
+  else home.forEach(l=>M.home.push({label:'居家護理',value:l,cls:''}));
+  const recs=dentLines(st.recheck||'');
+  if(!recs.length)M.home.push({label:'回診（Recheck）',value:'未做',cls:'nd'});
+  else recs.forEach(l=>M.home.push({label:'回診',value:l,cls:''}));
+  add(M.home,'預後（Prognosis，由主治醫師填寫）',String(st.prog||'').trim()||'未做');
+  return M}
+const DREFS=[
+ 'American Veterinary Dental College. AVDC Nomenclature. https://avdc.org/avdc-nomenclature/ 牙周分期 PD0–PD4、根分叉 F1–F3、動搖度 M0–M3、牙齒斷裂 T/FX、牙體吸收 TR、處置碼 X／XS／XSS 等，依 AVDC 命名使用。',
+ 'American Veterinary Dental College. Abbreviations for use in Case Logs. 2023. https://avdc.org/wp-content/uploads/2023/12/abbreviations-2.pdf',
+ 'Floyd MR. The modified Triadan system. J Vet Dent. 1991;8:18-19. 改良 Triadan 牙位編號。',
+ 'Bellows J, et al. 2019 AAHA Dental Care Guidelines for Dogs and Cats. J Am Anim Hosp Assoc. 2019;55(2):49-69.',
+ '舊稱對照（不是 AVDC 官方縮寫）：MO 不要用來表示動搖，請寫動搖度 M0–M3（M1–M3 也是臼齒簡稱）；FE 請改用根分叉 F1–F3；RX 請改用 RAD。O 只是牙位圖上「原已缺失」的標記，不是 AVDC 單一診斷碼。',
+ '本報告只記錄勾選內容，不依勾選自動診斷。標示「未做」表示該項沒有記錄，不代表正常。牙位圖為本院自製示意，不是依特定出版品描圖。'];
+function dentLi(label,value,cls){const v=cls==='nd'?`<span class="nd">${esc(value)}</span>`:esc(value);
+  return `<ul><li class="${cls==='ab'?'ab':''}"><b>${esc(label)}</b>：${v}</li></ul>`}
+function dentPush(B,box,items){items.forEach(it=>B.push({h:dentLi(it.label,it.value,it.cls),box}))}
+function dentShape(pos,x,y,fill,stroke,dash){const cx=x+14;
+  const sw=`fill="${fill}" stroke="${stroke}" stroke-width="1.6"${dash?' stroke-dasharray="3 2"':''}`;
+  if(pos<='03')return `<rect x="${cx-5}" y="${y+1}" width="10" height="16" rx="3" ${sw}/>`;
+  if(pos==='04')return `<polygon points="${cx},${y} ${cx+8},${y+12} ${cx+5},${y+20} ${cx-5},${y+20} ${cx-8},${y+12}" ${sw}/>`;
+  if(pos<='08')return `<path d="M${cx-8} ${y+8} Q${cx-8} ${y+1} ${cx-3} ${y+4} Q${cx} ${y+8} ${cx+3} ${y+4} Q${cx+8} ${y+1} ${cx+8} ${y+8} L${cx+7} ${y+16} Q${cx} ${y+20} ${cx-7} ${y+16} Z" ${sw}/>`;
+  return `<path d="M${cx-11} ${y+8} Q${cx-10} ${y+1} ${cx-5} ${y+4} Q${cx} ${y+8} ${cx+5} ${y+4} Q${cx+10} ${y+1} ${cx+11} ${y+8} L${cx+9} ${y+16} Q${cx} ${y+20} ${cx-9} ${y+16} Z" ${sw}/>`}
+function dentChartSVG(){const sp=S.dent.p.sp,q=dentQuads(sp),W=760,mid=380,cw=32;
+  const cell=(id,x,y)=>{const t=S.dent.teeth[id]||{},on=toothRec(id),ab=toothAbn(id);
+    let fill='#fff',stroke='#C4B89A',dash=false;
+    if(t.proc){fill='#F8E9BD';stroke='#A8760A'}
+    else if(t.miss){fill='#F4F1EA';stroke='#8A8178';dash=true}
+    else if(ab){fill='#FDE6D7';stroke='#B4410C'}
+    else if(on){fill='#E7F2D8';stroke='#5D6B3A'}
+    if(t.proc&&ab){fill='#FDE6D7';stroke='#A8760A'}
+    const mark=t.proc==='CR/A'?'冠':t.proc?t.proc:(t.miss==='O'?'O':t.miss?t.miss:(ab?'!':''));
+    return dentShape(id.slice(1),x,y,fill,stroke,dash)+`<text x="${x+14}" y="${y+32}" text-anchor="middle" font-size="10" font-weight="700" fill="#3a3a3a">${id}</text>`+(mark?`<text x="${x+14}" y="${y+43}" text-anchor="middle" font-size="9" font-weight="700" fill="${ab?'#B4410C':'#6E4E1F'}">${esc(mark)}</text>`:'')};
+  const side=(ids,sideName,y)=>{const n=ids.length;return ids.map((id,i)=>{
+    const x=sideName==='R'?mid-10-(n-i)*cw:mid+10+i*cw;return cell(id,x,y)}).join('')};
+  const label=(text,x,y,anchor)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="#6E4E1F">${text}</text>`;
+  return `<svg class="toothsvg" viewBox="0 0 ${W} 250" width="678" height="223" role="img" aria-label="自製改良 Triadan 示意牙位圖">
+    <rect width="${W}" height="250" fill="#fff"/>
+    <text x="${mid}" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#5A4636">${sp===CAT?'貓永久齒 30 顆':'犬永久齒 42 顆'}・改良 Triadan・面向病患</text>
+    ${label('病患右側　右上',24,40,'start')}${label('左上　病患左側',W-24,40,'end')}
+    <line x1="${mid}" y1="28" x2="${mid}" y2="230" stroke="#E4D3A1" stroke-dasharray="4 3"/>
+    ${side(q.UR,'R',46)}${side(q.UL,'L',46)}
+    <text x="${mid}" y="128" text-anchor="middle" font-size="11" fill="#8C6425">上顎／下顎</text>
+    ${label('病患右側　右下',24,150,'start')}${label('左下　病患左側',W-24,150,'end')}
+    ${side(q.LR,'R',156)}${side(q.LL,'L',156)}
+    <text x="${mid}" y="242" text-anchor="middle" font-size="10" fill="#888">橘底異常　黃框有拔牙或冠切　虛線為缺失／未萌／殘根　綠底為已記錄的正常碼　白底未記錄</text>
+  </svg>`}
+function dentPt(p){const d=x=>esc(x)||'&nbsp;';
+  const owner=String(p.owner||'').trim()?esc(String(p.owner).trim()):'&nbsp;';
+  return `<table class="pt"><tr><th colspan="6">病患基本資料</th></tr>
+  <tr><td class="l">動物名字</td><td class="v">${d(p.name)}</td><td class="l">病歷號碼</td><td class="v">${d(p.chart)}</td><td class="l">體　　重</td><td class="v">${p.wt?esc(p.wt)+'kg':'&nbsp;'}</td></tr>
+  <tr><td class="l">種　　別</td><td class="v">${d(p.sp)}</td><td class="l">年　　紀</td><td class="v">${d(p.age)}</td><td class="l">性　　別</td><td class="v">${d(p.sex)}</td></tr>
+  <tr><td class="l">品　　種</td><td class="v">${d(p.breed)}</td><td class="l">飼主姓名</td><td class="v" colspan="3">${owner}</td></tr></table>`}
+function blocksDent(){const p=S.dent.p,M=dentModel(),B=[];
+  B.push({h:hdrTable(p)},{h:dentPt(p)+'<div style="height:16px"></div>'});
+  B.push({h:'<p class="cap">以下為手術勾選紀錄。未勾選的項目寫「未做」，不會自動填成正常。紅字是獸醫師標出的異常，不是本工具做的診斷。</p>'});
+  const box=(id,title)=>({id,title});
+  dentPush(B,box('anes','麻醉摘要'),M.anes);
+  dentPush(B,box('exam','口外與口內檢查'),M.exam);
+  dentPush(B,box('perio','牙周分期與放射線'),M.perio);
+  const ch=box('chart','牙位圖與逐牙記錄');
+  B.push({h:'<p class="cap">示意牙位圖為本院自製（改良 Triadan；面向病患，病患右側在圖的左側）。未上色的牙表示這次沒有逐牙記錄，不代表正常。</p>'+dentChartSVG(),box:ch});
+  dentPush(B,ch,M.teeth);
+  dentPush(B,box('tx','處置'),M.tx);
+  dentPush(B,box('meds','用藥'),M.meds);
+  dentPush(B,box('home','居家護理與回診'),M.home);
+  const rf={id:'ref',title:'參考文獻與縮寫對照',cls:'refs'};
+  DREFS.forEach(t=>B.push({h:`<p class="tx">${esc(t)}</p>`,box:rf}));
+  return B}
+function dentText(){const p=S.dent.p,M=dentModel(),o=[TITLES.dent,`主治醫師：${p.att||SET.doctor||''}　日期：${fmtDate(p.date)}`,'',
+  '【病患基本資料】',`動物名字：${p.name||''}　病歷號碼：${p.chart||''}　體重：${p.wt?p.wt+'kg':''}`,
+  `種別：${p.sp||''}　年紀：${p.age||''}　性別：${p.sex||''}`,`品種：${p.breed||''}　飼主姓名：${String(p.owner||'').trim()}`,
+  '','未勾選的項目為「未做」，不代表正常。紅字異常僅在版面標示，此純文字不另做診斷。'];
+  const sec=(t,arr)=>{o.push('',`【${t}】`);arr.forEach(it=>o.push((it.cls==='ab'?'＊':'・')+it.label+'：'+it.value))};
+  sec('麻醉摘要',M.anes);sec('口外與口內檢查',M.exam);sec('牙周分期與放射線',M.perio);
+  o.push('','【牙位圖】',`${p.sp===CAT?'貓 30':'犬 42'} 顆永久齒，改良 Triadan。只列出有記錄的牙。`);
+  sec('逐牙記錄',M.teeth);sec('處置',M.tx);sec('用藥',M.meds);sec('居家護理與回診',M.home);
+  o.push('','【參考文獻與縮寫對照】');DREFS.forEach(t=>o.push(t));
+  return o.join('\n')}
+function dentExample(){const s=blankDent();
+  Object.assign(s.p,{name:'豆豆',chart:'D-1028',owner:'林小安',sp:DOG,breed:'貴賓犬',sex:'公（已結紮）',age:'8歲',wt:'6.4',date:today(),att:''});
+  s.asa='II';s.premed='butorphanol\ndexmedetomidine';s.induction='propofol';s.maintenance='isoflurane';
+  s.duration='50 分鐘';s.vitals='HR 80–110、MAP 70–95、SpO₂ 98–100%、EtCO₂ 35–45';s.compl='no';
+  Object.assign(s.exam,{when:'ga',sym:'wnl',ln:'wnl',lip:'wnl',muc:'wnl',gin:'abn',occ:'MAL1',calc:'2',ging:'1',mass:'yes',ulc:'no'});
+  s.examNote.mass='右上頰側黏膜約 3 mm 小結節，本次未切片';
+  s.teeth['104']={miss:'O',extra:[]};
+  s.teeth['108']={pd:'PD4',mob:'M2',furc:'F2',gr:'3',fx:'T/FX/CCF',proc:'XSS',extra:[]};
+  s.teeth['208']={pd:'PD3',mob:'M1',proc:'X',extra:[]};
+  s.teeth['309']={pd:'PD4',furc:'F3',tr:'TR2',trt:'T2',proc:'XS',extra:[]};
+  s.teeth['110']={pd:'PD2',extra:[]};
+  s.teeth['411']={mob:'M1',extra:[]};
+  s.open='108';s.pdStage='PD4';s.pdNote='最重為 108、309（獸醫師勾選，不是自動計算）';
+  s.rad='full';s.radPost='yes';s.radFind='108、208、309 齒槽骨喪失超過牙根長度一半。拔牙後影像未見明顯殘根。';
+  s.pro='done';s.blocks.ioR=true;s.blocks.iaR=true;s.blocks.iaL=true;s.blockDrug='bupivacaine 0.5%';s.blockAsp='yes';
+  s.suture='yes';s.sutureMat='4-0 可吸收縫線';s.sutureSite='108、208、309 拔牙窩';
+  s.meds='術後止痛由主治醫師依個別狀況處方';
+  s.home='每日以寵物牙膏刷牙（Daily toothbrushing）\n避免硬骨與過硬咀嚼物\n術後 7–14 天避免啃咬硬物';
+  s.recheck='7–10 天檢查傷口\n6 個月後建議麻醉下複查與口內放射線';
+  s.restOk=true;return s}
+function renderDent(){const st=S.dent,p=st.p,el=$('#ed-dent'),cat=p.sp===CAT,q=dentQuads(p.sp);
+  const sexOpts=['公','母','公（已結紮）','母（已結紮）'];
+  const qh=(key,title,sub,side)=>`<div class="qquad ${side}"><h4>${title} <span>${sub}</span></h4><div class="tgrid">${q[key].map(dentBtn).join('')}</div></div>`;
+  let h=`<div class="djumps">
+    <button type="button" data-djump="dent-base">基本</button>
+    <button type="button" data-djump="dent-anes">麻醉</button>
+    <button type="button" data-djump="dent-exam">口內外</button>
+    <button type="button" data-djump="dent-chartcard">牙位圖</button>
+    <button type="button" data-djump="dent-tx">處置</button>
+    <button type="button" data-djump="dent-home">居家／回診</button></div>
+  <div class="card" id="dent-base"><h2>基本資料 Signalment<button type="button" class="btn" data-dpull="1">從其他報告帶入</button><button type="button" class="btn" data-dex="1">載入範例</button></h2>
+    <p class="hint" style="margin-top:0">給手術中平板點選。沒點到的項目，報告寫「未做」，不會自動變成正常。</p>
+    <div class="pgrid">
+      <div class="fld"><label for="p-dent-date">日期</label><input type="date" id="p-dent-date" data-k="dent" data-p="date" value="${esc(p.date)}"></div>
+      <div class="fld"><label for="p-dent-chart">病歷號</label><input id="p-dent-chart" data-k="dent" data-p="chart" value="${esc(p.chart||'')}"></div>
+      <div class="fld"><label for="p-dent-name">寵物名</label><input id="p-dent-name" data-k="dent" data-p="name" value="${esc(p.name||'')}"></div>
+      <div class="fld"><label>物種（切換牙位圖）</label><div class="grp"><button type="button" class="chip${p.sp===DOG?' on':''}" data-dsp="${DOG}">犬 Dog・42</button><button type="button" class="chip${p.sp===CAT?' on':''}" data-dsp="${CAT}">貓 Cat・30</button></div></div>
+      <div class="fld"><label for="p-dent-breed">品種</label><input id="p-dent-breed" data-k="dent" data-p="breed" value="${esc(p.breed||'')}"></div>
+      <div class="fld"><label for="p-dent-age">年齡</label><input id="p-dent-age" data-k="dent" data-p="age" value="${esc(p.age||'')}" placeholder="8歲"></div>
+      <div class="fld"><label for="p-dent-wt">體重 (kg)</label><input id="p-dent-wt" data-k="dent" data-p="wt" inputmode="decimal" value="${esc(p.wt||'')}"></div>
+      ${attIn('dent')}
+      <div class="fld" style="grid-column:1/-1"><label>性別／結紮</label><div class="grp">${sexOpts.map(s=>`<button type="button" class="chip${p.sex===s?' on':''}" data-dsex="${esc(s)}">${esc(s)}</button>`).join('')}</div><input id="p-dent-sex" data-k="dent" data-p="sex" list="dl-sex" value="${esc(p.sex||'')}" placeholder="或自行輸入" style="margin-top:6px"></div>
+      <div class="fld" style="grid-column:1/-1"><label for="p-dent-owner">飼主姓名（空白則報告留空，不寫未做）</label><input id="p-dent-owner" data-k="dent" data-p="owner" value="${esc(p.owner||'')}"></div>
+    </div></div>
+  <div class="card" id="dent-anes"><h2>麻醉摘要 <small>不是完整監測單</small></h2>
+    <p class="dsub">ASA 分級（獸醫師勾選，本工具不自動分級）</p>${dChips('asa',[['I','ASA I','ok'],['II','ASA II','ok'],['III','ASA III','ab'],['IV','ASA IV','ab'],['V','ASA V','ab']],st.asa)}
+    <p class="dsub">前驅藥物 Premedication（點藥名會加一行，劑量請自己補）</p>${tchips('dent','premed',['butorphanol','dexmedetomidine','midazolam','acepromazine','methadone','buprenorphine'])}${ta('dent','premed','藥名、劑量、途徑，每行一項',2)}
+    <p class="dsub">誘導 Induction</p>${tchips('dent','induction',['propofol','alfaxalone','ketamine + midazolam'])}${ta('dent','induction','',2)}
+    <p class="dsub">維持 Maintenance</p>${tchips('dent','maintenance',['isoflurane','sevoflurane'])}${ta('dent','maintenance','',1)}
+    <div class="pgrid">
+      <div class="fld"><label for="t-dent-duration">麻醉時間</label><input id="t-dent-duration" data-k="dent" data-f="duration" value="${esc(st.duration||'')}" placeholder="例如 50 分鐘"></div>
+      <div class="fld"><label for="t-dent-vitals">關鍵生命徵象範圍</label><input id="t-dent-vitals" data-k="dent" data-f="vitals" value="${esc(st.vitals||'')}" placeholder="HR、血壓、SpO₂、EtCO₂"></div>
+    </div>
+    <p class="dsub">併發症</p>${dChips('compl',[['no','無明顯併發症','ok'],['yes','有','ab']],st.compl)}
+    ${ta('dent','complNote','若有，寫下發生了什麼',2)}</div>
+  <div class="card" id="dent-exam"><h2>口外／口內檢查 <small>WNL 或異常都要自己點；沒點就是未做</small></h2>
+    ${DEXAM.map(g=>`<p class="dsub">${esc(g.g)} <span class="hint">${esc(g.en)}</span></p>`+g.items.map(it=>`<div class="ditem"><div class="ditemh"><b>${esc(it.l)}</b><span>${esc(it.en)}</span></div>${dChips('exam.'+it.id,it.opts,st.exam[it.id]||'')}${it.note?`<input class="eyetx" data-k="dent" data-f="examNote.${it.id}" value="${esc((st.examNote||{})[it.id]||'')}" placeholder="${esc(it.note)}">`:''}</div>`).join('')).join('')}</div>
+  <div class="card" id="dent-chartcard"><h2>牙位圖 <small>${cat?'貓永久齒 30 顆':'犬永久齒 42 顆'}・改良 Triadan・點一顆才填</small></h2>
+    <p class="dentlegend">舊稱對照：<b>MO</b> 不是官方碼，動搖度用 M0–M3（M1–M3 也是臼齒簡稱）。<b>FE</b> 請用根分叉 F1–F3。<b>RX</b> 請用 RAD。<b>O</b> 只表示原已缺失，不是 AVDC 診斷碼。</p>
+    <p class="hint">面向病患。左邊是病患右側。貓沒有的牙位不出現，避免點到不存在的牙。</p>
+    <div class="darch" id="dent-chart">
+      ${qh('UR','右上','1xx・Right maxilla','qR')}
+      ${qh('UL','左上','2xx・Left maxilla','qL')}
+      <div class="mid">中線在中間</div>
+      ${qh('LR','右下','4xx・Right mandible','qR')}
+      ${qh('LL','左下','3xx・Left mandible','qL')}
+    </div>
+    <p id="dent-xlist" class="hint"></p>
+    <div class="grp">
+      <button type="button" class="chip${st.nox?' on':''}" data-dnox="1">本次未拔牙、未做牙冠切斷</button>
+      <button type="button" class="chip${st.restOk?' on':''}" data-drest="1">其餘未點的牙：探診與口內 X 光未見需要處置的異常</button>
+    </div>
+    <details class="lib"><summary>代碼速查（AVDC）</summary>
+      <p class="hint">PD0 臨床正常；PD1 僅牙齦炎；PD2 附連喪失 &lt;25% 或最多 F1；PD3 25–50% 或 F2；PD4 &gt;50% 或 F3。動搖度 M0 ≤0.2 mm，M1 &gt;0.2–0.5，M2 &gt;0.5–1.0，M3 &gt;1 mm 或任何軸向移動。F1 探針不到一半，F2 超過一半未貫穿，F3 貫穿。X 閉鎖不分割，XS 閉鎖有分割，XSS 翻瓣開放拔牙。TR1–TR5 是嚴重度，Type 1–3 是 X 光型別。</p>
+    </details></div>
+  <div class="card" id="dent-panel" ${st.open?'':'hidden'}></div>
+  <div class="card" id="dent-perio"><h2>牙周分期與口內 X 光</h2>
+    <p class="dsub">全口最重分期（自己勾，不依各牙自動算）</p>${dChips('pdStage',[['PD0','PD0','ok'],['PD1','PD1','ab'],['PD2','PD2','ab'],['PD3','PD3','ab'],['PD4','PD4','ab']],st.pdStage)}
+    ${ta('dent','pdNote','例如：全口多為 PD2，108、309 為 PD4',2)}
+    <p class="dsub">口內放射線 RAD（不是 RX）</p>${dChips('rad',[['full','全口已拍','ok'],['part','僅部分牙位','ab'],['no','未做','']],st.rad)}
+    <div class="fld"><label for="t-dent-radWhy">未做或部分拍攝的原因</label><input id="t-dent-radWhy" data-k="dent" data-f="radWhy" value="${esc(st.radWhy||'')}" placeholder="可留白"></div>
+    <p class="dsub">拔牙後確認</p>${dChips('radPost',[['yes','已拍拔牙後確認','ok'],['na','本次未拔牙','ok'],['no','未做','']],st.radPost)}
+    ${ta('dent','radFind','只寫有看到的發現。沒寫就會顯示判讀未做，不會自動寫正常',3)}</div>
+  <div class="card" id="dent-tx"><h2>處置 Procedures</h2>
+    <p class="dsub">全口專業潔牙 PRO（刮治、拋光、沖洗）</p>${dChips('pro',[['done','已完成','ok'],['no','本次未施行','ab']],st.pro)}
+    <p class="dsub">局部神經阻斷</p>
+    <p class="hint">眶下、尾側上顎、中頦、下齒槽，左右分開點。下齒槽阻斷偶爾會麻到舌頭，甦醒時注意咬舌。阻斷前記得回抽。</p>
+    <div class="grp">${DBLOCKS.map(([k,zh,en])=>`<button type="button" class="chip${st.blocks[k]?' on':''}" data-dblock="${k}">${zh}<br><span class="hint">${en}</span></button>`).join('')}<button type="button" class="chip${st.blockNone?' on':''}" data-dblocknone="1">本次未施行</button></div>
+    ${tchips('dent','blockDrug',['bupivacaine 0.5%','lidocaine 2%'])}${ta('dent','blockDrug','藥物與大約用量，由主治醫師決定',1)}
+    <p class="dsub">回抽</p>${dChips('blockAsp',[['yes','已回抽','ok'],['no','未回抽','ab']],st.blockAsp)}
+    <p class="dsub">縫合</p>${dChips('suture',[['yes','已縫合','ok'],['no','本次未縫合','']],st.suture)}
+    ${tchips('dent','sutureMat',['4-0 可吸收縫線','5-0 可吸收縫線'])}${ta('dent','sutureMat','線材',1)}${ta('dent','sutureSite','位置，例如 108、309 拔牙窩',1)}
+    <p class="dsub">切片與阻隔劑</p>${dChips('biopsy',[['sent','已切片送檢','ok'],['none','本次無須切片','ok']],st.biopsy)}
+    ${dChips('sealant',[['used','已使用阻隔劑','ok'],['no','本次未使用','']],st.sealant)}
+    ${ta('dent','declined','飼主本次未同意或拒絕的項目',2,'飼主未同意／拒絕')}</div>
+  <div class="card" id="dent-meds"><h2>用藥 <small>不是自動處方</small></h2>
+    ${tchips('dent','meds',['術後止痛由主治醫師依個別狀況處方','本次未使用全身性抗生素（沒有其他適應症時，潔牙或拔牙不一定需要）'])}
+    ${ta('dent','meds','藥名、劑量與頻率由主治醫師填',3)}</div>
+  <div class="card" id="dent-home"><h2>居家護理與回診</h2>
+    <p class="dsub">居家護理</p>${tchips('dent','home',['每日以寵物牙膏刷牙（Daily toothbrushing）','可參考 VOHC 認可之飼料或潔牙零食','避免硬骨與過硬咀嚼物','術後 7–14 天避免啃咬硬物','依醫囑照顧傷口，勿讓寵物抓咬'])}
+    ${ta('dent','home','',3)}
+    <p class="dsub">回診</p>${tchips('dent','recheck',['7–10 天檢查傷口','6 個月後建議麻醉下複查與口內放射線','1 年後建議麻醉下牙科檢查'])}
+    ${ta('dent','recheck','',2)}
+    ${ta('dent','prog','由主治醫師填寫。空白會顯示未做，不會自動寫預後',2,'預後')}</div>`;
+  el.innerHTML=h;dentPaintAll();
+  if(st.open&&dentAllIds(p.sp).includes(st.open))dentOpen(st.open);
+  refreshTchips(el);el.querySelectorAll('textarea').forEach(autoGrow)}
+function dentPull(){const src=['card','abd','hc','eye','pup'].find(k=>S[k]&&S[k].p&&String(S[k].p.name||'').trim())||'card',P=S[src].p;
+  for(const f of ['name','chart','owner','wt','sp','breed','sex','age','att'])if(P[f]&&!String(S.dent.p[f]||'').trim())S.dent.p[f]=P[f];
+  if(P.date&&(!S.dent.p.date||S.dent.p.date===today()))S.dent.p.date=P.date;
+  dentDropForeign();renderDent();changed('dent');toast('已從其他報告帶入（只補空白欄位）')}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.k!=='dent'||!t.dataset.f||!t.dataset.f.startsWith('teeth.'))return;
+  const id=t.dataset.f.split('.')[1];dentPaintTooth(id);dentXList()});
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#ed-dent'))return;
+  const jump=e.target.closest('[data-djump]');if(jump){document.getElementById(jump.dataset.djump)?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const spb=e.target.closest('[data-dsp]');if(spb){if(S.dent.p.sp!==spb.dataset.dsp){S.dent.p.sp=spb.dataset.dsp;dentDropForeign();renderDent();changed('dent')}return}
+  const sx=e.target.closest('[data-dsex]');if(sx){S.dent.p.sex=S.dent.p.sex===sx.dataset.dsex?'':sx.dataset.dsex;const inp=document.getElementById('p-dent-sex');if(inp)inp.value=S.dent.p.sex;sx.parentElement.querySelectorAll('[data-dsex]').forEach(b=>b.classList.toggle('on',b.dataset.dsex===S.dent.p.sex));changed('dent');return}
+  const tooth=e.target.closest('[data-tooth]');if(tooth){dentOpen(tooth.dataset.tooth);return}
+  const set=e.target.closest('[data-dset]');if(set){const path=set.dataset.dset,v=set.dataset.v;
+    if(path.startsWith('tooth.')){const id=S.dent.open;if(!id)return;const f=path.slice(6),t=dentT(id);t[f]=t[f]===v?'':v;if(f==='proc'&&t.proc)S.dent.nox=false;
+      set.parentElement.querySelectorAll('[data-dset]').forEach(b=>b.classList.toggle('on',b.dataset.v===t[f]));
+      const nx=document.querySelector('#ed-dent [data-dnox]');if(nx)nx.classList.toggle('on',!!S.dent.nox);
+      dentPaintTooth(id);dentXList();changed('dent');return}
+    const cur=path.startsWith('exam.')?(S.dent.exam[path.slice(5)]||''):(S.dent[path]||'');const next=cur===v?'':v;
+    if(path.startsWith('exam.'))S.dent.exam[path.slice(5)]=next;else S.dent[path]=next;
+    set.parentElement.querySelectorAll('[data-dset]').forEach(b=>b.classList.toggle('on',b.dataset.v===next));changed('dent');return}
+  const multi=e.target.closest('[data-dmulti]');if(multi){const id=S.dent.open;if(!id)return;const t=dentT(id),v=multi.dataset.dmulti,i=t.extra.indexOf(v);if(i>=0)t.extra.splice(i,1);else t.extra.push(v);multi.classList.toggle('on',i<0);dentPaintTooth(id);changed('dent');return}
+  const flag=e.target.closest('[data-dflag]');if(flag){const id=S.dent.open;if(!id)return;const t=dentT(id),f=flag.dataset.dflag;t[f]=!t[f];flag.classList.toggle('on',!!t[f]);dentPaintTooth(id);changed('dent');return}
+  const blk=e.target.closest('[data-dblock]');if(blk){const k=blk.dataset.dblock;S.dent.blocks[k]=!S.dent.blocks[k];if(S.dent.blocks[k])S.dent.blockNone=false;blk.classList.toggle('on',!!S.dent.blocks[k]);const n=document.querySelector('#ed-dent [data-dblocknone]');if(n)n.classList.toggle('on',!!S.dent.blockNone);changed('dent');return}
+  const bn=e.target.closest('[data-dblocknone]');if(bn){S.dent.blockNone=!S.dent.blockNone;if(S.dent.blockNone){for(const k in S.dent.blocks)S.dent.blocks[k]=false}bn.classList.toggle('on',!!S.dent.blockNone);document.querySelectorAll('#ed-dent [data-dblock]').forEach(b=>b.classList.toggle('on',!!S.dent.blocks[b.dataset.dblock]));changed('dent');return}
+  const nx=e.target.closest('[data-dnox]');if(nx){if(!S.dent.nox&&dentExtractions().length){toast('牙位圖已有拔牙或牙冠切斷，請先在該牙取消');return}S.dent.nox=!S.dent.nox;nx.classList.toggle('on',!!S.dent.nox);changed('dent');return}
+  const rs=e.target.closest('[data-drest]');if(rs){S.dent.restOk=!S.dent.restOk;rs.classList.toggle('on',!!S.dent.restOk);changed('dent');return}
+  if(e.target.closest('[data-dclear]')){const id=S.dent.open;if(id){delete S.dent.teeth[id];S.dent.open='';const p=document.getElementById('dent-panel');if(p){p.hidden=true;p.innerHTML=''}dentPaintTooth(id);dentXList();changed('dent')}return}
+  if(e.target.closest('[data-dclose]')){S.dent.open='';const p=document.getElementById('dent-panel');if(p){p.hidden=true;p.innerHTML=''}document.querySelectorAll('#dent-chart .dtooth.sel').forEach(b=>b.classList.remove('sel'));return}
+  if(e.target.closest('[data-dex]')){S.dent=dentExample();renderDent();changed('dent');toast('已載入牙科範例，可再按右上「新報告」清空');return}
+  if(e.target.closest('[data-dpull]')){dentPull();return}
+});
+
 /* ================= boot ================= */
 document.body.insertAdjacentHTML('beforeend',`<datalist id="dl-sex"><option>公</option><option>母</option><option>公（已結紮）</option><option>母（已結紮）</option></datalist>
 <datalist id="dl-att"></datalist>
@@ -2820,9 +3266,9 @@ function attList(){return [...new Set([...String(SET.atts||'').split('\n'),SET.d
 function refreshAtt(){const d=document.getElementById('dl-att');if(d)d.innerHTML=attList().map(n=>`<option value="${esc(n)}">`).join('')}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.p==='att'){const v=t.value.trim();if(v&&!attList().includes(v)){SET.atts=[...String(SET.atts||'').split('\n').map(x=>x.trim()).filter(Boolean),v].join('\n');saveSet();const a=document.getElementById('s-atts');if(a)a.value=SET.atts;refreshAtt();toast('已加入主治醫師名單：'+v)}}});
 refreshAtt();
-renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');renderEditor('eye');
+renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');renderEditor('eye');renderEditor('dent');
 let tab='abd';try{tab=localStorage.getItem('usReportGen.tab')||'abd'}catch(e){}
-setKind(['abd','card','hc','pup','eye'].includes(tab)?tab:'abd');setView('edit');
+setKind(['abd','card','hc','pup','eye','dent'].includes(tab)?tab:'abd');setView('edit');
 document.fonts&&document.fonts.ready.then(()=>renderReport(true));
 (async()=>{
   const use=window.claude&&window.claude.use?window.claude.use.bind(window.claude):null;
