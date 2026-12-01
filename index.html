@@ -2822,6 +2822,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 refreshAtt();
 renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');renderEditor('eye');
 let tab='abd';try{tab=localStorage.getItem('usReportGen.tab')||'abd'}catch(e){}
+const TABS=['abd','card','hc','pup','eye'],hashTab=location.hash.slice(1);if(TABS.includes(hashTab))tab=hashTab; // e.g. …/ultrasound-report/#eye opens 眼科檢查
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))setKind(h)});
 setKind(['abd','card','hc','pup','eye'].includes(tab)?tab:'abd');setView('edit');
 document.fonts&&document.fonts.ready.then(()=>renderReport(true));
 (async()=>{
