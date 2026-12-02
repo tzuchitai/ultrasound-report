@@ -183,6 +183,13 @@ details summary{cursor:pointer;font-weight:700}
 .djumps{position:sticky;top:62px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
 .djumps button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;touch-action:manipulation}
 .djumps button:hover{border-color:var(--accent)}
+.dgnow{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px;font-size:13px}
+.dgnow ul{margin:4px 0 0;padding-left:1.2em}
+.dgnow li{margin:3px 0}
+.dgtab{width:100%;border-collapse:collapse;font-size:12.5px}
+.dgtab td{border-top:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.dgtab td:first-child{white-space:nowrap}
+.rpt-dent .dgrep td{font-size:11px;line-height:1.45;vertical-align:top}
 #ed-dent .chip{min-height:44px;padding:8px 12px;font-size:14.5px;border-radius:12px;line-height:1.25;touch-action:manipulation}
 #ed-dent .chip.ok.on{background:var(--lib-soft);border-color:var(--lib)}
 #ed-dent .fld input,#ed-dent .fld select,#ed-dent textarea,#ed-dent .eyetx{min-height:44px;font-size:16px}
@@ -3072,7 +3079,7 @@ $('#le-ai').onclick=async()=>{if(!LE)return;if(!SAMPLE){toast('AI 尚未啟用')
    不複製 AAHA 付費表格。估價是獨立段落。 */
 function blankEst(){return {pkgOn:true,anesOn:true,pkgManual:'',anesManual:'',routine:false,extraQty:0,sutureQty:0,flapQty:0,print:true}}
 function blankNb(){return {ioL:'',ioR:'',mxL:'',mxR:'',meL:'',meR:'',mnL:'',mnR:''}}
-function blankDent(){return {p:blankP(),asa:'',premed:'',induction:'',maintenance:'',duration:'',vitals:'',compl:'',complNote:'',
+function blankDent(){return {p:blankP(),gloss:'',asa:'',premed:'',induction:'',maintenance:'',duration:'',vitals:'',compl:'',complNote:'',
   exam:{},examNote:{},teeth:{},open:'',restOk:false,nox:false,
   pdStage:'',pdNote:'',rad:'',radWhy:'',radPost:'',radFind:'',pro:'',
   blocks:{ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false},
@@ -3455,7 +3462,8 @@ function renderDent(){const st=S.dent,p=st.p,el=$('#ed-dent');if(!st.est)st.est=
     <button type="button" data-djump="dent-exam">口內外</button>
     <button type="button" data-djump="dent-chartcard">牙位</button>
     <button type="button" data-djump="dent-est">估價</button>
-    <button type="button" data-djump="dent-home">回診</button></div>
+    <button type="button" data-djump="dent-home">回診</button>
+    <button type="button" data-djump="dent-gloss">代碼</button></div>
   <div class="card" id="dent-base"><h2>基本資料<button type="button" class="btn" data-dpull="1">從其他報告帶入</button><button type="button" class="btn" data-dex="1">載入範例</button></h2>
     <p class="hint" style="margin-top:0">沒點到的項目報告寫「未做」。</p>
     <div class="pgrid">
@@ -3482,6 +3490,7 @@ function renderDent(){const st=S.dent,p=st.p,el=$('#ed-dent');if(!st.est)st.est=
     ${DEXAM.map(g=>`<p class="dsub">${esc(g.g)}</p>`+g.items.map(it=>`<div class="ditem"><div class="ditemh"><b>${esc(it.l)}</b><span>${esc(it.en)}</span></div>${dChips('exam.'+it.id,it.opts,st.exam[it.id]||'')}${it.note?`<input class="eyetx" data-k="dent" data-f="examNote.${it.id}" value="${esc((st.examNote||{})[it.id]||'')}" placeholder="${esc(it.note)}">`:''}</div>`).join('')).join('')}</div>
   ${dentChartCard()}
   <div class="card" id="dent-panel" ${st.open?'':'hidden'}></div>
+  ${dentGlossCard()}
   <div class="card" id="dent-est"><h2>估價 <small>僅供參考，實際依處置為準</small></h2><div id="dest-body"></div></div>
   <div class="card" id="dent-perio"><h2>分期與放射線</h2>
     <p class="dsub">全口最重牙周（自己勾）</p>${dChips('pdStage',[['PD0','PD0','ok'],['PD1','PD1','ab'],['PD2','PD2','ab'],['PD3','PD3','ab'],['PD4','PD4','ab']],st.pdStage)}
@@ -3557,6 +3566,8 @@ function blocksDent(){const M=dentModelBits(),B=[],box=(id,title)=>({id,title});
     {k:'回診',v:rec.join('、')||'未做',cls:rec.length?'':'nd'},{k:'預後',v:String(S.dent.prog||'').trim()||'未做',cls:String(S.dent.prog||'').trim()?'':'nd'}]),box:tx});
   if(S.dent.est&&S.dent.est.print!==false){const E=dentEstimate(),es=box('est','估價（僅供參考，實際依處置為準）');
     B.push({h:`<table class="mini"><tr><th>代碼</th><th>項目</th><th>金額</th></tr>${E.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table><p class="cap">合計 ${E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'}${E.open?'（未含未定價項目）':''}。此估價不屬於病歷發現。</p>`,box:es})}
+  const gk=dentGlossKeys();if(gk.length){const gb=box('gloss',S.dent.gloss==='all'?'代碼與分級說明（完整）':'本報告用到的代碼說明');
+    for(let i=0;i<gk.length;i+=8)B.push({h:`<table class="mini dgrep"><tr><th>代碼</th><th>英文全文</th><th>中文與說明</th></tr>${gk.slice(i,i+8).map(k=>{const g=DGMAP[k];return `<tr><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td><td><b>${esc(g[3])}</b>：${esc(g[4])}</td></tr>`}).join('')}</table>`,box:gb})}
   const rf=box('ref','參考文獻');
   B.push({h:DREFS.map(t=>`<p class="tx">${esc(t)}</p>`).join(''),box:rf});
   return B}
@@ -3572,6 +3583,7 @@ function dentText(){const p=S.dent.p,M=dentModelBits(),o=[TITLES.dent,`日期：
   o.push('','【已完成處置】');o.push(M.did.join('；')||'未做');
   o.push('','【建議處置】');o.push(M.plan.join('；')||'未做');
   if(S.dent.est&&S.dent.est.print!==false){const E=dentEstimate();o.push('','【估價（僅供參考，實際依處置為準）】');E.rows.forEach(r=>o.push((r.code?r.code+' ':'')+r.name+' '+r.text));o.push('合計 '+(E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'))}
+  const gk=dentGlossKeys();if(gk.length){o.push('','【代碼說明】');gk.forEach(k=>o.push(dgLine(DGMAP[k])))}
   o.push('','【參考文獻】');DREFS.forEach(t=>o.push(t));
   return o.join('\n')}
 function dentExample(){const s=blankDent();
@@ -3594,6 +3606,118 @@ function dentExample(){const s=blankDent();
   s.est.sutureQty=1;s.est.print=true;s.meds='術後止痛由主治醫師處方';
   s.home='每日以寵物牙膏刷牙';s.recheck='7–10 天看傷口';s.restOk=true;return s}
 function dChips(path,opts,cur){return `<div class="grp">${opts.map(([v,lab,kind])=>`<button type="button" class="chip${kind==='ab'?' ab':kind==='ok'?' ok':''}${cur===v?' on':''}" data-dset="${esc(path)}" data-v="${esc(v)}">${esc(lab)}</button>`).join('')}</div>`}
+
+/* ---- 牙科代碼說明：邊記錄邊學習，並可選擇附在報告 ----
+   Explanations are paraphrased from AVDC Nomenclature and the OSU CVM Dental Charting chapter (not copied). */
+const DGLOSS=[ // [key, abbr, English full term, 中文名, 說明, group]
+ ['TRIADAN','Triadan','Modified Triadan system','修正 Triadan 牙位編號','三位數：第一位是象限（1 右上、2 左上、3 左下、4 右下；乳牙 5–8），後兩位是牙位（01–03 門齒、04 犬齒、05–08 前臼齒、09–11 臼齒）。缺牙的物種仍以犬齒為 04、第一臼齒為 09 對位（04 與 09 規則）。','編號與方位'],
+ ['WNL','WNL','Within normal limits','在正常範圍內','檢查項目未見異常。','編號與方位'],
+ ['LOC-M','M','Mesial','近中','朝向齒列中線（前方）的一側。','編號與方位'],
+ ['LOC-D','D','Distal','遠中','遠離齒列中線（後方）的一側。','編號與方位'],
+ ['LOC-B','B','Buccal','頰側','朝向臉頰的一側（門齒一般稱唇側 labial）。','編號與方位'],
+ ['LOC-L','L','Lingual','舌側','下顎牙朝向舌頭的一側。','編號與方位'],
+ ['LOC-P','P','Palatal','腭側','上顎牙朝向硬腭的一側。','編號與方位'],
+ ['O','O','Missing tooth (chart symbol)','缺失牙','檢查時沒有看到這顆牙，在牙位圖上把它圈起來；建議拍 X 光確認是否為埋伏牙或殘根。','牙位狀態'],
+ ['T/U','T/U','Unerupted tooth','未萌牙','牙齒沒有穿出牙齦；需 X 光評估，排除含牙囊腫。','牙位狀態'],
+ ['RTR','RTR','Retained tooth root','殘根','牙冠已不在，牙根仍留在齒槽骨內。','牙位狀態'],
+ ['T/SN','T/SN','Supernumerary tooth','多生牙','超過該物種正常數目的牙齒。','牙位狀態'],
+ ['CWD','CWD','Crowded teeth','牙齒擁擠','相鄰兩顆牙共用一圈牙齦或中間沒有牙齦；圖上以 > 或 } 圈住相關牙並寫 CWD。','牙位狀態'],
+ ['PD0','PD0','Periodontal disease stage 0','牙周病第 0 期','臨床正常：沒有或僅極輕微牙齦發炎，牙周附著正常。','牙周'],
+ ['PD1','PD1','Periodontal disease stage 1 (gingivitis only)','牙周病第 1 期（牙齦炎）','牙齦發炎，但沒有牙周附著喪失。','牙周'],
+ ['PD2','PD2','Periodontal disease stage 2 (early periodontitis)','牙周病第 2 期（早期牙周炎）','附著喪失不到 25%，或多根牙出現第 1 級根分叉暴露。','牙周'],
+ ['PD3','PD3','Periodontal disease stage 3 (moderate periodontitis)','牙周病第 3 期（中度牙周炎）','附著喪失 25–50%，或第 2 級根分叉暴露。','牙周'],
+ ['PD4','PD4','Periodontal disease stage 4 (advanced periodontitis)','牙周病第 4 期（重度牙周炎）','附著喪失超過 50%，或第 3 級根分叉暴露。','牙周'],
+ ['GI0','GI0','Gingival index 0','牙齦炎指數 0','牙齦正常。','牙周'],
+ ['GI1','GI1','Gingival index 1','牙齦炎指數 1','輕度發炎，顏色略變，探測時不出血。','牙周'],
+ ['GI2','GI2','Gingival index 2','牙齦炎指數 2','中度發炎，牙齦紅腫，探測時出血。','牙周'],
+ ['GI3','GI3','Gingival index 3','牙齦炎指數 3','重度發炎，明顯紅腫、潰瘍或自發性出血。','牙周'],
+ ['CI0','CI0','Calculus index 0','牙結石指數 0','沒有牙結石。','牙周'],
+ ['CI1','CI1','Calculus index 1','牙結石指數 1','齦上牙結石覆蓋不到牙冠頰側面的 1/3。','牙周'],
+ ['CI2','CI2','Calculus index 2','牙結石指數 2','覆蓋牙冠 1/3–2/3，可能有少量齦下牙結石。','牙周'],
+ ['CI3','CI3','Calculus index 3','牙結石指數 3','覆蓋超過牙冠 2/3，並延伸到牙齦下。','牙周'],
+ ['M0','M0','Tooth mobility stage 0','牙齒動搖度 0','生理性動搖（約 0.2 mm 以內）。','牙周'],
+ ['M1','M1','Tooth mobility stage 1','牙齒動搖度 1','動搖超過生理範圍，但非軸向方向不超過約 0.5 mm。','牙周'],
+ ['M2','M2','Tooth mobility stage 2','牙齒動搖度 2','非軸向方向動搖約 0.5–1 mm。','牙周'],
+ ['M3','M3','Tooth mobility stage 3','牙齒動搖度 3','非軸向方向動搖超過 1 mm，或可上下（軸向）移動。','牙周'],
+ ['F1','F1','Furcation involvement/exposure stage 1','根分叉暴露第 1 級','探針伸入根分叉，不到牙冠寬度的一半。','牙周'],
+ ['F2','F2','Furcation involvement/exposure stage 2','根分叉暴露第 2 級','探針伸入超過一半，但沒有穿到另一側；上顎第四前臼齒（108／208）由頰側評估最多記 F2。','牙周'],
+ ['F3','F3','Furcation involvement/exposure stage 3','根分叉暴露第 3 級','探針可由一側貫穿到另一側。','牙周'],
+ ['GR','GR','Gingival recession','牙齦萎縮','牙齦邊緣往根尖退縮的距離（mm，由牙釉質–牙骨質交界量到牙齦邊緣）。','牙周'],
+ ['PP','PD (mm)','Probing depth / periodontal pocket depth','探測深度（牙周囊袋深度）','牙齦邊緣到囊袋底部的距離；一般犬約 3 mm 以內（依體型）、貓約 0.5–1 mm，超過為偏深。','牙周'],
+ ['GH','GH／GE','Gingival hyperplasia / Gingival enlargement','牙齦增生／牙齦腫大','牙齦組織增生或腫大，可形成假性囊袋；需與腫瘤鑑別，必要時採樣。','牙周'],
+ ['AB','AB','Abrasion','磨損','牙齒與非牙齒物體摩擦造成的耗損（如咬籠子、網球），表面不規則，常有染色。','牙體'],
+ ['AT','AT','Attrition','磨耗','牙齒與牙齒互相接觸造成的耗損。','牙體'],
+ ['CA','CA','Caries','齲齒','細菌造成牙齒硬組織脫礦崩解；犬較常見於臼齒咬合面。','牙體'],
+ ['T/PE','T/PE','Pulp exposure','露髓','牙髓腔已暴露，牙髓可能發炎或壞死。','牙體'],
+ ['T/NV','T/NV','Non-vital tooth','失活牙','牙髓已失去活性；需根管治療或拔除。','牙體'],
+ ['T/DISC','T/DISC','Discolored tooth','牙齒變色','常代表牙髓出血或失活，需 X 光評估。','牙體'],
+ ['T/FX/EI','T/FX/EI','Enamel infraction','琺瑯質裂紋','琺瑯質有裂紋，但沒有缺損。','斷裂'],
+ ['T/FX/EF','T/FX/EF','Enamel fracture','琺瑯質斷裂','只有琺瑯質缺損。','斷裂'],
+ ['T/FX/UCF','T/FX/UCF','Uncomplicated crown fracture','單純牙冠斷裂（未露髓）','斷到牙本質但沒有露髓；用探針劃過斷面平滑、不會卡住。','斷裂'],
+ ['T/FX/CCF','T/FX/CCF','Complicated crown fracture','複雜牙冠斷裂（露髓）','斷面露出牙髓；探針會卡進髓腔。需根管治療、活髓治療或拔除。','斷裂'],
+ ['T/FX/UCRF','T/FX/UCRF','Uncomplicated crown-root fracture','單純牙冠–牙根斷裂','斷裂延伸到牙根，但沒有露髓。','斷裂'],
+ ['T/FX/CCRF','T/FX/CCRF','Complicated crown-root fracture','複雜牙冠–牙根斷裂（露髓）','斷裂延伸到牙根，且露髓。','斷裂'],
+ ['T/FX/RF','T/FX/RF','Root fracture','牙根斷裂','只有牙根斷裂，需 X 光診斷。','斷裂'],
+ ['TR1','TR1','Tooth resorption stage 1','牙齒吸收第 1 期','輕度：只有牙骨質，或牙骨質與琺瑯質的少量缺損。','牙齒吸收'],
+ ['TR2','TR2','Tooth resorption stage 2','牙齒吸收第 2 期','中度：缺損延伸到牙本質，但還沒到髓腔。','牙齒吸收'],
+ ['TR3','TR3','Tooth resorption stage 3','牙齒吸收第 3 期','深度：延伸進入髓腔，但牙齒大部分結構仍完整。','牙齒吸收'],
+ ['TR4a','TR4a','Tooth resorption stage 4a','牙齒吸收第 4a 期','廣泛吸收、牙齒結構完整性喪失，牙冠與牙根受影響程度相近。','牙齒吸收'],
+ ['TR4b','TR4b','Tooth resorption stage 4b','牙齒吸收第 4b 期','廣泛吸收，牙冠比牙根嚴重。','牙齒吸收'],
+ ['TR4c','TR4c','Tooth resorption stage 4c','牙齒吸收第 4c 期','廣泛吸收，牙根比牙冠嚴重。','牙齒吸收'],
+ ['TR5','TR5','Tooth resorption stage 5','牙齒吸收第 5 期','只剩 X 光上不規則的硬組織殘跡，表面已被牙齦完全覆蓋。','牙齒吸收'],
+ ['TR-T1','Type 1','Tooth resorption type 1','牙齒吸收第 1 型','X 光上局部或多處透亮區，其餘牙根密度與牙周膜腔正常；常與發炎有關，宜完整拔除。','牙齒吸收'],
+ ['TR-T2','Type 2','Tooth resorption type 2','牙齒吸收第 2 型（替代性吸收）','部分牙周膜腔變窄或消失、牙根密度下降，牙根逐漸被骨取代；符合條件時可考慮牙冠截除。','牙齒吸收'],
+ ['TR-T3','Type 3','Tooth resorption type 3','牙齒吸收第 3 型','同一顆牙同時有第 1 型與第 2 型的特徵。','牙齒吸收'],
+ ['OM','OM','Oral mass','口腔腫塊','記錄所在牙與方位（近中／遠中、頰／舌／腭側）。不要用探針碰觸腫塊；若碰到，換一支新的無菌探針再繼續檢查。','其他病灶'],
+ ['X','X','Closed extraction','閉鎖拔牙','不分割牙齒、不翻牙齦瓣的拔牙。','處置'],
+ ['XS','XS','Closed extraction with tooth sectioning','分割後閉鎖拔牙','先把多根牙分割成單根，再以閉鎖方式拔除。','處置'],
+ ['XSS','XSS','Surgical (open) extraction','開放式（外科）拔牙','翻牙齦瓣、去除部分齒槽骨後拔除，最後縫合。','處置'],
+ ['CR/A','CR/A','Crown amputation','牙冠截除','移除牙冠、刻意保留已被吸收的牙根；主要用於第 2 型牙齒吸收且沒有牙周病或根尖病灶的貓牙。','處置'],
+ ['RP/C','RP/C','Root planing, closed','閉鎖式根面整平','不翻瓣，在囊袋內清除牙根表面的牙菌斑、牙結石與病變牙骨質。','處置'],
+ ['RP/O','RP/O','Root planing, open','開放式根面整平','翻開牙齦瓣，在直視下整平牙根。','處置'],
+ ['R','R','Restoration','修復（填補）','以材料修補牙齒缺損。','處置'],
+ ['VPT','VPT','Vital pulp therapy','活髓治療','新近露髓時，移除表層牙髓並封閉，保留牙髓活性。','處置'],
+ ['RCT','RCT','Root canal therapy','根管治療','清除整個根管內的牙髓並充填，保留牙齒。','處置'],
+ ['RAD','RAD','Dental radiograph','牙科 X 光','評估牙根、齒槽骨、吸收與根尖病灶；許多病變只有 X 光看得到。','處置'],
+ ['MAL1','MAL1','Class 1 malocclusion (neutroclusion)','第一類咬合不正','上下顎長度關係正常，但個別牙齒位置異常（例如門齒擁擠、犬齒向舌側傾斜）。','咬合'],
+ ['MAL2','MAL2','Class 2 malocclusion (mandibular distoclusion)','第二類咬合不正','下顎相對過短（overshot）。','咬合'],
+ ['MAL3','MAL3','Class 3 malocclusion (mandibular mesioclusion)','第三類咬合不正','下顎相對過長（undershot，戽斗），短頭犬常見。','咬合'],
+ ['MAL4','MAL4','Class 4 malocclusion (maxillomandibular asymmetry)','第四類咬合不正','上下顎不對稱（前後、左右或上下方向）。','咬合'],
+ ['ASA-I','ASA I','American Society of Anesthesiologists physical status I','麻醉風險分級 I','健康的動物。','麻醉'],
+ ['ASA-II','ASA II','ASA physical status II','麻醉風險分級 II','輕度全身性疾病。','麻醉'],
+ ['ASA-III','ASA III','ASA physical status III','麻醉風險分級 III','嚴重全身性疾病。','麻醉'],
+ ['ASA-IV','ASA IV','ASA physical status IV','麻醉風險分級 IV','嚴重全身性疾病，持續威脅生命。','麻醉'],
+ ['ASA-V','ASA V','ASA physical status V','麻醉風險分級 V','瀕死，不手術預期無法存活。','麻醉']];
+const DGMAP=Object.fromEntries(DGLOSS.map(g=>[g[0],g]));
+const DFLAGKEY={gh:'GH',ca:'CA',at:'AT',ab:'AB',pe:'T/PE',nv:'T/NV',dsc:'T/DISC',om:'OM',cwd:'CWD'};
+function dentChipKey(b){const d=b.dataset;
+  if(d.dset){const f=d.dset.replace(/^(tooth|exam)\./,''),v=d.v;
+    if(f==='gi'||f==='ging')return 'GI'+v;if(f==='calc')return 'CI'+v;if(f==='asa')return 'ASA-'+v;if(f==='trt')return 'TR-'+v;return v}
+  if(d.dmulti)return d.dmulti;if(d.drec)return d.drec;if(d.dflag)return DFLAGKEY[d.dflag]||'';if(d.domloc)return 'LOC-'+d.domloc;return ''}
+const dgLine=g=>`${g[1]}｜${g[2]}｜${g[3]}：${g[4]}`;
+function dentGlossTitles(root){root.querySelectorAll('[data-dset],[data-dmulti],[data-drec],[data-dflag],[data-domloc]').forEach(b=>{const g=DGMAP[dentChipKey(b)];if(g&&b.title!==dgLine(g))b.title=dgLine(g)})}
+function dentGlossNow(){const p=document.getElementById('dent-panel');if(!p||p.hidden||!p.children.length)return;
+  let box=p.querySelector('#dent-gnow');if(!box){box=document.createElement('div');box.id='dent-gnow';box.className='dgnow';p.appendChild(box)}
+  const keys=[...new Set([...p.querySelectorAll('.chip.on')].map(dentChipKey).filter(k=>DGMAP[k]))];
+  const h=keys.length?`<p class="dsub">這顆牙勾選的代碼代表什麼</p><ul>${keys.map(k=>{const g=DGMAP[k];return `<li><b>${esc(g[1])}</b> ${esc(g[2])}（${esc(g[3])}）：${esc(g[4])}</li>`}).join('')}</ul>`:'<p class="hint">點選代碼後，這裡會說明它的英文全名與意思（電腦上滑鼠停在按鈕上也看得到）。</p>';
+  if(box.innerHTML!==h)box.innerHTML=h}
+function dentUsedGloss(){const st=S.dent,u=new Set(),add=k=>{if(k&&DGMAP[k])u.add(k)};const T=Object.values(st.teeth||{});
+  if(T.length)add('TRIADAN');
+  T.forEach(t=>{['miss','pd','mob','furc','fx','tr','proc'].forEach(f=>add(t[f]));if(t.gi)add('GI'+t.gi);if(t.trt)add('TR-'+t.trt);
+    (t.extra||[]).forEach(add);(t.rec||[]).forEach(add);Object.keys(DFLAGKEY).forEach(f=>{if(t[f])add(DFLAGKEY[f])});(t.omLoc||[]).forEach(x=>add('LOC-'+x));
+    if(String(t.gr||'').trim())add('GR');if(String(t.pp||'').trim())add('PP')});
+  const ex=st.exam||{};add(ex.occ);if(ex.calc)add('CI'+ex.calc);if(ex.ging)add('GI'+ex.ging);if(st.asa)add('ASA-'+st.asa);add(st.pdStage);if(st.rad==='full'||st.rad==='part')add('RAD');
+  return DGLOSS.filter(g=>u.has(g[0])).map(g=>g[0])}
+const dentGlossKeys=()=>S.dent.gloss==='all'?DGLOSS.map(g=>g[0]):S.dent.gloss==='used'?dentUsedGloss():[];
+function dentGlossCard(){const st=S.dent,groups=[...new Set(DGLOSS.map(g=>g[5]))];
+  return `<div class="card" id="dent-gloss"><h2>代碼與分級說明 <small>邊記錄邊學習：英文縮寫附全文與意思；可選擇是否附在報告最後</small></h2>
+    <p class="dsub">報告附錄</p>${dChips('gloss',[['used','只附報告用到的代碼','ok'],['all','附完整代碼表','ok']],st.gloss||'')}
+    <p class="hint">兩個都不選＝報告不附代碼說明。說明整理自 AVDC Nomenclature 與 OSU CVM Dental Charting（改寫，非原文）。</p>
+    <details class="lib"><summary>展開完整代碼表（${DGLOSS.length} 項）</summary>
+    ${groups.map(gr=>`<p class="dsub">${esc(gr)}</p><table class="dgtab">${DGLOSS.filter(g=>g[5]===gr).map(g=>`<tr><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}<br><span class="hint">${esc(g[3])}</span></td><td>${esc(g[4])}</td></tr>`).join('')}</table>`).join('')}</details></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('#ed-dent'))setTimeout(()=>{dentGlossNow();if(e.target.closest('[data-dset="gloss"]'))renderReport()},0)});
+(()=>{const el=document.getElementById('ed-dent');if(!el||!window.MutationObserver)return;
+  new MutationObserver(()=>{dentGlossTitles(el);dentGlossNow()}).observe(el,{childList:true,subtree:true})})();
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset&&t.dataset.dprice){if(t.type!=='number')dentApplyPrice(t);return}
   if(!t.dataset||t.dataset.k!=='dent')return;
