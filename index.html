@@ -183,6 +183,7 @@ details summary{cursor:pointer;font-weight:700}
 .djumps{position:sticky;top:62px;z-index:8;display:flex;gap:6px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
 .djumps button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;touch-action:manipulation}
 .djumps button:hover{border-color:var(--accent)}
+.hclist{display:grid;gap:4px}.hcitem{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.5}.hcitem input{margin-top:3px}
 .dgnow{border-top:1px dashed var(--line);margin-top:10px;padding-top:6px;font-size:13px}
 .dgnow ul{margin:4px 0 0;padding-left:1.2em}
 .dgnow li{margin:3px 0}
@@ -3077,9 +3078,9 @@ $('#le-ai').onclick=async()=>{if(!LE)return;if(!SAMPLE){toast('AI 尚未啟用')
    探測深度與 108/208 根分叉註記依 OSU CVM Clinical Skills Handbook。
    報告段落涵蓋病理、探測、牙齦炎、斷裂／缺失、建議與已完成處置、放射線與計畫；
    不複製 AAHA 付費表格。估價是獨立段落。 */
-function blankEst(){return {pkgOn:true,anesOn:true,pkgManual:'',anesManual:'',routine:false,extraQty:0,sutureQty:0,flapQty:0,print:true}}
+function blankEst(){return {pkgOn:true,anesOn:true,pkgManual:'',anesManual:'',extraQty:0,sutureQty:0,flapQty:0,print:true}}
 function blankNb(){return {ioL:'',ioR:'',mxL:'',mxR:'',meL:'',meR:'',mnL:'',mnR:''}}
-function blankDent(){return {p:blankP(),gloss:'',asa:'',premed:'',induction:'',maintenance:'',duration:'',vitals:'',compl:'',complNote:'',
+function blankDent(){return {p:blankP(),gloss:'',hcare:[],asa:'',premed:'',induction:'',maintenance:'',duration:'',vitals:'',compl:'',complNote:'',
   exam:{},examNote:{},teeth:{},open:'',restOk:false,nox:false,
   pdStage:'',pdNote:'',rad:'',radWhy:'',radPost:'',radFind:'',pro:'',
   blocks:{ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false},
@@ -3181,11 +3182,11 @@ function ntd(n){return 'NT$'+Math.round(n).toLocaleString('en-US')}
 function ntdR(a,b){return a===b?ntd(a):ntd(a)+'–'+ntd(b)}
 function dentMoney(s){const n=parseFloat(String(s||'').replace(/,/g,''));return isFinite(n)&&n>=0?n:NaN}
 function dentClamp(v,min,max,step){let n=Math.round(Number(v)/step)*step;if(!isFinite(n))n=Math.round(((min+max)/2)/step)*step;return Math.min(max,Math.max(min,n))}
-function dentPick(key,min,max,step){const est=S.dent.est;est.prices=est.prices||{};
-  if(est.prices[key]==null)est.prices[key]=dentClamp((min+max)/2,min,max,step);
+function dentPick(key,min,max,step,def){const est=S.dent.est;est.prices=est.prices||{};
+  if(est.prices[key]==null)est.prices[key]=dentClamp(def!=null?def:(min+max)/2,min,max,step);
   est.prices[key]=dentClamp(est.prices[key],min,max,step);return est.prices[key]}
 function dentEstimate(){const est=S.dent.est||blankEst(),rows=[],add=r=>{
-    if(r.range){const qty=r.qty||1,each=dentPick(r.key,r.range[0],r.range[1],r.step);r.each=each;r.min=each*qty;r.max=r.min;r.text=ntd(r.min)}
+    if(r.range){const qty=r.qty||1,each=dentPick(r.key,r.range[0],r.range[1],r.step,r.def);r.each=each;r.min=each*qty;r.max=r.min;r.text=ntd(r.min)}
     rows.push(r)};
   if(est.pkgOn!==false){const p=dentPkg();
     if(p.manual){const n=dentMoney(est.pkgManual);add({code:'',name:p.name,text:isFinite(n)?ntd(n):'未定價，請手動輸入',min:isFinite(n)?n:null,max:isFinite(n)?n:null})}
@@ -3195,11 +3196,11 @@ function dentEstimate(){const est=S.dent.est||blankEst(),rows=[],add=r=>{
     if(a.manual){const n=dentMoney(est.anesManual);add({code:'',name:a.name,text:isFinite(n)?ntd(n):'未定價，請手動輸入',min:isFinite(n)?n:null,max:isFinite(n)?n:null})}
     else if(a.need)add({code:'',name:a.name,text:a.need,min:null,max:null});
     else add({code:a.code,name:a.name,text:ntd(a.min),min:a.min,max:a.max})}
-  if(est.routine)add({code:'FA030278',name:'常規手術',text:ntd(2500),min:2500,max:2500});
   const eq=+est.extraQty||0;if(eq>0)add({code:'FA030279',name:'麻醉費加價 ×'+eq,text:ntd(1000*eq),min:1000*eq,max:1000*eq});
   dentXIds().forEach(id=>{const f=dentXFee(id),t=S.dent.teeth[id];
     const row={code:'',name:id+' '+dentName(id)+' '+dentRootLabel(f.roots)+(f.canine?'・犬齒':(t.roots?'・已改齒根':''))+' '+t.proc,min:f.min,max:f.max,text:ntd(f.min)};
-    if(f.min!==f.max){row.key='x:'+id;row.range=[f.min,f.max];row.step=50}
+    if(f.canine){row.key='x:'+id;row.range=[500,5000];row.step=50;row.def=1500}
+    else if(f.min!==f.max){row.key='x:'+id;row.range=[f.min,f.max];row.step=50}
     add(row)});
   const sq=+est.sutureQty||0;if(sq>0)add({code:'',name:'縫合 ×'+sq,text:ntd(1000*sq),min:1000*sq,max:1000*sq});
   const fq=+est.flapQty||0;if(fq>0)add({code:'',name:'皮瓣手術 ×'+fq,key:'flap',range:[2000,3000],step:100,qty:fq,min:2000*fq,max:3000*fq,text:''});
@@ -3223,7 +3224,7 @@ function dentEstBody(){const est=S.dent.est||blankEst(),E=dentEstimate(),pkg=den
   const qty=(k,lab)=>`<div class="estep"><span>${lab}</span><button type="button" data-dqty="${k}" data-dir="-1" aria-label="減少">−</button><b>${+est[k]||0}</b><button type="button" data-dqty="${k}" data-dir="1" aria-label="增加">+</button></div>`;
   const manual=(show,id,field,val)=>show?`<div class="fld"><label for="${id}">未定價，請手動輸入（NT$）</label><input id="${id}" data-k="dent" data-f="est.${field}" inputmode="decimal" value="${esc(val||'')}" placeholder="金額"></div>`:'';
   return `<p class="hint" style="margin:0 0 6px">有範圍的項目可在最低與最高之間選一個金額（預設中間價）。合計是一個確定數字。這不是帳單。</p>
-  <div class="grp">${tog('pkgOn','套餐')}${tog('anesOn','麻醉費')}${tog('routine','常規手術 FA030278 $2,500')}${tog('print','報告附上估價（獨立段落）')}</div>
+  <div class="grp">${tog('pkgOn','套餐')}${tog('anesOn','麻醉費')}${tog('print','報告附上估價（獨立段落）')}</div>
   ${manual(pkg.manual,'est-pkg-manual','pkgManual',est.pkgManual)}
   ${manual(anes.manual,'est-anes-manual','anesManual',est.anesManual)}
   <div class="pgrid" style="margin:8px 0">
@@ -3303,6 +3304,7 @@ const DREFS=[
  'American Veterinary Dental College. Abbreviations for use in Case Logs. 2023.',
  'Floyd MR. The modified Triadan system. J Vet Dent. 1991;8:18-19.',
  'Bellows J, et al. 2019 AAHA Dental Care Guidelines for Dogs and Cats. J Am Anim Hosp Assoc. 2019;55(2):49-69. 報告段落涵蓋病理、探測、牙齦炎、斷裂與缺失、建議與已完成處置、放射線與計畫；未複製 AAHA 表格版面。',
+ 'Niemiec B, et al. World Small Animal Veterinary Association Global Dental Guidelines. J Small Anim Pract. 2020;61(7):E36-E161. 居家口腔照顧建議參考此指引與 AAHA 2019。',
  'Ohio State University College of Veterinary Medicine. Clinical Skills Handbook: Dental Charting. https://ohiostate.pressbooks.pub/osuvcpslhandbook/chapter/saclin_oraldentalone_charting_dental-charting/ 探測深度（犬約 ≤3 mm、貓 0.5–1 mm）、缺失牙畫圓圈、上顎第四前臼齒頰側根分叉最多 F2，以及口外結構後依象限記錄。',
  '舊稱對照（不是 AVDC 官方碼）：MO→動搖度 M0–M3；FE→F1–F3；RX→RAD。O 是缺失的圖記，不是單一診斷碼。'];
 function dentUseOsu(){return dentOrder().some(id=>String((S.dent.teeth[id]||{}).pp||'').trim())||true}
@@ -3342,7 +3344,7 @@ function dentPanel(id){const t=S.dent.teeth[id]||{},ex=t.extra||[],rec=t.rec||[]
   const pmNote=id==='108'||id==='208'?'<p class="hint">上顎第四前臼齒從頰側探，根分叉最多記 F2（OSU）。</p>':'';
   return `<h2>${id} ${esc(dentName(id))}<button type="button" class="btn" data-dprev="1">上一顆</button><button type="button" class="btn" data-dnext="1">下一顆</button><button type="button" class="btn" data-dclose="1">關閉</button><button type="button" class="btn danger" data-dclear="1">清除</button></h2>
   <p class="hint" style="margin:0">順序 100→200→300→400。沒勾的不當成正常。缺失會在圖上畫圓圈。</p>
-  <p class="dsub">齒根（估價用，可改）${t.roots?'・已改':''}：${dentRootLabel(roots)}${id.slice(1)==='04'&&!t.roots?'・犬齒固定 NT$1,500':''}</p>
+  <p class="dsub">齒根（估價用，可改）${t.roots?'・已改':''}：${dentRootLabel(roots)}${id.slice(1)==='04'&&!t.roots?'・犬齒預設 NT$1,500（估價可改）':''}</p>
   ${dChips('tooth.roots',[['1','單齒根',''],['2','雙齒根',''],['3','三齒根','']],String(t.roots||''))}
   <p class="hint">解剖預設是${dentRootLabel(anat)}。再點一次可取消覆寫。</p>
   <p class="dsub">牙位</p>${dChips('tooth.miss',[['O','O 缺失（畫圈）','ab'],['T/U','T/U 未萌','ab'],['RTR','RTR 殘根','ab'],['T/SN','T/SN 多生','ab']],t.miss||'')}
@@ -3463,6 +3465,7 @@ function renderDent(){const st=S.dent,p=st.p,el=$('#ed-dent');if(!st.est)st.est=
     <button type="button" data-djump="dent-chartcard">牙位</button>
     <button type="button" data-djump="dent-est">估價</button>
     <button type="button" data-djump="dent-home">回診</button>
+    <button type="button" data-djump="dent-hcare">居家</button>
     <button type="button" data-djump="dent-gloss">代碼</button></div>
   <div class="card" id="dent-base"><h2>基本資料<button type="button" class="btn" data-dpull="1">從其他報告帶入</button><button type="button" class="btn" data-dex="1">載入範例</button></h2>
     <p class="hint" style="margin-top:0">沒點到的項目報告寫「未做」。</p>
@@ -3490,6 +3493,7 @@ function renderDent(){const st=S.dent,p=st.p,el=$('#ed-dent');if(!st.est)st.est=
     ${DEXAM.map(g=>`<p class="dsub">${esc(g.g)}</p>`+g.items.map(it=>`<div class="ditem"><div class="ditemh"><b>${esc(it.l)}</b><span>${esc(it.en)}</span></div>${dChips('exam.'+it.id,it.opts,st.exam[it.id]||'')}${it.note?`<input class="eyetx" data-k="dent" data-f="examNote.${it.id}" value="${esc((st.examNote||{})[it.id]||'')}" placeholder="${esc(it.note)}">`:''}</div>`).join('')).join('')}</div>
   ${dentChartCard()}
   <div class="card" id="dent-panel" ${st.open?'':'hidden'}></div>
+  ${dentHcCard()}
   ${dentGlossCard()}
   <div class="card" id="dent-est"><h2>估價 <small>僅供參考，實際依處置為準</small></h2><div id="dest-body"></div></div>
   <div class="card" id="dent-perio"><h2>分期與放射線</h2>
@@ -3566,6 +3570,8 @@ function blocksDent(){const M=dentModelBits(),B=[],box=(id,title)=>({id,title});
     {k:'回診',v:rec.join('、')||'未做',cls:rec.length?'':'nd'},{k:'預後',v:String(S.dent.prog||'').trim()||'未做',cls:String(S.dent.prog||'').trim()?'':'nd'}]),box:tx});
   if(S.dent.est&&S.dent.est.print!==false){const E=dentEstimate(),es=box('est','估價（僅供參考，實際依處置為準）');
     B.push({h:`<table class="mini"><tr><th>代碼</th><th>項目</th><th>金額</th></tr>${E.rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table><p class="cap">合計 ${E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'}${E.open?'（未含未定價項目）':''}。此估價不屬於病歷發現。</p>`,box:es})}
+  const hg=dentHcGroups();if(hg.length){const hb=box('hcare','居家口腔照顧建議');
+    hg.forEach((g,i)=>B.push({h:`<p class="cap">${esc(g.t)}</p><ul>${g.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`+(i===hg.length-1?`<p class="cap">${esc(DHOME_REF)}</p>`:''),box:hb}))}
   const gk=dentGlossKeys();if(gk.length){const gb=box('gloss',S.dent.gloss==='all'?'代碼與分級說明（完整）':'本報告用到的代碼說明');
     for(let i=0;i<gk.length;i+=8)B.push({h:`<table class="mini dgrep"><tr><th>代碼</th><th>英文全文</th><th>中文與說明</th></tr>${gk.slice(i,i+8).map(k=>{const g=DGMAP[k];return `<tr><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td><td><b>${esc(g[3])}</b>：${esc(g[4])}</td></tr>`}).join('')}</table>`,box:gb})}
   const rf=box('ref','參考文獻');
@@ -3583,6 +3589,7 @@ function dentText(){const p=S.dent.p,M=dentModelBits(),o=[TITLES.dent,`日期：
   o.push('','【已完成處置】');o.push(M.did.join('；')||'未做');
   o.push('','【建議處置】');o.push(M.plan.join('；')||'未做');
   if(S.dent.est&&S.dent.est.print!==false){const E=dentEstimate();o.push('','【估價（僅供參考，實際依處置為準）】');E.rows.forEach(r=>o.push((r.code?r.code+' ':'')+r.name+' '+r.text));o.push('合計 '+(E.rows.some(r=>r.min!=null)?ntd(E.sum):'—'))}
+  const hg=dentHcGroups();if(hg.length){o.push('','【居家口腔照顧建議】');hg.forEach(g=>{o.push('〔'+g.t+'〕');g.items.forEach(t=>o.push('・'+t))});o.push(DHOME_REF)}
   const gk=dentGlossKeys();if(gk.length){o.push('','【代碼說明】');gk.forEach(k=>o.push(dgLine(DGMAP[k])))}
   o.push('','【參考文獻】');DREFS.forEach(t=>o.push(t));
   return o.join('\n')}
@@ -3709,6 +3716,59 @@ function dentUsedGloss(){const st=S.dent,u=new Set(),add=k=>{if(k&&DGMAP[k])u.ad
   const ex=st.exam||{};add(ex.occ);if(ex.calc)add('CI'+ex.calc);if(ex.ging)add('GI'+ex.ging);if(st.asa)add('ASA-'+st.asa);add(st.pdStage);if(st.rad==='full'||st.rad==='part')add('RAD');
   return DGLOSS.filter(g=>u.has(g[0])).map(g=>g[0])}
 const dentGlossKeys=()=>S.dent.gloss==='all'?DGLOSS.map(g=>g[0]):S.dent.gloss==='used'?dentUsedGloss():[];
+/* 牙科居家照顧（依 AAHA 2019、WSAVA 2020 整理；改寫，非原文） */
+const DHOME=[
+ ['b1','刷牙（主動照顧）','每天刷牙是居家口腔照顧的金標準；牙菌斑約 24–48 小時就開始礦化成牙結石，間隔越久效果越差'],
+ ['b2','刷牙（主動照顧）','使用寵物專用牙膏，不可用人用牙膏（含氟與發泡劑會被吞下，部分含木糖醇 xylitol 對狗有毒）'],
+ ['b3','刷牙（主動照顧）','選軟毛牙刷或指套牙刷，刷毛約 45 度對準牙齦線，以小圓圈方式輕刷'],
+ ['b4','刷牙（主動照顧）','重點刷牙齒外側（頰側），特別是上顎犬齒與後方臼齒；內側不必勉強'],
+ ['b5','刷牙（主動照顧）','循序漸進訓練：摸嘴唇 → 手指沾牙膏 → 指套 → 牙刷，每次給獎勵，時間短、氣氛愉快'],
+ ['b6','刷牙（主動照顧）','若刷牙時牙齦流血、疼痛或抗拒明顯，請先回診評估再繼續'],
+ ['p1','輔助產品（被動照顧）','優先選擇有 VOHC（Veterinary Oral Health Council，美國獸醫口腔健康委員會）認證標章的產品'],
+ ['p2','輔助產品（被動照顧）','潔牙處方飼料（VOHC 認證）需作為主食才有效，混合其他食物會降低效果'],
+ ['p3','輔助產品（被動照顧）','潔牙咀嚼物選大小適合體型者，每日一次，熱量需計入每日總熱量（零食不超過約 10%）'],
+ ['p4','輔助產品（被動照顧）','口腔凝膠、漱口水或飲水添加劑可作為輔助，效果不及刷牙'],
+ ['p5','輔助產品（被動照顧）','飼料、咀嚼物等被動照顧無法取代刷牙與定期專業洗牙；建議主動加被動合併使用'],
+ ['c1','咀嚼物與玩具安全','避免過硬的物品：骨頭、鹿角、蹄、硬尼龍骨、冰塊，常造成牙齒斷裂（特別是上顎第四前臼齒）'],
+ ['c2','咀嚼物與玩具安全','簡易判斷：指甲壓不出凹痕、或拿來敲膝蓋會痛的東西，對牙齒就太硬'],
+ ['c3','咀嚼物與玩具安全','網球表面會磨耗牙齒，不建議長期啃咬；繩索玩具注意纖維被吞下'],
+ ['c4','咀嚼物與玩具安全','咀嚼時請在旁看顧，避免整塊吞下造成噎到或腸胃道阻塞'],
+ ['o1','拔牙或口腔手術後','術後 10–14 天餵軟食或泡軟的飼料，暫停咀嚼物與玩具'],
+ ['o2','拔牙或口腔手術後','手術區域暫停刷牙約 10–14 天，可依醫師指示使用口腔凝膠或漱口水'],
+ ['o3','拔牙或口腔手術後','依處方按時給止痛藥與其他藥物，不可自行停藥，也不可給人用止痛藥'],
+ ['o4','拔牙或口腔手術後','縫線多為可吸收線，通常 2–4 週內會自行溶解'],
+ ['o5','拔牙或口腔手術後','出現持續流血、臉部腫脹、流口水增加、抓臉，或超過 24 小時不吃東西，請立即回診'],
+ ['o6','拔牙或口腔手術後','回診確認傷口癒合後，再逐步恢復刷牙與咀嚼物'],
+ ['r1','定期檢查與回診','至少每年一次口腔檢查；小型犬、短吻犬、貓及已有牙周病者建議每 6 個月檢查'],
+ ['r2','定期檢查與回診','專業洗牙需在全身麻醉下進行（含氣管插管、全口 X 光與牙齦下清潔）；不建議無麻醉洗牙'],
+ ['r3','定期檢查與回診','依牙周病分期安排下一次麻醉下檢查與洗牙'],
+ ['r4','定期檢查與回診','若口臭加重、單側咀嚼、吃東西掉落、流口水、摸臉、牙齒變色或斷裂，請提早回診'],
+ ['f1','貓的注意事項','多數貓可用指套或棉棒輕刷，但需要更慢的訓練；接受度差時以 VOHC 認證潔牙飼料或點心為主'],
+ ['f2','貓的注意事項','貓常見牙齒吸收病灶（TR），外觀不易發現，需定期麻醉下全口 X 光評估'],
+ ['f3','貓的注意事項','有牙齦口炎（FCGS）的貓刷牙可能很痛，居家照顧方式請依醫師指示'],
+ ['y1','幼犬幼貓','從小開始習慣被摸嘴巴與刷牙，日後照顧最容易'],
+ ['y2','幼犬幼貓','約 4–7 個月大為換牙期，同一位置不應同時有乳牙與恆牙；乳牙殘留（特別是犬齒）請回診評估'],
+];
+const DHOME_MAP=Object.fromEntries(DHOME.map(x=>[x[0],x]));
+const DHOME_SETS=[['一般預防',['b1','b2','b3','b4','b5','p1','p5','c1','c2','r1','r2','r4']],
+ ['拔牙術後',['o1','o2','o3','o4','o5','o6','c1','c2','r1','r3']],
+ ['貓',['b1','b2','f1','f2','p1','p5','r1','r2']],
+ ['幼犬幼貓',['y1','y2','b2','b3','b5','c1','c2']]];
+const DHOME_REF='依據：AAHA 2019 Dental Care Guidelines for Dogs and Cats；WSAVA Global Dental Guidelines 2020（內容為改寫整理）';
+function dentHc(){if(!Array.isArray(S.dent.hcare))S.dent.hcare=[];return S.dent.hcare}
+function dentHcGroups(){const on=new Set(dentHc()),g=[];DHOME.forEach(x=>{if(!on.has(x[0]))return;let e=g.find(y=>y.t===x[1]);if(!e)g.push(e={t:x[1],items:[]});e.items.push(x[2])});return g}
+function dentHcCard(){const on=new Set(dentHc()),groups=[...new Set(DHOME.map(x=>x[1]))];
+  return `<div class="card" id="dent-hcare"><h2>居家口腔照顧建議 <small>依 AAHA 2019、WSAVA 2020 整理；勾選的項目放在報告最後給飼主</small></h2>
+    <div class="grp">${DHOME_SETS.map(([n])=>`<button type="button" class="chip" data-dhcset="${esc(n)}">＋${esc(n)}</button>`).join('')}<button type="button" class="chip" data-dhcclr="1">全部清除</button></div>
+    ${groups.map(gr=>`<p class="dsub">${esc(gr)}</p><div class="hclist">${DHOME.filter(x=>x[1]===gr).map(x=>`<label class="hcitem"><input type="checkbox" data-dhc="${x[0]}"${on.has(x[0])?' checked':''}> ${esc(x[2])}</label>`).join('')}</div>`).join('')}
+    <p class="hint">${esc(DHOME_REF)}</p></div>`}
+function dentHcPaint(){document.querySelectorAll('#dent-hcare [data-dhc]').forEach(c=>{c.checked=dentHc().includes(c.dataset.dhc)})}
+document.addEventListener('change',e=>{const c=e.target;if(!c.dataset||!c.dataset.dhc)return;const a=dentHc(),i=a.indexOf(c.dataset.dhc);
+  if(c.checked&&i<0)a.push(c.dataset.dhc);if(!c.checked&&i>=0)a.splice(i,1);
+  S.dent.hcare=DHOME.map(x=>x[0]).filter(k=>a.includes(k));changed('dent')});
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-dhcset],[data-dhcclr]');if(!s)return;
+  if(s.dataset.dhcclr)S.dent.hcare=[];else{const set=(DHOME_SETS.find(x=>x[0]===s.dataset.dhcset)||[,[]])[1],a=new Set([...dentHc(),...set]);S.dent.hcare=DHOME.map(x=>x[0]).filter(k=>a.has(k))}
+  dentHcPaint();changed('dent')});
 function dentGlossCard(){const st=S.dent,groups=[...new Set(DGLOSS.map(g=>g[5]))];
   return `<div class="card" id="dent-gloss"><h2>代碼與分級說明 <small>邊記錄邊學習：英文縮寫附全文與意思；可選擇是否附在報告最後</small></h2>
     <p class="dsub">報告附錄</p>${dChips('gloss',[['used','只附報告用到的代碼','ok'],['all','附完整代碼表','ok']],st.gloss||'')}
