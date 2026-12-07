@@ -435,6 +435,8 @@ details summary{cursor:pointer;font-weight:700}
 .rpt-hc table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
 .rpt-pup table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
 .rpt-eye table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
+.rpt-nut .bt tr.fH td:last-child{color:#B42318;font-weight:700}
+.rpt-nut .bt td{padding:3px 6px;font-size:11px}
 .rpt-hc .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
 .rpt-pup .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
 .rpt-eye .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
@@ -533,6 +535,7 @@ details summary{cursor:pointer;font-weight:700}
     <button class="tab" role="tab" id="tab-pup" data-kind="pup" aria-selected="false">幼犬貓手冊</button>
     <button class="tab" role="tab" id="tab-eye" data-kind="eye" aria-selected="false">眼科檢查</button>
     <button class="tab" role="tab" id="tab-dent" data-kind="dent" aria-selected="false">牙科報告</button>
+    <button class="tab" role="tab" id="tab-nut" data-kind="nut" aria-selected="false">營養建議</button>
   </div>
   <div class="actions">
     <button class="btn primary" id="btn-pdf" hidden>下載 PDF</button>
@@ -573,6 +576,7 @@ details summary{cursor:pointer;font-weight:700}
     <div id="ed-pup" hidden></div>
     <div id="ed-eye" hidden></div>
     <div id="ed-dent" hidden></div>
+    <div id="ed-nut" hidden></div>
 
     <div class="card">
       <details id="settings">
@@ -993,13 +997,13 @@ const EVID={
   ['rec','IRIS 急性腎損傷分級（creatinine mg/dl）：I <1.6、II 1.7–2.5、III 2.6–5.0、IV 5.1–10.0、V >10.0；48 小時內上升 ≥0.3 mg/dl 即符合，再依尿量（<1 ml/kg/h 持續 6 小時為寡尿）與是否需腎臟替代療法細分']]};
 const evLine=(g,t)=>`${t}〔${REFS[g].short}〕`;
 const PFIELDS=[['name','動物名字'],['chart','病歷號碼'],['wt','體重 (kg)'],['sp','種別'],['age','年紀'],['bcs','體態評分'],['breed','品種'],['sex','性別'],['mcs','肌肉量評分'],['date','檢查日期']];
-const TITLES={abd:'腹部超音波報告',card:'心肺評估檢查報告',hc:'健康檢查報告書',pup:'幼犬貓疫苗與照護手冊',eye:'眼科檢查表',dent:'牙科手術報告'};
+const TITLES={abd:'腹部超音波報告',card:'心肺評估檢查報告',hc:'健康檢查報告書',pup:'幼犬貓疫苗與照護手冊',eye:'眼科檢查表',dent:'牙科手術報告',nut:'營養評估與飲食計畫'};
 
 /* ================= state ================= */
 const KEY='usReportGen.v2', SKEY='usReportGen.settings.v2';
 const today=()=>new Date().toISOString().slice(0,10);
 const blankP=()=>({att:'',owner:'',chip:'',name:'',chart:'',wt:'',sp:DOG,age:'',bcs:'',breed:'',sex:'',mcs:'',date:today()});
-const blankK=k=>k==='dent'?blankDent():k==='eye'?blankEYE():k==='pup'?blankPUP():k==='hc'?blankHC():k==='abd'?{p:blankP(),vals:{},sel:{},extra:{},skip:{},dx:'',rec:'',ctx:'',prev:blankPrev()}
+const blankK=k=>k==='nut'?blankNUT():k==='dent'?blankDent():k==='eye'?blankEYE():k==='pup'?blankPUP():k==='hc'?blankHC():k==='abd'?{p:blankP(),vals:{},sel:{},extra:{},skip:{},dx:'',rec:'',ctx:'',prev:blankPrev()}
   :{p:blankP(),vals:{},sel:{},extra:{},skip:{},dis:'',stage:'',stageNote:'',hist:'',pe:{aus:'',bp:'',hr:'',heart:'',vhs:'',vlas:'',vessel:''},ecg:'',xray:'',dx:'',meds:'',notes:NOTE_LIB[0],next:'',ctx:'',en:'',table:true,prev:blankPrev()};
 function exAbd(){return blankK('abd')}
 function exCard(){return blankK('card')}
@@ -1008,7 +1012,7 @@ let S,SET;
 try{S=JSON.parse((localStorage.getItem(KEY)||'null').split('AAHA 2010 營養評估指引').join('AAHA 2021 營養與體重管理指引'))}catch(e){}
 const PUBLIC=!!window.US_PUBLIC;
 if(!S||!S.abd||!S.card) S=PUBLIC?{abd:blankK('abd'),card:blankK('card'),ex:{abd:false,card:false}}:{abd:exAbd(),card:exCard(),ex:{abd:true,card:true}};
-['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.eye={...blankEYE(),...(S.eye||{})};S.eye.od=S.eye.od||{};S.eye.os=S.eye.os||{};S.ex.eye=false;S.dent={...blankDent(),...(S.dent||{})};S.dent.p={...blankP(),...(S.dent.p||{})};S.dent.exam=S.dent.exam||{};S.dent.examNote=S.dent.examNote||{};S.dent.teeth=S.dent.teeth||{};S.dent.blocks={ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false,...(S.dent.blocks||{})};S.dent.est={...blankEst(),...(S.dent.est||{})};S.dent.nb={...blankNb(),...(S.dent.nb||{})};S.ex.dent=false;S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
+['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.eye={...blankEYE(),...(S.eye||{})};S.eye.od=S.eye.od||{};S.eye.os=S.eye.os||{};S.ex.eye=false;S.nut={...blankNUT(),...(S.nut||{})};S.nut.p={...blankP(),...(S.nut.p||{})};['cal','food','assist','hist'].forEach(x=>{S.nut[x]={...blankNUT()[x],...(S.nut[x]||{})}});S.ex.nut=false;S.dent={...blankDent(),...(S.dent||{})};S.dent.p={...blankP(),...(S.dent.p||{})};S.dent.exam=S.dent.exam||{};S.dent.examNote=S.dent.examNote||{};S.dent.teeth=S.dent.teeth||{};S.dent.blocks={ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false,...(S.dent.blocks||{})};S.dent.est={...blankEst(),...(S.dent.est||{})};S.dent.nb={...blankNb(),...(S.dent.nb||{})};S.ex.dent=false;S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
 try{SET={...DEFSET,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){SET={...DEFSET}}
 let KIND='abd';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -1091,10 +1095,10 @@ function contentCard(){
 }
 
 /* ================= report blocks & pagination ================= */
-const PH=1123, GEO={abd:{head:108,foot:100},card:{head:182,foot:92},hc:{head:154,head2:44,foot:56},pup:{head:154,head2:44,foot:56},eye:{head:154,head2:44,foot:56},dent:{head:100,foot:48}};
+const PH=1123, GEO={abd:{head:108,foot:100},card:{head:182,foot:92},hc:{head:154,head2:44,foot:56},pup:{head:154,head2:44,foot:56},eye:{head:154,head2:44,foot:56},nut:{head:154,head2:44,foot:56},dent:{head:100,foot:48}};
 const headH=(k,n)=>n>1&&GEO[k].head2?GEO[k].head2:GEO[k].head;
-const rptClass=k=>k==='dent'?'rpt rpt-card rpt-dent':'rpt rpt-'+k;
-const blocksFor=k=>k==='abd'?blocksAbd():k==='card'?blocksCard():k==='pup'?blocksPup():k==='eye'?blocksEye():k==='dent'?blocksDent():blocksHc();
+const rptClass=k=>k==='dent'?'rpt rpt-card rpt-dent':k==='nut'?'rpt rpt-hc rpt-nut':'rpt rpt-'+k;
+const blocksFor=k=>k==='abd'?blocksAbd():k==='card'?blocksCard():k==='pup'?blocksPup():k==='eye'?blocksEye():k==='dent'?blocksDent():k==='nut'?blocksNut():blocksHc();
 function ptTable(p){const d=x=>esc(x)||'&nbsp;';
   return `<table class="pt"><tr><th colspan="6">病患基本資料</th></tr>
   <tr><td class="l">動物名字</td><td class="v">${d(p.name)}</td><td class="l">病歷號碼</td><td class="v">${d(p.chart)}</td><td class="l">體　　重</td><td class="v">${p.wt?esc(p.wt)+'kg':'&nbsp;'}</td></tr>
@@ -1147,6 +1151,8 @@ function chrome(k,n,total){
     foot:`<div class="pft"><span>本表為臨床檢查紀錄，診斷與治療仍由醫師依個別狀況判斷</span><span>聯盟動物醫院／聯盟教育中心</span></div>`};
   if(k==='pup'){const cat=S.pup.p.sp===CAT;return {head:n>1?'':`<div class="phd"><div class="lg"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div><div class="t"><b>${cat?'幼貓':'幼犬'}疫苗與照護手冊</b><span>${cat?'KITTEN':'PUPPY'} VACCINATION &amp; CARE GUIDE</span></div></div><div class="rule"></div>`,
     foot:`<div class="pft"><span>實際接種、檢查及用藥，仍由醫師依個別狀況判斷</span><span>聯盟動物醫院／聯盟教育中心</span></div>`}}
+  if(k==='nut') return {head:n>1?'':`<div class="phd"><div class="lg"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div><div class="t"><b>營養評估與飲食計畫</b><span>NUTRITIONAL ASSESSMENT &amp; FEEDING PLAN</span></div></div><div class="rule"></div>`,
+    foot:`<div class="pft"><span>營養目標與餵食量為估算值，請依體重、體態與檢驗結果定期調整</span><span>聯盟動物醫院／聯盟教育中心</span></div>`};
   if(k==='hc') return {head:n>1?'':`<div class="phd"><div class="lg"><img src="${IMG.logoH}" alt="聯盟動物醫院"></div><div class="t"><b>健康檢查報告書</b><span>HEALTH EXAMINATION REPORT</span></div></div><div class="rule"></div>`,
     foot:`<div class="pft"><span>實際檢查內容由醫師依動物年齡、健康狀況及健檢方案評估</span><span>聯盟動物醫院／聯盟教育中心</span></div>`};
   if(k==='dent') return {head:`<div class="phd"><img src="${IMG.logoV}" alt="聯盟動物醫院"><div class="t">牙科手術報告</div><div class="r"><b>${esc(SET.hosp)}</b><br>${esc(SET.contact)}<br>${esc(SET.addr)}</div></div><div class="rule"></div>`,
@@ -1232,6 +1238,7 @@ function reportText(k){
   if(k==='pup')return pupText();
   if(k==='eye')return eyeText();
   if(k==='dent')return dentText();
+  if(k==='nut')return nutText();
   const p=S[k].p,o=[TITLES[k],`主治醫師：${p.att||SET.doctor}　檢查日期：${fmtDate(p.date)}`,'','【病患基本資料】',
     `動物名字：${p.name}　病歷號碼：${p.chart}　體重：${p.wt?p.wt+'kg':''}`,`種別：${p.sp}　年紀：${p.age}　體態評分：${p.bcs}`,`品種：${p.breed}　性別：${p.sex}　肌肉量評分：${p.mcs}`,''];
   if(k==='abd'){const m=contentAbd();o.push('【超音波檢查結果】');m.secs.forEach(s=>{o.push(s.title);s.lines.forEach(l=>o.push('・'+l))});
@@ -1320,6 +1327,7 @@ function renderEditor(k){
   if(k==='pup'){renderPup();return}
   if(k==='eye'){renderEye();return}
   if(k==='dent'){renderDent();return}
+  if(k==='nut'){renderNut();return}
   const el=$('#ed-'+k),st=S[k];let h=patientHTML(k);
   if(k==='abd'){
     h+=cmpCardHTML(k);
@@ -1411,14 +1419,14 @@ document.addEventListener('click',e=>{
     S[k].dx=D.dx.join('\n');if(k==='abd')S.abd.rec=D.rec.join('\n');renderEditor(k);changed(k);toast('已套用草稿');return}
 });
 function setKind(k){KIND=k;document.querySelectorAll('.top .tabs:not(.mobileswitch) .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.kind===k));
-  $('#ed-abd').hidden=k!=='abd';$('#ed-card').hidden=k!=='card';$('#ed-hc').hidden=k!=='hc';$('#ed-pup').hidden=k!=='pup';$('#ed-eye').hidden=k!=='eye';$('#ed-dent').hidden=k!=='dent';$('#ed-'+k).querySelectorAll('textarea').forEach(autoGrow);
+  $('#ed-abd').hidden=k!=='abd';$('#ed-card').hidden=k!=='card';$('#ed-hc').hidden=k!=='hc';$('#ed-pup').hidden=k!=='pup';$('#ed-eye').hidden=k!=='eye';$('#ed-dent').hidden=k!=='dent';$('#ed-nut').hidden=k!=='nut';$('#ed-'+k).querySelectorAll('textarea').forEach(autoGrow);
   $('#imp-wrap').hidden=!(k==='abd'||k==='card');if($('#imp-wrap').hidden)$('#imp-target').value='cur';
   updateBanner();renderReport(true);try{localStorage.setItem('usReportGen.tab',k)}catch(e){}}
-$('#tab-abd').onclick=()=>setKind('abd');$('#tab-card').onclick=()=>setKind('card');$('#tab-hc').onclick=()=>setKind('hc');$('#tab-pup').onclick=()=>setKind('pup');$('#tab-eye').onclick=()=>setKind('eye');$('#tab-dent').onclick=()=>setKind('dent');
+$('#tab-abd').onclick=()=>setKind('abd');$('#tab-card').onclick=()=>setKind('card');$('#tab-hc').onclick=()=>setKind('hc');$('#tab-pup').onclick=()=>setKind('pup');$('#tab-eye').onclick=()=>setKind('eye');$('#tab-dent').onclick=()=>setKind('dent');$('#tab-nut').onclick=()=>setKind('nut');
 function setView(v){document.body.dataset.view=v;$('#v-edit').setAttribute('aria-selected',v==='edit');$('#v-prev').setAttribute('aria-selected',v==='preview');if(v==='preview')scalePreview()}
 $('#v-edit').onclick=()=>setView('edit');$('#v-prev').onclick=()=>setView('preview');
 
-$('#btn-new').onclick=e=>{const b=e.currentTarget,name={abd:'腹部',card:'心臟',hc:'健康檢查',pup:'幼犬貓',eye:'眼科',dent:'牙科'}[KIND]||'這份';
+$('#btn-new').onclick=e=>{const b=e.currentTarget,name={abd:'腹部',card:'心臟',hc:'健康檢查',pup:'幼犬貓',eye:'眼科',dent:'牙科',nut:'營養建議'}[KIND]||'這份';
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent=`再按一次清空${name}報告`;clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('armed');b.textContent='新報告'},3000);return}
   b.classList.remove('armed');b.textContent='新報告';S[KIND]=blankK(KIND);S.ex[KIND]=false;save();
   FILES.length=0;renderThumbs();$('#ai-text').value='';$('#ai-status').textContent='';
@@ -1710,14 +1718,14 @@ function normPat(p){const o={};if(!p||typeof p!=='object')return o;
   return o}
 // Fill patient data into BOTH reports. A different chart number means a new patient: overwrite; otherwise only fill blanks.
 function applyPatientAll(pat,vit){
-  const P0=normPat(pat),out={abd:new Set(),card:new Set(),hc:new Set(),pup:new Set(),eye:new Set(),dent:new Set()},warn=[];
+  const P0=normPat(pat),out={abd:new Set(),card:new Set(),hc:new Set(),pup:new Set(),eye:new Set(),dent:new Set(),nut:new Set()},warn=[];
   const hr=parseFloat(vit?.hr),bs=parseFloat(vit?.bp_s),bd=parseFloat(vit?.bp_d),tp=parseFloat(vit?.temp),rr=parseFloat(vit?.rr);
   if(!Object.keys(P0).length&&!(hr>0)&&!(bs>0))return {out,warn};
-  for(const k of ['abd','card','hc','pup','eye','dent']){
+  for(const k of ['abd','card','hc','pup','eye','dent','nut']){
     let P=S[k].p;const fresh=!!P0.chart&&P0.chart!==P.chart;
     if(fresh&&S.ex[k]){S[k]=blankK(k);S.ex[k]=false;P=S[k].p}
     else if(fresh&&k==='dent'&&dentDirty())warn.push('牙科報告的檢查內容仍是前一位病患的，若是新報告請先按「新報告」清空內容');
-    else if(fresh&&k!=='dent'&&Object.values(S[k].vals||{}).some(x=>String(x).trim()))warn.push(`${k==='abd'?'腹部':'心臟'}報告的檢查內容仍是前一位病患的，若是新報告請先按「新報告」清空內容`);
+    else if(fresh&&k!=='dent'&&k!=='nut'&&Object.values(S[k].vals||{}).some(x=>String(x).trim()))warn.push(`${k==='abd'?'腹部':'心臟'}報告的檢查內容仍是前一位病患的，若是新報告請先按「新報告」清空內容`);
     for(const [f,val] of Object.entries(P0)){
       const empty=!String(P[f]||'').trim()||(f==='date'&&P.date===today());
       if((fresh||empty||f==='sp')&&P[f]!==val){P[f]=val;out[k].add('p-'+f)}}
@@ -2426,7 +2434,7 @@ function calCard(k){const st=S[k],p=st.p,c_=st.cal||(st.cal={}),aw=k==='pup'?age
 function dietCard(k){const sp_=S[k].p.sp,L=k==='hc'?HC_DIET:k==='card'?CARD_DIET:PUP_DIET;
   return `<div class="card"><h2>飲食建議 <small>點選加入，可再修改；標註〔AAHA〕的句子報告最後會附參考文獻</small></h2>
     ${tchips(k,'diet',L.filter(a=>!a[1]||a[1]===sp_).map(a=>a[0]))}
-    ${ta(k,'diet','每行一點',3)}</div>`}
+    ${ta(k,'diet','每行一點',3)}<div class="airow"><button class="btn" data-nutfrom="${k}">從營養建議分頁帶入</button></div></div>`}
 function calRefresh(k){const o=document.getElementById(k+'-calout');if(o)o.innerHTML=calHTML(S[k],k);const a=document.getElementById(k+'-calauto');if(a)a.textContent=calAutoLab(S[k],k)}
 function loadPacks(){try{const pk=JSON.parse(localStorage.getItem('usReportGen.packs')||'{}');return pk&&typeof pk==='object'?pk:{}}catch(e){return {}}}
 // Earliest neutering age by breed and sex (Hart BL et al. 2020, Front Vet Sci 7:388/7:472), as summarised in the clinic's CE handout.
@@ -3819,6 +3827,342 @@ function dentPull(){const src=['card','abd','hc','eye','pup'].find(k=>S[k]&&S[k]
   if(P.date&&(!S.dent.p.date||S.dent.p.date===today()))S.dent.p.date=P.date;
   dentDropForeign();renderDent();changed('dent');toast('已從其他報告帶入（只補空白欄位）')}
 
+/* ================= 營養建議（nut） =================
+   依 AAHA 2021 營養與體重管理、WSAVA 2011 營養評估指引，加上院內《各種疾病營養份》講義與各疾病共識整理。
+   目標值單位：蛋白質／脂肪／碳水 g/100 kcal；磷、鈉 mg/100 kcal。 */
+const NUT_REFS={
+ aaha:'Cline MG, Burns KM, Coe JB, et al. 2021 AAHA nutrition and weight management guidelines for dogs and cats. J Am Anim Hosp Assoc. 2021;57(4):153-178.',
+ wsava:'Freeman L, Becvarova I, Cave N, et al. WSAVA Nutritional Assessment Guidelines. J Feline Med Surg. 2011;13(7):516-525.',
+ iris:'International Renal Interest Society (IRIS). Treatment Recommendations for CKD in Dogs and Cats (modified 2026). https://www.iris-kidney.com',
+ mmvd:'Keene BW, et al. ACVIM consensus guidelines for the diagnosis and treatment of myxomatous mitral valve disease in dogs. J Vet Intern Med. 2019;33:1127-1140.',
+ uro:'Lulich JP, Berent AC, Adams LG, et al. ACVIM small animal consensus recommendations on the treatment and prevention of uroliths in dogs and cats. J Vet Intern Med. 2016;30(5):1564-1574.',
+ dm:'Behrend E, Holford A, Lathan P, et al. 2018 AAHA diabetes management guidelines for dogs and cats. J Am Anim Hosp Assoc. 2018;54(1):1-21.',
+ felife:'Quimby J, Gowland S, Carney HC, et al. 2021 AAHA/AAFP feline life stage guidelines. J Am Anim Hosp Assoc. 2021;57(2):51-72.',
+ inhouse:'聯盟教育中心院內整理講義《各種疾病 nutrition 營養份》（AAFCO/NRC 最低需求、處方飲食與研討會數值整理）。'};
+const NUT_RLAB={aaha:'AAHA 2021',wsava:'WSAVA 2011',iris:'IRIS',mmvd:'ACVIM 2019',uro:'ACVIM 2016',dm:'AAHA 2018',felife:'AAHA/AAFP 2021',inhouse:'院內講義'};
+const NUTR=[['prot','蛋白質','g'],['fat','脂肪','g'],['carb','碳水化合物','g'],['phos','磷','mg'],['na','鈉','mg']];
+// t: {營養素:[下限,上限]}，null = 不設限；lab 可覆寫顯示文字
+const NDZ=[
+ {id:'hlt',sp:CAT,g:'健康／生命階段',n:'健康成貓（AAFCO 最低需求）',t:{prot:[6.5,null],phos:[125,null]},r:['inhouse'],
+  adv:['成貓蛋白質至少 6.5 g/100 kcal，成長與繁殖期至少 7.5 g/100 kcal；一般市售貓糧約 8.5–9 g/100 kcal〔院內講義〕',
+   '鈣磷比應大於 1（正常約 1.2），鈣磷比低於 1 對身體不利〔院內講義〕',
+   '成貓每日熱量約為理想體重每公斤 40–60 kcal，高齡貓約 70 kcal/kg〔院內講義〕']},
+ {id:'hlt',sp:DOG,g:'健康／生命階段',n:'健康成犬（AAFCO 最低需求）',t:{prot:[4.5,null],phos:[125,null]},r:['inhouse'],
+  adv:['成犬蛋白質至少 4.5 g/100 kcal（AAFCO 成犬維持最低量）〔院內講義〕']},
+ {id:'senior',sp:null,g:'健康／生命階段',n:'高齡',t:{},r:['aaha','felife'],
+  adv:[`目前沒有官方的「高齡」飲食營養標準，是否改成高齡飼料應依個別健康狀況評估，不必只因年齡更換〔AAHA 2021〕`,
+   '高齡貓（約 11–12 歲以上）消化率可能下降，熱量需求反而可能上升；體重或肌肉量減少時應提高熱量〔AAHA/AAFP 2021〕',
+   '每次回診評估體重、BCS 與肌肉量（MCS），肌肉流失可能早於體重變化出現〔WSAVA 2011〕'],
+  mon:['每 3–6 個月量體重並評估 BCS 與 MCS']},
+ {id:'obese',sp:DOG,g:'體重',n:'肥胖（犬；含庫欣）',t:{prot:[8,null]},r:['aaha','inhouse'],w:'loss',
+  adv:['以理想體重計算熱量；減重期間選擇低熱量、高蛋白（>8 g/100 kcal）的飲食，保留肌肉量〔院內講義〕',
+   '犬每週減重約 1–2% 體重較安全，依回診結果調整熱量〔AAHA 2021〕',
+   '零食、人類食物與訓練用獎勵合計不超過每日總熱量的 10%，並從每日總量中扣除〔AAHA 2021〕',
+   '使用量杯或廚房秤量食物；增加散步與遊戲時間〔AAHA 2021〕'],
+  mon:['減重期間每 2–4 週回診量體重，依體重變化調整熱量']},
+ {id:'obese',sp:CAT,g:'體重',n:'肥胖（貓）',t:{},r:['aaha'],w:'loss',
+  adv:['以理想體重計算熱量，減重期間選擇高蛋白、高纖或低熱量的減重飲食〔AAHA 2021〕',
+   '貓每週減重約 0.5–2% 體重較安全；不可讓貓斷食或急速減重，以免發生肝脂肪沉積〔AAHA 2021〕',
+   '可利用益智餵食器、分多餐與增加遊戲時間〔AAHA 2021〕'],
+  mon:['減重期間每 2–4 週回診量體重；若食慾突然下降，請立即回診']},
+ {id:'ckd',sp:CAT,g:'腎臟與泌尿',n:'慢性腎病 CKD（貓）',t:{prot:[6.5,7.6],phos:[80,130]},r:['iris','inhouse'],iris:true,
+  adv:['自 IRIS 第 2 期起建議使用腎臟處方飲食並補充長鏈 omega-3；腎臟處方蛋白質約 6.9 g/100 kcal〔IRIS；院內講義〕',
+   '先以飲食限磷，血磷仍未達目標再加磷結合劑（起始 30–60 mg/kg/天，分次拌入餐中）〔IRIS〕',
+   '請在身體狀況穩定、沒有噁心時，用 1–2 週以上慢慢換成腎臟處方，避免產生食物厭惡',
+   '多給濕食、多處放置水碗或飲水機，增加喝水量',
+   '食慾下降或體重減輕時請儘早回診，可考慮食慾刺激劑或餵食管，避免長期熱量不足'],
+  mon:['換飲食後 2–4 週追蹤血磷、BUN／Creatinine、體重、BCS 與 MCS']},
+ {id:'ckd',sp:DOG,g:'腎臟與泌尿',n:'慢性腎病 CKD（犬）',t:{prot:[4.5,7],phos:[50,130],na:[20,50]},r:['iris','inhouse'],iris:true,
+  adv:['IRIS 第 3 期起建議限制蛋白質並控制磷攝取；腎臟處方蛋白質約 4.5–7 g/100 kcal、磷 50–130 mg/100 kcal〔IRIS；院內講義〕',
+   '先以飲食限磷，血磷仍未達目標再加磷結合劑（起始 30–60 mg/kg/天，分次拌入餐中）〔IRIS〕',
+   '腎病與心臟病犬鈉攝取約 0.2–0.5 g/1000 kcal（20–50 mg/100 kcal）〔院內講義〕',
+   '請在身體狀況穩定時，用 1–2 週以上慢慢換成腎臟處方，避免產生食物厭惡'],
+  mon:['換飲食後 2–4 週追蹤血磷、BUN／Creatinine、尿蛋白（UPC）、血壓與體重']},
+ {id:'ckddm',sp:CAT,g:'腎臟與泌尿',n:'CKD 合併糖尿病（貓）',t:{carb:[4,6.6]},r:['inhouse'],
+  adv:['CKD 合併糖尿病的貓，碳水化合物約 4–6.6 g/100 kcal〔院內講義〕']},
+ {id:'ckdibd',sp:DOG,g:'腎臟與泌尿',n:'CKD 合併慢性腸病（犬）',t:{prot:[3.4,7.7]},r:['inhouse'],
+  adv:['CKD 合併慢性腸病（IBD）的犬，蛋白質約 3.4–7.7 g/100 kcal〔院內講義〕']},
+ {id:'ckdibd',sp:CAT,g:'腎臟與泌尿',n:'CKD 合併慢性腸病（貓）',t:{prot:[6.1,9.3]},r:['inhouse'],
+  adv:['CKD 合併慢性腸病（IBD）的貓，蛋白質約 6.1–9.3 g/100 kcal〔院內講義〕']},
+ {id:'stru',sp:null,g:'腎臟與泌尿',n:'鳥糞石（溶解期）',t:{},r:['uro'],
+  adv:['依醫師處方使用鳥糞石溶解飲食，溶解期間只吃這種食物，不要混其他飼料或零食〔ACVIM 2016〕',
+   '感染引起的鳥糞石需同時使用抗生素直到結石溶解〔ACVIM 2016〕'],
+  mon:['依醫師安排以 X 光追蹤，結石消失後再決定是否改回預防飲食']},
+ {id:'caox',sp:null,g:'腎臟與泌尿',n:'草酸鈣結石（預防復發）',t:{},r:['uro'],
+  adv:['增加喝水量以稀釋尿液，目標尿比重犬 <1.020、貓 <1.030；可多給濕食或在食物中加水〔ACVIM 2016〕',
+   '避免過度酸化尿液的飲食與過高蛋白質；持續酸性尿可考慮檸檬酸鉀〔ACVIM 2016〕'],
+  mon:['每 3–6 個月驗尿（尿比重、尿沉渣）並以影像檢查追蹤是否復發']},
+ {id:'cardd',sp:DOG,g:'心臟',n:'心衰竭 C–D 期（犬）',t:{na:[50,80]},r:['mmvd','inhouse'],kgkcal:60,
+  adv:['心衰竭（C、D 期）犬應維持足夠熱量（約 60 kcal/kg/天）與蛋白質攝取，預防心因性惡病質〔ACVIM 2019〕',
+   'B2 期起輕度限制鈉，C–D 期鈉約 50–80 mg/100 kcal〔ACVIM 2019；院內講義〕',
+   '有心因性惡病質或食慾不佳時，可補充 omega-3（EPA 約 40 mg/kg/天、DHA 約 25 mg/kg/天）〔ACVIM 2019〕',
+   '避免高鈉的零食與人類食物（火腿、香腸、起司、加工肉品），也請留意用來餵藥的食物'],
+  mon:['每 2–4 週量體重並留意肌肉量與食慾']},
+ {id:'cardc',sp:CAT,g:'心臟',n:'心臟病（貓）',t:{},r:['inhouse'],
+  adv:['維持足夠熱量與蛋白質，預防肌肉流失；食慾比限制鈉更重要',
+   '健康高齡貓研究中，鈉 3.26 g/1000 kcal 的處方飲食 5 年內未見腎臟或心臟不良影響（對照組 1 g/1000 kcal）〔院內講義〕'],
+  mon:['每 2–4 週量體重並留意食慾與肌肉量']},
+ {id:'panc',sp:DOG,g:'腸胃與胰臟',n:'胰臟炎（犬）',t:{fat:[null,2]},r:['inhouse'],
+  adv:['胰臟炎犬選擇低脂飲食：脂肪 <2 g/100 kcal（脂肪熱量 <17%）〔院內講義〕',
+   '止吐後儘早恢復進食（早期腸道營養），不建議長時間禁食',
+   '有高脂血症時避免高脂肪的恢復期營養品〔院內講義〕',
+   '避免高脂零食與人類食物（肉皮、油炸物、骨頭湯）']},
+ {id:'ulf',sp:DOG,g:'腸胃與胰臟',n:'淋巴管擴張／高脂血症（犬，超低脂）',t:{fat:[null,1.1]},r:['inhouse'],
+  adv:['淋巴管擴張或嚴重高脂血症的犬可使用超低脂飲食，脂肪約 1.1 g/100 kcal〔院內講義〕']},
+ {id:'pancc',sp:CAT,g:'腸胃與胰臟',n:'胰臟炎（貓）',t:{},r:['inhouse'],
+  adv:['貓胰臟炎不需要限制脂肪，重點是儘早恢復進食與足夠熱量',
+   '貓厭食超過 3 天有肝脂肪沉積風險，應考慮餵食管']},
+ {id:'ce',sp:null,g:'腸胃與胰臟',n:'慢性腸病（飲食試驗）',t:{},r:[],
+  adv:['先以高消化率、水解蛋白或新蛋白飲食進行約 2 週的飲食試驗，期間不給其他食物',
+   '犬蛋白流失性腸病常需同時使用低脂或超低脂飲食']},
+ {id:'afr',sp:null,g:'腸胃與胰臟',n:'食物過敏（排除飲食）',t:{},r:[],
+  adv:['以水解蛋白或新蛋白飲食進行至少 8 週的排除飲食試驗',
+   '試驗期間不給零食、人類食物、有味道的藥物或咀嚼型預防藥（請與醫師討論替代品）',
+   '症狀改善後可再以原本的食物激發試驗確認']},
+ {id:'he',sp:null,g:'肝臟',n:'肝腦症',t:{prot:[null,4]},r:['inhouse'],lab:{prot:'約 4（可耐受再逐步增加）'},
+  adv:['起始給予高消化率蛋白質約 4 g/100 kcal，可耐受再逐步增加；過度限制蛋白質會造成負氮平衡反而增加氨〔院內講義〕',
+   '少量多餐；犬可優先使用大豆或乳製品蛋白〔院內講義〕',
+   '同時建議限制銅與錳的攝取〔院內講義〕']},
+ {id:'hl',sp:CAT,g:'肝臟',n:'肝脂肪沉積（貓）',t:{prot:[7.5,null],fat:[5.5,null]},r:['inhouse'],assist:true,
+  adv:['以餵食管提供完整熱量，第 1 天由 RER 的 25–33% 開始，3–4 天內逐步增加到 RER',
+   '避免用針筒強迫餵食，容易造成食物厭惡',
+   '恢復期每天追蹤鉀、磷、鎂與血糖，留意再餵食症候群；可補充維生素 B1']},
+ {id:'anx',sp:DOG,g:'重症與住院',n:'長期厭食／重症恢復（犬）',t:{prot:[7.2,null],fat:[5,null]},r:['inhouse','wsava'],assist:true,
+  adv:['長期厭食的犬使用中高蛋白、中高脂肪的恢復期飲食：蛋白質 >7.2 g/100 kcal、脂肪約 5 g/100 kcal〔院內講義〕',
+   '厭食超過 3–5 天或預期無法自行進食時，應考慮輔助餵食或餵食管',
+   '住院期間以 RER 為目標，分 3–4 天逐步增加，不需要一開始就乘疾病係數']},
+ {id:'anx',sp:CAT,g:'重症與住院',n:'長期厭食／重症恢復（貓）',t:{prot:[7.5,null],fat:[5.5,null]},r:['inhouse','wsava'],assist:true,
+  adv:['長期厭食的貓使用中高蛋白、中高脂肪的恢復期飲食：蛋白質約 7.5 g/100 kcal、脂肪約 5.5 g/100 kcal〔院內講義〕',
+   '重症初期可使用水解蛋白較多的配方，恢復期居家可改回一般蛋白配方；水解配方可能較容易軟便〔院內講義〕',
+   '貓厭食超過 3 天有肝脂肪沉積風險，應考慮餵食管',
+   '有肝腦症時不建議使用高蛋白恢復期配方〔院內講義〕']},
+ {id:'oral',sp:null,g:'重症與住院',n:'口腔疼痛（口炎、術後）',t:{},r:['inhouse'],
+  adv:['口炎或口腔手術後進食會痛，請給軟食、慕斯或泡軟的飼料，可稍微加溫增加香味〔院內講義〕',
+   '疼痛控制後食慾仍差時，請回診評估是否需要餵食管']},
+ {id:'ht',sp:CAT,g:'內分泌',n:'甲狀腺功能亢進（貓）',t:{prot:[11.4,null],carb:[null,4.3],phos:[null,250]},r:['inhouse'],lab:{prot:'≥11.4（≥40% 熱量）',carb:'≤4.3（<15% 熱量）'},
+  adv:['甲亢貓需要高蛋白（≥40% 熱量、乾物重 >55%）、低碳水（<15% 熱量）的飲食，並控制磷 <250 mg/100 kcal〔院內講義〕',
+   '若使用限碘處方飲食，必須只吃這種食物（包括零食與其他飼料），否則效果會下降'],
+  mon:['治療後追蹤 T4、腎指數與體重；甲亢控制後原本隱藏的腎病可能出現']},
+ {id:'dm',sp:CAT,g:'內分泌',n:'糖尿病（貓）',t:{prot:[11.4,null]},r:['dm'],lab:{prot:'≥11.4（≥40% 熱量）'},
+  adv:['糖尿病貓建議高蛋白（≥40% 熱量）、低碳水化合物飲食，搭配胰島素有機會緩解〔AAHA 2018〕',
+   '改成低碳水飲食後胰島素需求可能下降，換飼料期間請密切監測血糖，避免低血糖〔AAHA 2018〕',
+   '肥胖的糖尿病貓應同時逐步減重〔AAHA 2018〕'],
+  mon:['換飼料後 1–2 週追蹤血糖曲線或連續血糖監測']},
+ {id:'dm',sp:DOG,g:'內分泌',n:'糖尿病（犬）',t:{},r:['dm'],
+  adv:['每天固定餐數、固定份量，配合胰島素時間餵食〔AAHA 2018〕',
+   '避免高脂飲食（增加胰臟炎風險）；纖維含量較高的飲食可能有助血糖平穩〔AAHA 2018〕',
+   '零食也要計入每日熱量，並固定給予時間'],
+  mon:['定期追蹤血糖曲線、果糖胺與體重']}];
+const NDZ_GROUPS=['健康／生命階段','體重','腎臟與泌尿','心臟','腸胃與胰臟','肝臟','重症與住院','內分泌'];
+const NUT_SCR=[['wl','體重非預期減少'],['mus','肌肉量流失'],['app','食慾下降或挑食'],['gi','嘔吐、腹瀉等腸胃症狀'],['dz','慢性疾病或正在服藥'],['diet','自製、生食或非傳統飲食'],['treat','零食超過每日熱量 10%'],['supp','使用營養補充品'],['hosp','目前住院中'],['env','家中多寵、餵食環境不佳']];
+const NUT_GEN_ADV=[
+ '換飼料時請用 7–10 天逐漸混合轉換',
+ '零食、人類食物與餵藥用的食物合計不超過每日總熱量的 10%〔AAHA 2021〕',
+ '隨時提供新鮮乾淨的飲水，可多處放置水碗或搭配濕食增加喝水量',
+ '若想自製飲食，請由獸醫營養專科醫師設計配方〔AAHA 2021〕'];
+const NUT_GEN_MON=['2–4 週後回診量體重、評估 BCS 與 MCS，依結果調整熱量','食慾或體重明顯改變時請提早回診'];
+const NUT_FAC_EXTRA=[['rer','住院／重症：RER ×1.0'],['k60','心衰竭犬：60 kcal/kg/天'],['1.5s','高齡：RER ×1.5（院內講義）'],['custom','自訂係數']];
+
+function blankNUT(){return {p:{...blankP(),bcs:'',mcs:''},dz:[],iris:'',scr:[],anx:'',hist:{diet:'',amt:'',treat:'',supp:''},
+  cal:{kg:'',ideal:'',fac:'',cf:''},food:{name:'',kcal:'',can:'',meals:'2',basis:'100kcal',moist:'',prot:'',fat:'',carb:'',phos:'',na:''},
+  assist:{on:false,days:'',kml:'1',meals:'4'},adv:'',mon:'',incTbl:true}}
+const nutDz=()=>NDZ.filter(d=>(S.nut.dz||[]).includes(d.id)&&(!d.sp||d.sp===S.nut.p.sp));
+const nutNum=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:NaN};
+const r0=x=>Math.round(x),r1=x=>Math.round(x*10)/10;
+function nutFacDef(){const st=S.nut,cat=st.p.sp===CAT,d=nutDz().map(x=>x.id);
+  if(d.includes('anx')||d.includes('hl')||st.assist.on)return 'rer';
+  if(d.includes('cardd'))return 'k60';
+  if(d.includes('obese')||bcs9(st.p)>=6)return cat?'0.8':'1';
+  return /結紮|絕育/.test(st.p.sex||'')?(cat?'1.2':'1.6'):(cat?'1.4':'1.8')}
+function nutCalc(){const st=S.nut,c=st.cal,wt=nutNum(c.kg||st.p.wt),ideal=nutNum(c.ideal),kg=ideal>0?ideal:wt;
+  if(!(kg>0))return null;
+  const fac=c.fac||nutFacDef(),rer=70*Math.pow(kg,0.75);let der,facTxt;
+  if(fac==='k60'){der=60*(wt>0?wt:kg);facTxt='60 kcal/kg'}
+  else if(fac==='rer'){der=rer;facTxt='×1.0'}
+  else if(fac==='1.5s'){der=rer*1.5;facTxt='×1.5'}
+  else if(fac==='custom'){const f=nutNum(c.cf);der=f>0?rer*f:rer;facTxt=f>0?'×'+f:'×1.0（未填自訂係數）'}
+  else {der=rer*nutNum(fac);facTxt='×'+fac}
+  const lin=kg>=2&&kg<=45?30*kg+70:NaN,f=st.food,kd=nutNum(f.kcal),can=nutNum(f.can),meals=+f.meals||2;
+  return {wt,kg,ideal:ideal>0,fac,facTxt,rer:r0(rer),lin:isFinite(lin)?r0(lin):null,der:r0(der),perkg:wt>0?r0(der/wt):null,
+    g:kd>0?r0(der/kd*1000):null,cans:can>0?r1(der/can):null,meals,treat:r0(der*0.1),water:r0(der)}}
+function nutIdealFromBcs(){const b=bcs9(S.nut.p),w=nutNum(S.nut.cal.kg||S.nut.p.wt);if(!(b>5)||!(w>0))return NaN;return r1(w*100/(100+(b-5)*10))}
+function nutWeightPlan(x){if(!x||!x.ideal||!(x.wt>0))return null;const cat=S.nut.p.sp===CAT,diff=x.wt-x.kg;if(Math.abs(diff)<0.05)return null;
+  if(diff<0)return {gain:true,txt:`目前 ${x.wt} kg，目標 ${x.kg} kg（需增加 ${r1(-diff)} kg）；先以目前熱量餵食，每 1–2 週依體重調整，肌肉量流失時確認蛋白質足夠`};
+  const lo=cat?0.005:0.01,hi=0.02,wk=r=>Math.ceil(Math.log(x.kg/x.wt)/Math.log(1-r));
+  return {txt:`目前 ${x.wt} kg → 理想 ${x.kg} kg（需減 ${r1(diff)} kg）；建議每週減 ${r1(lo*100)}–${hi*100}%（約 ${r0(x.wt*lo*1000)}–${r0(x.wt*hi*1000)} g／週），預估約 ${wk(hi)}–${wk(lo)} 週達成`}}
+function nutFoodVal(n){const f=S.nut.food,v=nutNum(f[n]);if(!isFinite(v))return NaN;const kd=nutNum(f.kcal);
+  if(f.basis==='100kcal')return v;if(!(kd>0))return NaN;
+  let pct=v;if(f.basis==='dm'){const m=nutNum(f.moist);if(!isFinite(m))return NaN;pct=v*(100-m)/100}
+  return n==='phos'||n==='na'?pct*1e6/kd:pct*1000/kd}
+function nutTargets(){const out={};nutDz().forEach(d=>{for(const [n,[lo,hi]] of Object.entries(d.t||{})){let L=lo,H=hi;
+    if(d.iris&&n==='phos'&&d.sp===CAT){const s=+S.nut.iris;if(s===2){L=null;H=250}else if(s===4){L=80;H=100}}
+    const o=out[n]||(out[n]={lo:null,hi:null,src:[],lab:[]});
+    if(L!=null)o.lo=o.lo==null?L:Math.max(o.lo,L);if(H!=null)o.hi=o.hi==null?H:Math.min(o.hi,H);
+    o.src.push(d.n);if(d.lab&&d.lab[n])o.lab.push(d.lab[n])}});return out}
+const nutRange=(o,u)=>o.lab.length?o.lab.join('；'):o.lo!=null&&o.hi!=null?(o.lo===o.hi?`約 ${o.lo}`:`${o.lo}–${o.hi}`):o.lo!=null?`≥${o.lo}`:`≤${o.hi}`;
+function nutRows(x){const T=nutTargets();return NUTR.filter(([n])=>T[n]).map(([n,l,u])=>{const o=T[n],cur=nutFoodVal(n),k=x?x.der:NaN;
+  const ok=!isFinite(cur)?'':(o.lo!=null&&cur<o.lo*0.98)?'低於目標':(o.hi!=null&&cur>o.hi*1.02)?'高於目標':'符合';
+  const day=v=>isFinite(v)&&k>0?(u==='g'?r1(v*k/100)+' g':r0(v*k/100)+' mg'):'';
+  const conflict=o.lo!=null&&o.hi!=null&&o.lo>o.hi;
+  return {n,l,u,range:nutRange(o)+` ${u}/100 kcal`,conflict,dayT:o.lo!=null?day(o.lo)+(o.hi!=null?'–'+day(o.hi):''):o.hi!=null?'≤'+day(o.hi):'',
+    cur:isFinite(cur)?(u==='g'?r1(cur):r0(cur))+` ${u}/100 kcal`:'',curDay:day(cur),ok,src:[...new Set(o.src)].join('、')}})}
+function nutAssistPlan(x){const a=S.nut.assist;if(!a.on||!x)return null;const days=nutNum(S.nut.anx),b=bcs9(S.nut.p),risk=(days>=5)||(b>0&&b<=3);
+  const steps=risk?[25,50,75,100]:[33,67,100],kml=nutNum(a.kml)||1,meals=+a.meals||4,wt=x.wt>0?x.wt:x.kg;
+  return {risk,rows:steps.map((p,i)=>{const kc=x.rer*p/100,ml=kc/kml;return {d:i+1,p,kc:r0(kc),ml:r0(ml),meal:r0(ml/meals),mlkg:r1(ml/meals/wt)}}),kml,meals}}
+function nutOmega(x){if(!nutDz().some(d=>d.id==='cardd')||!x||!(x.wt>0))return '';return `omega-3 參考量：EPA 約 ${r0(40*x.wt)} mg／天、DHA 約 ${r0(25*x.wt)} mg／天（40 與 25 mg/kg）〔ACVIM 2019〕`}
+function nutCalLine(x){return `每日熱量約 ${x.der} kcal（${x.ideal?'以理想體重':'體重'} ${x.kg} kg，RER ${x.rer} kcal ${x.facTxt}）`+
+  (x.g?`；${S.nut.food.name?S.nut.food.name+' ':''}每天約 ${x.g} 公克，分 ${x.meals} 餐，每餐約 ${r0(x.g/x.meals)} 公克`:'')+(x.cans?`；罐頭約 ${x.cans} 罐／天`:'')+
+  `；零食上限約 ${x.treat} kcal／天；每日總飲水量（含食物水分）約 ${x.water} ml〔AAHA 2021〕`}
+
+/* ---- editor ---- */
+function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
+  const pIn=(f,l,x='')=>`<div class="fld"><label for="p-nut-${f}">${l}</label><input id="p-nut-${f}" data-k="nut" data-p="${f}" value="${esc(p[f]||'')}" ${x}></div>`;
+  const fIn=(path,l,ph='',im='decimal')=>`<div class="fld"><label for="t-nut-${path}">${l}</label><input id="t-nut-${path}" data-k="nut" data-f="${path}" value="${esc(getP(st,path)||'')}" placeholder="${esc(ph)}" inputmode="${im}"></div>`;
+  const facOpts=[...CALF[p.sp],...NUT_FAC_EXTRA.filter(o=>o[0]!=='k60'||!cat)];
+  const dzs=NDZ.filter(d=>!d.sp||d.sp===p.sp);
+  let h=`<div class="card"><h2>基本資料<button class="btn" data-nutpull="1">從其他報告帶入</button></h2><div class="pgrid">
+    ${pIn('name','寵物姓名')}${pIn('chart','病歷號碼')}${pIn('owner','飼主姓名')}
+    <div class="fld"><label for="p-nut-sp">種類</label><select id="p-nut-sp" data-k="nut" data-p="sp"><option${p.sp===DOG?' selected':''}>${DOG}</option><option${cat?' selected':''}>${CAT}</option></select></div>
+    ${pIn('breed','品種')}${pIn('sex','性別／絕育','list="dl-sex"')}${pIn('age','年齡')}${pIn('wt','體重 (kg)','inputmode="decimal"')}
+    <div class="fld"><label for="p-nut-date">日期</label><input type="date" id="p-nut-date" data-k="nut" data-p="date" value="${esc(p.date)}"></div>
+    ${pIn('bcs','BCS','list="dl-bcs"')}${pIn('mcs','MCS','list="dl-mcs"')}${attIn('nut')}</div></div>`;
+  h+=`<div class="card"><h2>營養評估篩檢 <small>WSAVA 2011：有任一項就建議做完整營養評估；BCS ≤3 或 ≥7 會自動標記</small></h2>
+    <div class="grp">${NUT_SCR.map(([v,l])=>`<button type="button" class="chip${st.scr.includes(v)?' on':''}" data-nutscr="${v}">${l}</button>`).join('')}</div>
+    <div class="pgrid">${fIn('anx','厭食或吃很少的天數','例 4','numeric')}${fIn('hist.diet','目前飲食（品牌／種類）','例：腎臟處方乾糧＋濕食','text')}${fIn('hist.amt','每天餵食量','例：乾糧 40 g＋罐頭半罐','text')}${fIn('hist.treat','零食／人類食物','例：肉條 2 條','text')}${fIn('hist.supp','營養補充品','例：魚油、益生菌','text')}</div>
+    <p class="hint" id="nut-scrflag" style="margin:6px 0 0">${nutScrFlag()}</p></div>`;
+  h+=`<div class="card"><h2>疾病與營養目標 <small>可複選；目標值來自院內《各種疾病營養份》講義與各共識，會自動換算成每日攝取量並比對目前飼料；同時勾選多個疾病時取交集</small></h2>
+    ${NDZ_GROUPS.map(g=>{const ds=dzs.filter(d=>d.g===g);return ds.length?`<p class="sub">${g}</p><div class="grp">${ds.map(d=>`<button type="button" class="chip${st.dz.includes(d.id)?' on':''}" data-nutdz="${d.id}">${esc(d.n.replace(/（[犬貓]）$/,''))}</button>`).join('')}</div>`:''}).join('')}
+    ${nutDz().some(d=>d.iris)?`<p class="sub">IRIS 分期 <span class="hint">影響磷的目標與建議</span></p><div class="grp">${['1','2','3','4'].map(s=>`<button type="button" class="chip${st.iris===s?' on':''}" data-nutiris="${s}">第 ${s} 期</button>`).join('')}</div>
+      <p class="hint" style="margin:4px 0 0">${esc(nutIrisHint())}</p>`:''}</div>`;
+  h+=`<div class="card"><h2>熱量計算 <small>RER = 70 × 體重<sup>0.75</sup>；需減重時填理想體重，以理想體重計算</small></h2>
+    <div class="calgrid">${fIn('cal.kg','體重 (kg)',p.wt||'同基本資料')}
+      <div class="fld"><label for="t-nut-cal.ideal">理想體重 (kg)</label><input id="t-nut-cal.ideal" data-k="nut" data-f="cal.ideal" value="${esc(st.cal.ideal||'')}" placeholder="需減重／增重時填" inputmode="decimal"></div>
+      <div class="fld"><label for="t-nut-cal.fac">係數</label><select id="t-nut-cal.fac" data-k="nut" data-f="cal.fac"><option value="" id="nut-facauto">${nutFacAutoLab()}</option>${facOpts.map(([v,l])=>`<option value="${v}"${st.cal.fac===v?' selected':''}>${l}</option>`).join('')}</select></div>
+      ${st.cal.fac==='custom'?fIn('cal.cf','自訂係數','例 1.3'):''}</div>
+    <div class="airow"><button class="btn" data-nutideal="1">依 BCS 估算理想體重</button><span class="hint">BCS 每高於 5 分一級，約多 10% 體重〔WSAVA〕</span></div>
+    <div class="calout" id="nut-calout">${nutCalHTML()}</div></div>`;
+  const f=st.food,bas=[['100kcal','每 100 kcal'],['asfed','% 原物料（包裝標示）'],['dm','% 乾物重']];
+  h+=`<div class="card"><h2>建議飼料與營養比對 <small>填入飼料熱量即可算每天公克數；填入營養成分會換算成每 100 kcal 並與目標比對</small></h2>
+    <div class="pgrid">${fIn('food.name','飼料名稱','例：腎臟處方乾糧','text')}${fIn('food.kcal','飼料熱量 (kcal/kg)','例 3800')}${fIn('food.can','罐頭熱量 (kcal/罐)','可不填')}${fIn('food.meals','每天餐數','2','numeric')}</div>
+    <p class="sub">營養成分標示方式</p><div class="grp">${bas.map(([v,l])=>`<button type="button" class="chip${f.basis===v?' on':''}" data-nutbasis="${v}">${l}</button>`).join('')}</div>
+    <div class="pgrid">${f.basis==='dm'?fIn('food.moist','水分 (%)','例 10'):''}${NUTR.map(([n,l,u])=>fIn('food.'+n,`${l}（${f.basis==='100kcal'?u+'/100 kcal':'%'}）`,'')).join('')}</div>
+    <div id="nut-cmp">${nutCmpHTML()}</div>
+    <label class="chk"><input type="checkbox" data-nutb="incTbl"${st.incTbl?' checked':''}> 報告附上營養目標比對表</label></div>`;
+  h+=`<div class="card"><h2>輔助餵食計畫 <small>住院、厭食或餵食管；以 RER 為目標分 3 天增加，有再餵食症候群風險時改為 4 天</small></h2>
+    <label class="chk"><input type="checkbox" data-nutassist="1"${st.assist.on?' checked':''}> 需要輔助餵食（報告附上逐日計畫）</label>
+    <div class="pgrid">${fIn('assist.kml','流質飲食熱量 (kcal/ml)','例 1.0')}${fIn('assist.meals','每天餐數','4','numeric')}</div>
+    <div id="nut-assist">${nutAssistHTML()}</div></div>`;
+  const adv=[...new Set([...nutDz().flatMap(d=>d.adv),...NUT_GEN_ADV])],mon=[...new Set([...nutDz().flatMap(d=>d.mon||[]),...NUT_GEN_MON])];
+  h+=`<div class="card"><h2>飲食建議 <small>點選加入，可再修改；勾選的疾病會出現對應建議</small></h2>
+    ${tchips('nut','adv',adv)}${ta('nut','adv','每行一點',4)}
+    <div class="airow"><button class="btn" data-nutcal="1">把熱量與餵食量加入飲食建議</button></div></div>`;
+  h+=`<div class="card"><h2>監測與回診</h2>${tchips('nut','mon',mon)}${ta('nut','mon','每行一點',2)}</div>`;
+  h+=`<div class="card"><h2>帶入其他表單 <small>把熱量計算、營養目標與上面勾選的飲食建議，加到其他報告（只新增，不刪除原本內容）</small></h2>
+    <div class="grp">${[['hc','健康檢查（飲食建議）'],['card','心臟（飲食建議）'],['pup','幼犬貓（飲食建議）'],['abd','腹部（建議）']].map(([k,l])=>`<button type="button" class="chip" data-nutto="${k}">→ ${l}</button>`).join('')}</div>
+    <p class="hint" style="margin:4px 0 0">其他報告的「飲食建議」卡也有「從營養建議帶入」按鈕。</p></div>`;
+  el.innerHTML=h;el.querySelectorAll('textarea').forEach(autoGrow);setTimeout(()=>refreshTchips(el),0)}
+function nutFacAutoLab(){const v=nutFacDef(),o=[...CALF[S.nut.p.sp],...NUT_FAC_EXTRA].find(a=>a[0]===v);return '自動（'+(o?o[1]:v)+'）'}
+function nutIrisHint(){const s=S.nut.iris,cat=S.nut.p.sp===CAT;
+  return s==='1'?'第 1 期：一般不需限制蛋白質與磷，維持良好營養與水分':s==='2'?`第 2 期：血磷目標 <4.5 mg/dl（不低於 2.7）；開始補充 omega-3${cat?'，早期腎病用一般食物時磷 <250 mg/100 kcal〔院內講義〕':''}〔IRIS〕`:
+   s==='3'?'第 3 期：血磷目標 <5.0 mg/dl；建議腎臟處方飲食，限制蛋白質與磷〔IRIS〕':s==='4'?`第 4 期：血磷目標 <6.0 mg/dl；${cat?'嚴重腎病磷 <100 mg/100 kcal〔院內講義〕；':''}常需餵食管維持熱量〔IRIS〕`:'選擇分期後會顯示血磷目標'}
+function nutScrFlag(){const st=S.nut,b=bcs9(st.p),f=[];if(b>0&&(b<=3||b>=7))f.push(`BCS ${b}/9`);
+  if(/中度|嚴重/.test(st.p.mcs||''))f.push('肌肉量流失');const d=nutNum(st.anx);if(d>=3)f.push(`厭食 ${d} 天`);
+  const n=st.scr.length+f.length;return n?`有 ${n} 項風險因子${f.length?'（'+f.join('、')+'）':''}：建議完整營養評估並制定飲食計畫〔WSAVA 2011〕`:'目前沒有勾選風險因子'}
+function nutCalHTML(){const x=nutCalc();if(!x)return '<span class="hint">請填入體重（基本資料或上方欄位）</span>';const wp=nutWeightPlan(x),om=nutOmega(x);
+  return `RER = 70 × ${x.kg}<sup>0.75</sup>${x.ideal?'（理想體重）':''} = <b>${x.rer}</b> kcal／天${x.lin?`<span class="hint">（線性公式 30×kg+70 = ${x.lin}）</span>`:''}<br>`+
+   `每日熱量需求 = ${x.fac==='k60'?`60 × ${x.wt>0?x.wt:x.kg} kg`:`${x.rer} ${x.facTxt}`} = <b>${x.der}</b> kcal／天${x.perkg?`（約 ${x.perkg} kcal/kg 目前體重）`:''}<br>`+
+   (x.g?`飼料每天約 <b>${x.g}</b> 公克，分 ${x.meals} 餐，每餐約 <b>${r0(x.g/x.meals)}</b> 公克<br>`:'<span class="hint">在下方填入飼料熱量（kcal/kg）即可換算公克數</span><br>')+
+   (x.cans?`罐頭約 <b>${x.cans}</b> 罐／天<br>`:'')+`零食上限（10%）約 <b>${x.treat}</b> kcal／天；每日總飲水量約 <b>${x.water}</b> ml（以 1 ml／kcal 估算）`+
+   (wp?`<br><b>${wp.gain?'增重':'減重'}計畫：</b>${esc(wp.txt)}`:'')+(om?`<br>${esc(om)}`:'')}
+function nutCmpHTML(){const x=nutCalc(),R=nutRows(x);if(!R.length)return '<p class="hint">勾選有營養目標的疾病後，這裡會列出目標與每日攝取量。</p>';
+  return `<div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>目標</th><th>每日目標量</th><th>目前飼料</th><th>每日攝取</th><th>比對</th></tr></thead><tbody>${R.map(r=>`<tr class="${r.ok&&r.ok!=='符合'?'babn':''}"><td>${r.l}</td><td>${esc(r.range)}${r.conflict?' <b style="color:var(--warn)">疾病目標互相衝突，請醫師決定</b>':''}<br><span class="hint">${esc(r.src)}</span></td><td>${esc(r.dayT)}</td><td>${esc(r.cur)}</td><td>${esc(r.curDay)}</td><td>${esc(r.ok)}</td></tr>`).join('')}</tbody></table></div>`}
+function nutAssistHTML(){const A=nutAssistPlan(nutCalc());if(!S.nut.assist.on)return '';if(!A)return '<p class="hint">請先填入體重</p>';
+  return `${A.risk?'<p class="hint" style="color:var(--warn)">厭食 ≥5 天或 BCS ≤3：再餵食症候群風險，改為 4 天漸進，前幾天每天追蹤磷、鉀、鎂與血糖</p>':''}
+    <div class="btwrap"><table class="btable"><thead><tr><th>天數</th><th>% RER</th><th>kcal／天</th><th>ml／天</th><th>每餐 ml（${A.meals} 餐）</th><th>ml/kg／餐</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td>第 ${r.d} 天</td><td>${r.p}%</td><td>${r.kc}</td><td>${r.ml}</td><td>${r.meal}</td><td>${r.mlkg}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">初期每餐容量宜小（約 5–10 ml/kg），耐受後再增加；管餵前後以溫水沖管。</p>`}
+function nutRefresh(){const m={'nut-calout':nutCalHTML,'nut-cmp':nutCmpHTML,'nut-assist':nutAssistHTML,'nut-scrflag':nutScrFlag};
+  for(const [id,fn] of Object.entries(m)){const o=document.getElementById(id);if(o){const h=fn();if(o.innerHTML!==h)o.innerHTML=h}}
+  const a=document.getElementById('nut-facauto');if(a)a.textContent=nutFacAutoLab()}
+function nutSummary(){const x=nutCalc(),o=[];if(x)o.push(nutCalLine(x));const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);
+  const R=nutRows(x);if(R.length)o.push('營養目標（每 100 kcal）：'+R.map(r=>`${r.l} ${r.range.replace(/ (g|mg)\/100 kcal$/,' $1')}`).join('、'));
+  const om=nutOmega(x);if(om)o.push(om);return [...o,...lines(S.nut.adv)]}
+function nutPushTo(k){const L=nutSummary();if(!L.length){toast('營養建議還沒有內容');return}
+  const f=k==='abd'?'rec':'diet',cur=lines(S[k][f]||'').filter(l=>!l.startsWith('每日熱量需求約')&&!l.startsWith('每日熱量約'));
+  L.forEach(l=>{if(!cur.includes(l))cur.push(l)});S[k][f]=cur.join('\n');renderEditor(k);changed(k);
+  toast(`已帶入${({hc:'健康檢查',card:'心臟',pup:'幼犬貓',abd:'腹部'})[k]}報告`)}
+function nutPull(){const src=['hc','card','abd','pup','dent','eye'].find(k=>S[k]&&S[k].p&&String(S[k].p.name||'').trim())||'hc',P=S[src].p;
+  for(const f of ['name','chart','owner','wt','sp','breed','sex','age','att','bcs','mcs'])if(P[f]&&!String(S.nut.p[f]||'').trim())S.nut.p[f]=P[f];
+  if(P.date&&(!S.nut.p.date||S.nut.p.date===today()))S.nut.p.date=P.date;
+  renderNut();changed('nut');toast('已從其他報告帶入（只補空白欄位）')}
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  const to=e.target.closest('[data-nutto]');if(to){nutPushTo(to.dataset.nutto);return}
+  const fr=e.target.closest('[data-nutfrom]');if(fr){const k=fr.dataset.nutfrom;nutPushTo(k);return}
+  if(!e.target.closest('#ed-nut'))return;
+  const tog=(arr,v)=>{const i=arr.indexOf(v);i>=0?arr.splice(i,1):arr.push(v)};
+  const d=e.target.closest('[data-nutdz]');if(d){tog(S.nut.dz,d.dataset.nutdz);if(NDZ.some(z=>z.id===d.dataset.nutdz&&z.assist)&&S.nut.dz.includes(d.dataset.nutdz))S.nut.assist.on=true;renderNut();changed('nut');return}
+  const s=e.target.closest('[data-nutscr]');if(s){tog(S.nut.scr,s.dataset.nutscr);s.classList.toggle('on');nutRefresh();changed('nut');return}
+  const ir=e.target.closest('[data-nutiris]');if(ir){S.nut.iris=S.nut.iris===ir.dataset.nutiris?'':ir.dataset.nutiris;renderNut();changed('nut');return}
+  const b=e.target.closest('[data-nutbasis]');if(b){S.nut.food.basis=b.dataset.nutbasis;renderNut();changed('nut');return}
+  if(e.target.closest('[data-nutideal]')){const v=nutIdealFromBcs();if(!isFinite(v)){toast('需要 BCS 大於 5 與體重');return}S.nut.cal.ideal=String(v);renderNut();changed('nut');toast(`理想體重約 ${v} kg，請依臨床再確認`);return}
+  if(e.target.closest('[data-nutcal]')){const x=nutCalc();if(!x){toast('請先填入體重');return}const cur=lines(S.nut.adv).filter(l=>!l.startsWith('每日熱量約'));cur.unshift(nutCalLine(x));S.nut.adv=cur.join('\n');renderNut();changed('nut');return}
+  if(e.target.closest('[data-nutpull]')){nutPull();return}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+  if(t.dataset.nutb){S.nut[t.dataset.nutb]=t.checked;changed('nut')}
+  if(t.dataset.nutassist){S.nut.assist.on=t.checked;nutRefresh();changed('nut')}
+  if(t.dataset.k==='nut'&&t.dataset.f==='cal.fac'){renderNut()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k==='nut'&&!(t.tagName==='TEXTAREA'))setTimeout(nutRefresh,0)});
+
+/* ---- report ---- */
+function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
+  B.push({h:`<div class="hsec">基本資料</div><div class="bi">
+    <div class="r"><span style="width:31%">日期：${hcDate(p.date)}</span><span style="width:31%">飼主姓名：${blank(p.owner)}</span><span>寵物姓名：${blank(p.name)}</span></div>
+    <div class="r"><span style="width:31%">種類：${blank(p.sp)}</span><span style="width:31%">品種：${blank(p.breed)}</span><span style="width:16%">性別：${blank(sx.g,3)}</span><span>年齡：${blank(p.age)}</span></div>
+    <div class="r"><span style="width:17%">絕育：${blank(sx.n,3)}</span><span style="width:20%">體重：${p.wt?`<b>${esc(p.wt)} kg</b>`:'＿＿ kg'}</span><span style="width:16%">BCS：${blank(String(p.bcs||'').replace(/\/9$/,''),2)}／9</span><span style="width:27%">MCS：${blank(p.mcs,5)}</span><span>病歷：${blank(p.chart)}</span></div>${p.att?`
+    <div class="r"><span>主治醫師：<b>${esc(p.att)}</b></span></div>`:''}</div>`});
+  const dz=nutDz();
+  const scr=[...NUT_SCR.filter(([v])=>st.scr.includes(v)).map(a=>a[1])],h=st.hist,hist=[['目前飲食',h.diet],['每天餵食量',h.amt],['零食／人類食物',h.treat],['營養補充品',h.supp]].filter(a=>String(a[1]||'').trim());
+  if(dz.length||scr.length||hist.length||nutNum(st.anx)>0){B.push({h:'<div class="hsec">營養評估</div>',keep:1});
+    if(dz.length)B.push({h:`<ul class="hrec"><li>評估重點：<b>${esc(dz.map(d=>d.n).join('、'))}</b>${dz.some(d=>d.iris)&&st.iris?`（IRIS 第 ${esc(st.iris)} 期）`:''}</li></ul>`});
+    if(scr.length||nutNum(st.anx)>0)B.push({h:`<ul class="hrec"><li>風險因子：${esc([...scr,...(nutNum(st.anx)>0?[`厭食或吃很少 ${st.anx} 天`]:[])].join('、'))}</li></ul>`});
+    hist.forEach(([k,v])=>B.push({h:`<ul class="hrec"><li>${k}：${esc(v)}</li></ul>`}))}
+  if(x){B.push({h:'<div class="hsec">每日熱量與餵食量</div>',keep:1});
+    const L=[`RER（靜止能量需求）= 70 × ${x.kg}<sup>0.75</sup>${x.ideal?'（理想體重）':''} = <b>${x.rer} kcal</b>`,
+      `每日熱量需求 = ${x.fac==='k60'?`60 kcal × ${x.wt>0?x.wt:x.kg} kg`:`RER ${esc(x.facTxt)}`} = <b>${x.der} kcal／天</b>`];
+    if(x.g)L.push(`${st.food.name?esc(st.food.name)+'：':''}每天約 <b>${x.g} 公克</b>，分 ${x.meals} 餐，每餐約 <b>${r0(x.g/x.meals)} 公克</b>`);
+    if(x.cans)L.push(`罐頭每天約 <b>${x.cans} 罐</b>`);
+    L.push(`零食上限約 ${x.treat} kcal／天；每日總飲水量（含食物水分）約 ${x.water} ml`);
+    const wp=nutWeightPlan(x);if(wp)L.push(`<b>${wp.gain?'增重':'減重'}計畫：</b>${esc(wp.txt)}`);
+    const om=nutOmega(x);if(om)L.push(esc(om));
+    L.forEach(l=>B.push({h:`<ul class="hrec"><li>${l}</li></ul>`}))}
+  const R=nutRows(x);
+  if(st.incTbl&&R.length){B.push({h:'<div class="hsec">營養目標比對（每 100 kcal）</div>',keep:1});
+    B.push({h:`<table class="bt"><colgroup><col style="width:14%"><col style="width:30%"><col style="width:18%"><col style="width:16%"><col style="width:12%"><col style="width:10%"></colgroup><tr class="hd"><td>營養素</td><td>目標</td><td>每日目標量</td><td>目前飼料</td><td>每日攝取</td><td>比對</td></tr>`+
+      R.map(r=>`<tr class="${r.ok&&r.ok!=='符合'?'fH':''}"><td>${r.l}</td><td>${esc(r.range)}</td><td>${esc(r.dayT)}</td><td>${esc(r.cur)}</td><td>${esc(r.curDay)}</td><td>${esc(r.ok)}</td></tr>`).join('')+'</table>'});
+    B.push({h:`<p class="hnote">目標依據：${esc([...new Set(R.flatMap(r=>r.src.split('、')))].join('、'))}。每日量以每日熱量 ${x?x.der:'—'} kcal 換算。</p>`})}
+  const A=nutAssistPlan(x);
+  if(A){B.push({h:'<div class="hsec">輔助餵食計畫</div>',keep:1});
+    B.push({h:`<table class="bt"><colgroup><col style="width:16%"><col style="width:14%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:16%"></colgroup><tr class="hd"><td>天數</td><td>% RER</td><td>kcal／天</td><td>ml／天</td><td>每餐 ml（${A.meals} 餐）</td><td>ml/kg／餐</td></tr>`+
+      A.rows.map(r=>`<tr><td>第 ${r.d} 天</td><td>${r.p}%</td><td>${r.kc}</td><td>${r.ml}</td><td>${r.meal}</td><td>${r.mlkg}</td></tr>`).join('')+'</table>'});
+    B.push({h:`<p class="hnote">流質飲食以 ${A.kml} kcal/ml 計算。${A.risk?'有再餵食症候群風險，前幾天每天追蹤磷、鉀、鎂與血糖。':''}初期每餐容量宜小，耐受後再增加。</p>`})}
+  const adv=lines(st.adv),mon=lines(st.mon);
+  B.push({h:'<div class="hsec rec">飲食建議</div>',keep:1});
+  if(adv.length)adv.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:adv">${esc(l)}</li></ul>`}));else B.push({h:'<div style="height:30px"></div>'});
+  if(mon.length){B.push({h:'<div class="hsec rec">監測與回診</div>',keep:1});mon.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:mon">${esc(l)}</li></ul>`}))}
+  B.push({h:'<div class="hend"></div>'});
+  const refs=nutRefKeys();if(refs.length){B.push({h:'<div class="hsec">參考文獻</div>',keep:1});refs.forEach(k=>B.push({h:`<p class="hnote">${esc(NUT_REFS[k])}</p>`}))}
+  return B}
+function nutRefKeys(){const all=[...lines(S.nut.adv),...lines(S.nut.mon)].join('\n'),k=new Set(['aaha','wsava']);
+  nutDz().forEach(d=>d.r.forEach(r=>k.add(r)));Object.entries(NUT_RLAB).forEach(([r,l])=>{if(all.includes('〔'+l)||all.includes('；'+l))k.add(r)});
+  return Object.keys(NUT_REFS).filter(r=>k.has(r))}
+function nutText(){const st=S.nut,p=st.p,x=nutCalc(),o=['營養評估與飲食計畫',`日期：${fmtDate(p.date)}　飼主：${p.owner}　寵物：${p.name}（${p.chart}）　主治醫師：${p.att||SET.doctor||''}`,`${p.sp}　${p.breed}　${p.sex}　${p.age}　體重 ${p.wt?p.wt+' kg':''}　BCS ${p.bcs}　MCS ${p.mcs}`,''];
+  const dz=nutDz();if(dz.length)o.push('【評估重點】',dz.map(d=>d.n).join('、')+(dz.some(d=>d.iris)&&st.iris?`（IRIS 第 ${st.iris} 期）`:''),'');
+  if(x){o.push('【每日熱量與餵食量】',nutCalLine(x));const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);const om=nutOmega(x);if(om)o.push(om);o.push('')}
+  const R=nutRows(x);if(R.length){o.push('【營養目標比對】');R.forEach(r=>o.push(`${r.l}：目標 ${r.range}${r.dayT?`（每日 ${r.dayT}）`:''}${r.cur?`；目前 ${r.cur}${r.curDay?`（每日 ${r.curDay}）`:''} ${r.ok}`:''}`));o.push('')}
+  const A=nutAssistPlan(x);if(A){o.push('【輔助餵食計畫】');A.rows.forEach(r=>o.push(`第 ${r.d} 天：${r.p}% RER＝${r.kc} kcal，${r.ml} ml／天，每餐 ${r.meal} ml`));o.push('')}
+  const adv=lines(st.adv);if(adv.length){o.push('【飲食建議】');adv.forEach(l=>o.push('・'+l))}
+  const mon=lines(st.mon);if(mon.length){o.push('','【監測與回診】');mon.forEach(l=>o.push('・'+l))}
+  o.push('','【參考文獻】');nutRefKeys().forEach(k=>o.push(NUT_REFS[k]));return o.join('\n')}
+
 /* ================= boot ================= */
 document.body.insertAdjacentHTML('beforeend',`<datalist id="dl-sex"><option>公</option><option>母</option><option>公（已結紮）</option><option>母（已結紮）</option></datalist>
 <datalist id="dl-att"></datalist>
@@ -3831,9 +4175,9 @@ function attList(){return [...new Set([...String(SET.atts||'').split('\n'),SET.d
 function refreshAtt(){const d=document.getElementById('dl-att');if(d)d.innerHTML=attList().map(n=>`<option value="${esc(n)}">`).join('')}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.p==='att'){const v=t.value.trim();if(v&&!attList().includes(v)){SET.atts=[...String(SET.atts||'').split('\n').map(x=>x.trim()).filter(Boolean),v].join('\n');saveSet();const a=document.getElementById('s-atts');if(a)a.value=SET.atts;refreshAtt();toast('已加入主治醫師名單：'+v)}}});
 refreshAtt();
-renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');renderEditor('eye');renderEditor('dent');
+renderEditor('abd');renderEditor('card');renderEditor('hc');renderEditor('pup');renderEditor('eye');renderEditor('dent');renderEditor('nut');
 let tab='abd';try{tab=localStorage.getItem('usReportGen.tab')||'abd'}catch(e){}
-const TABS=['abd','card','hc','pup','eye','dent'],hashTab=location.hash.slice(1);if(TABS.includes(hashTab))tab=hashTab; // e.g. …/ultrasound-report/#eye opens 眼科檢查，#dent opens 牙科報告
+const TABS=['abd','card','hc','pup','eye','dent','nut'],hashTab=location.hash.slice(1);if(TABS.includes(hashTab))tab=hashTab; // e.g. …/ultrasound-report/#eye opens 眼科檢查，#dent opens 牙科報告
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&!(EYE_ONLY&&h!=='eye'))setKind(h)});
 if(EYE_ONLY){tab='eye';document.querySelectorAll('.top .tabs:not(.mobileswitch) .tab').forEach(b=>{if(b.dataset.kind!=='eye')b.hidden=true});
   $('#tab-eye').closest('.tabs').hidden=true;$('#ai-box').hidden=true;
