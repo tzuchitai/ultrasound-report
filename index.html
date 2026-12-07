@@ -3838,8 +3838,12 @@ const NUT_REFS={
  uro:'Lulich JP, Berent AC, Adams LG, et al. ACVIM small animal consensus recommendations on the treatment and prevention of uroliths in dogs and cats. J Vet Intern Med. 2016;30(5):1564-1574.',
  dm:'Behrend E, Holford A, Lathan P, et al. 2018 AAHA diabetes management guidelines for dogs and cats. J Am Anim Hosp Assoc. 2018;54(1):1-21.',
  felife:'Quimby J, Gowland S, Carney HC, et al. 2021 AAHA/AAFP feline life stage guidelines. J Am Anim Hosp Assoc. 2021;57(2):51-72.',
+ aaha2014:'Brooks D, Churchill J, Fein K, et al. 2014 AAHA weight management guidelines for dogs and cats. J Am Anim Hosp Assoc. 2014;50(1):1-11.',
+ panc:'Forman MA, Steiner JM, Armstrong PJ, et al. ACVIM consensus statement on pancreatitis in cats. J Vet Intern Med. 2021;35(2):703-723.',
+ dm26:'AAHA 2026 Diabetes Management Guidelines for Cats, Section 8: Dietary Management.',
+ lesson:'聯盟 guideline 課（2026/11/25）：2021 AAHA Nutrition and Weight Management Guidelines——疾病飲食、保留營養的減重與住院營養（黃筠文醫師報告，林辰柔醫師指導）。',
  inhouse:'聯盟教育中心院內整理講義《各種疾病 nutrition 營養份》（AAFCO/NRC 最低需求、處方飲食與研討會數值整理）。'};
-const NUT_RLAB={aaha:'AAHA 2021',wsava:'WSAVA 2011',iris:'IRIS',mmvd:'ACVIM 2019',uro:'ACVIM 2016',dm:'AAHA 2018',felife:'AAHA/AAFP 2021',inhouse:'院內講義'};
+const NUT_RLAB={aaha:'AAHA 2021',wsava:'WSAVA 2011',iris:'IRIS',mmvd:'ACVIM 2019',uro:'ACVIM 2016',dm:'AAHA 2018',felife:'AAHA/AAFP 2021',aaha2014:'AAHA 2014',panc:'ACVIM 2021',dm26:'AAHA 2026',inhouse:'院內講義'};
 const NUTR=[['prot','蛋白質','g'],['fat','脂肪','g'],['carb','碳水化合物','g'],['phos','磷','mg'],['na','鈉','mg']];
 // t: {營養素:[下限,上限]}，null = 不設限；lab 可覆寫顯示文字
 const NDZ=[
@@ -3854,29 +3858,37 @@ const NDZ=[
    '高齡貓（約 11–12 歲以上）消化率可能下降，熱量需求反而可能上升；體重或肌肉量減少時應提高熱量〔AAHA/AAFP 2021〕',
    '每次回診評估體重、BCS 與肌肉量（MCS），肌肉流失可能早於體重變化出現〔WSAVA 2011〕'],
   mon:['每 3–6 個月量體重並評估 BCS 與 MCS']},
- {id:'obese',sp:DOG,g:'體重',n:'肥胖（犬；含庫欣）',t:{prot:[8,null]},r:['aaha','inhouse'],w:'loss',
+ {id:'obese',sp:DOG,g:'體重',n:'肥胖（犬）',t:{prot:[8,null]},r:['aaha','aaha2014','inhouse'],w:'loss',
   adv:['以理想體重計算熱量；減重期間選擇低熱量、高蛋白（>8 g/100 kcal）的飲食，保留肌肉量〔院內講義〕',
    '犬每週減重約 1–2% 體重較安全，依回診結果調整熱量〔AAHA 2021〕',
    '零食、人類食物與訓練用獎勵合計不超過每日總熱量的 10%，並從每日總量中扣除〔AAHA 2021〕',
-   '使用量杯或廚房秤量食物；增加散步與遊戲時間〔AAHA 2021〕'],
-  mon:['減重期間每 2–4 週回診量體重，依體重變化調整熱量']},
- {id:'obese',sp:CAT,g:'體重',n:'肥胖（貓）',t:{},r:['aaha'],w:'loss',
+   '使用量杯或廚房秤量食物；增加散步與遊戲時間〔AAHA 2021〕',
+   '熱量給到 RER 以下時建議使用減重處方：每 kcal 含較多蛋白質、維生素與礦物質，熱量密度較低〔AAHA 2021〕',
+   '減重期間每天蛋白質至少 2.5 g/kg 理想體重；每次調整熱量都要重新確認蛋白質是否足夠〔AAHA 2014〕',
+   '合併蛋白尿時高蛋白飲食可能有衝突，請依蛋白流失性腎病調整〔AAHA 2021〕'],
+  mon:['每 2–4 週回診，以最新體重重新計算每週 1–2% 的減重目標','減太慢：先確認實際吃的量與所有額外食物，再考慮減熱量；減太快或肌肉量下降：重新評估攝取、蛋白質與疾病〔AAHA 2014〕']},
+ {id:'obese',sp:CAT,g:'體重',n:'肥胖（貓）',t:{},r:['aaha','aaha2014'],w:'loss',
   adv:['以理想體重計算熱量，減重期間選擇高蛋白、高纖或低熱量的減重飲食〔AAHA 2021〕',
    '貓每週減重約 0.5–2% 體重較安全；不可讓貓斷食或急速減重，以免發生肝脂肪沉積〔AAHA 2021〕',
-   '可利用益智餵食器、分多餐與增加遊戲時間〔AAHA 2021〕'],
-  mon:['減重期間每 2–4 週回診量體重；若食慾突然下降，請立即回診']},
- {id:'ckd',sp:CAT,g:'腎臟與泌尿',n:'慢性腎病 CKD（貓）',t:{prot:[6.5,7.6],phos:[80,130]},r:['iris','inhouse'],iris:true,
+   '可利用益智餵食器、分多餐與增加遊戲時間〔AAHA 2021〕',
+   '熱量給到 RER 以下時建議使用減重處方：每 kcal 含較多蛋白質、維生素與礦物質〔AAHA 2021〕',
+   '減重期間每天蛋白質至少 5 g/kg 理想體重；每次調整熱量都要重新確認蛋白質是否足夠〔AAHA 2014〕'],
+  mon:['每 2–4 週回診，以最新體重重新計算每週 0.5–2% 的減重目標；若食慾突然下降，請立即回診','減太慢：先確認實際吃的量與所有額外食物，再考慮減熱量；減太快或肌肉量下降：重新評估〔AAHA 2014〕']},
+ {id:'ckd',sp:CAT,g:'腎臟與泌尿',n:'慢性腎病 CKD（貓）',t:{prot:[6.5,7.6],phos:[80,130]},r:['iris','aaha','inhouse'],iris:true,
   adv:['自 IRIS 第 2 期起建議使用腎臟處方飲食並補充長鏈 omega-3；腎臟處方蛋白質約 6.9 g/100 kcal〔IRIS；院內講義〕',
    '先以飲食限磷，血磷仍未達目標再加磷結合劑（起始 30–60 mg/kg/天，分次拌入餐中）〔IRIS〕',
    '請在身體狀況穩定、沒有噁心時，用 1–2 週以上慢慢換成腎臟處方，避免產生食物厭惡',
+   '鉀只有在血鉀偏低或用藥需要時才補充；除非肥胖，選擇熱量密度較高的飲食以維持肌肉〔AAHA 2021〕',
+   '貓不吃腎臟處方時：比對替代食物實際的磷、蛋白質與 kcal/g；包裝寫「高齡」沒有 AAFCO 標準，不代表磷適合〔AAHA 2021〕',
    '多給濕食、多處放置水碗或飲水機，增加喝水量',
    '食慾下降或體重減輕時請儘早回診，可考慮食慾刺激劑或餵食管，避免長期熱量不足'],
   mon:['換飲食後 2–4 週追蹤血磷、BUN／Creatinine、體重、BCS 與 MCS']},
- {id:'ckd',sp:DOG,g:'腎臟與泌尿',n:'慢性腎病 CKD（犬）',t:{prot:[4.5,7],phos:[50,130],na:[20,50]},r:['iris','inhouse'],iris:true,
+ {id:'ckd',sp:DOG,g:'腎臟與泌尿',n:'慢性腎病 CKD（犬）',t:{prot:[4.5,7],phos:[50,130],na:[20,50]},r:['iris','aaha','inhouse'],iris:true,
   adv:['IRIS 第 3 期起建議限制蛋白質並控制磷攝取；腎臟處方蛋白質約 4.5–7 g/100 kcal、磷 50–130 mg/100 kcal〔IRIS；院內講義〕',
    '先以飲食限磷，血磷仍未達目標再加磷結合劑（起始 30–60 mg/kg/天，分次拌入餐中）〔IRIS〕',
    '腎病與心臟病犬鈉攝取約 0.2–0.5 g/1000 kcal（20–50 mg/100 kcal）〔院內講義〕',
-   '請在身體狀況穩定時，用 1–2 週以上慢慢換成腎臟處方，避免產生食物厭惡'],
+   '請在身體狀況穩定時，用 1–2 週以上慢慢換成腎臟處方，避免產生食物厭惡',
+   '鉀只有在血鉀偏低或用藥需要時才補充；除非肥胖，選擇熱量密度較高的飲食以維持肌肉〔AAHA 2021〕'],
   mon:['換飲食後 2–4 週追蹤血磷、BUN／Creatinine、尿蛋白（UPC）、血壓與體重']},
  {id:'ckddm',sp:CAT,g:'腎臟與泌尿',n:'CKD 合併糖尿病（貓）',t:{carb:[4,6.6]},r:['inhouse'],
   adv:['CKD 合併糖尿病的貓，碳水化合物約 4–6.6 g/100 kcal〔院內講義〕']},
@@ -3884,6 +3896,12 @@ const NDZ=[
   adv:['CKD 合併慢性腸病（IBD）的犬，蛋白質約 3.4–7.7 g/100 kcal〔院內講義〕']},
  {id:'ckdibd',sp:CAT,g:'腎臟與泌尿',n:'CKD 合併慢性腸病（貓）',t:{prot:[6.1,9.3]},r:['inhouse'],
   adv:['CKD 合併慢性腸病（IBD）的貓，蛋白質約 6.1–9.3 g/100 kcal〔院內講義〕']},
+ {id:'pln',sp:null,g:'腎臟與泌尿',n:'蛋白流失性腎病（蛋白尿）',t:{},r:['aaha'],pln:true,
+  adv:['依蛋白尿程度，把蛋白質攝取量從目前減少 25–50%，但仍需滿足必需胺基酸；有氮血症時同時限磷〔AAHA 2021〕',
+   '減少多少是「相對於目前的攝取量」，所以要先算出目前每天吃進多少蛋白質〔AAHA 2021〕'],
+  mon:['換飲食後追蹤 UPC、白蛋白、體重與肌肉量']},
+ {id:'aki',sp:null,g:'腎臟與泌尿',n:'急性腎損傷 AKI',t:{},r:['aaha'],assist:true,
+  adv:['急性腎損傷給予中度蛋白質；高分解代謝時以重症營養方式處理〔AAHA 2021〕']},
  {id:'stru',sp:null,g:'腎臟與泌尿',n:'鳥糞石（溶解期）',t:{},r:['uro'],
   adv:['依醫師處方使用鳥糞石溶解飲食，溶解期間只吃這種食物，不要混其他飼料或零食〔ACVIM 2016〕',
    '感染引起的鳥糞石需同時使用抗生素直到結石溶解〔ACVIM 2016〕'],
@@ -3905,16 +3923,24 @@ const NDZ=[
  {id:'panc',sp:DOG,g:'腸胃與胰臟',n:'胰臟炎（犬）',t:{fat:[null,2]},r:['inhouse'],
   adv:['胰臟炎犬選擇低脂飲食：脂肪 <2 g/100 kcal（脂肪熱量 <17%）〔院內講義〕',
    '止吐後儘早恢復進食（早期腸道營養），不建議長時間禁食',
+   '先檢視原本的脂肪攝取量，並確認是否有高脂血症〔AAHA 2021〕',
    '有高脂血症時避免高脂肪的恢復期營養品〔院內講義〕',
    '避免高脂零食與人類食物（肉皮、油炸物、骨頭湯）']},
  {id:'ulf',sp:DOG,g:'腸胃與胰臟',n:'淋巴管擴張／高脂血症（犬，超低脂）',t:{fat:[null,1.1]},r:['inhouse'],
   adv:['淋巴管擴張或嚴重高脂血症的犬可使用超低脂飲食，脂肪約 1.1 g/100 kcal〔院內講義〕']},
- {id:'pancc',sp:CAT,g:'腸胃與胰臟',n:'胰臟炎（貓）',t:{},r:['inhouse'],
-  adv:['貓胰臟炎不需要限制脂肪，重點是儘早恢復進食與足夠熱量',
+ {id:'pancc',sp:CAT,g:'腸胃與胰臟',n:'胰臟炎（貓）',t:{},r:['aaha','panc'],
+  adv:['貓胰臟炎建議儘早腸道營養；目前證據不支持所有慢性胰臟炎貓都要限制脂肪〔ACVIM 2021〕',
+   '可考慮限制抗原（水解或新蛋白）飲食，並評估是否合併腸病與進食耐受度〔AAHA 2021〕',
    '貓厭食超過 3 天有肝脂肪沉積風險，應考慮餵食管']},
- {id:'ce',sp:null,g:'腸胃與胰臟',n:'慢性腸病（飲食試驗）',t:{},r:[],
-  adv:['先以高消化率、水解蛋白或新蛋白飲食進行約 2 週的飲食試驗，期間不給其他食物',
-   '犬蛋白流失性腸病常需同時使用低脂或超低脂飲食']},
+ {id:'agi',sp:null,g:'腸胃與胰臟',n:'急性嘔吐／腹瀉',t:{},r:['aaha'],
+  adv:['急性嘔吐或腹瀉：選擇高消化率、低到中等脂肪的飲食〔AAHA 2021〕']},
+ {id:'ce',sp:null,g:'腸胃與胰臟',n:'慢性腸病（飲食試驗）',t:{},r:['aaha'],
+  adv:['慢性腸病：使用新蛋白或水解蛋白飲食，依情況調整纖維或脂肪；約 2 週的飲食試驗期間不給其他食物〔AAHA 2021〕',
+   '同時檢查維生素 B12（cobalamin）與葉酸〔AAHA 2021〕']},
+ {id:'ple',sp:DOG,g:'腸胃與胰臟',n:'蛋白流失性腸病 PLE（犬）',t:{},r:['aaha'],
+  adv:['蛋白流失性腸病：低脂飲食，必要時合併限制抗原（水解或新蛋白）〔AAHA 2021〕','淋巴管擴張時可考慮超低脂飲食']},
+ {id:'fib',sp:null,g:'腸胃與胰臟',n:'纖維反應性結腸炎／便秘',t:{},r:['aaha'],
+  adv:['纖維可能改善結腸炎；但頑固性便秘（obstipation）時要小心高纖飲食，不要所有腸道問題都用同一種纖維策略〔AAHA 2021〕']},
  {id:'afr',sp:null,g:'腸胃與胰臟',n:'食物過敏（排除飲食）',t:{},r:[],
   adv:['以水解蛋白或新蛋白飲食進行至少 8 週的排除飲食試驗',
    '試驗期間不給零食、人類食物、有味道的藥物或咀嚼型預防藥（請與醫師討論替代品）',
@@ -3927,15 +3953,20 @@ const NDZ=[
   adv:['以餵食管提供完整熱量，第 1 天由 RER 的 25–33% 開始，3–4 天內逐步增加到 RER',
    '避免用針筒強迫餵食，容易造成食物厭惡',
    '恢復期每天追蹤鉀、磷、鎂與血糖，留意再餵食症候群；可補充維生素 B1']},
- {id:'anx',sp:DOG,g:'重症與住院',n:'長期厭食／重症恢復（犬）',t:{prot:[7.2,null],fat:[5,null]},r:['inhouse','wsava'],assist:true,
+ {id:'anx',sp:DOG,g:'重症與住院',n:'長期厭食／重症恢復（犬）',t:{prot:[7.2,null],fat:[5,null]},r:['inhouse','aaha'],assist:true,
   adv:['長期厭食的犬使用中高蛋白、中高脂肪的恢復期飲食：蛋白質 >7.2 g/100 kcal、脂肪約 5 g/100 kcal〔院內講義〕',
    '厭食超過 3–5 天或預期無法自行進食時，應考慮輔助餵食或餵食管',
-   '住院期間以 RER 為目標，分 3–4 天逐步增加，不需要一開始就乘疾病係數']},
- {id:'anx',sp:CAT,g:'重症與住院',n:'長期厭食／重症恢復（貓）',t:{prot:[7.5,null],fat:[5.5,null]},r:['inhouse','wsava'],assist:true,
+   '住院期間以 RER 為目標，分 3–4 天逐步增加，不需要一開始就乘疾病係數',
+   '自主進食 ≤⅓ RER，且調整餵食方式與用藥後仍無改善，強烈建議 72 小時內放置腸道餵食管〔AAHA 2021〕',
+   '不再建議用針筒強迫餵食，容易造成食物厭惡與吸入性肺炎〔AAHA 2021〕',
+   '重症配方要符合原本的疾病限制（例如犬胰臟炎的脂肪）；管餵的水與沖管水要算進每日輸液量〔AAHA 2021〕']},
+ {id:'anx',sp:CAT,g:'重症與住院',n:'長期厭食／重症恢復（貓）',t:{prot:[7.5,null],fat:[5.5,null]},r:['inhouse','aaha'],assist:true,
   adv:['長期厭食的貓使用中高蛋白、中高脂肪的恢復期飲食：蛋白質約 7.5 g/100 kcal、脂肪約 5.5 g/100 kcal〔院內講義〕',
    '重症初期可使用水解蛋白較多的配方，恢復期居家可改回一般蛋白配方；水解配方可能較容易軟便〔院內講義〕',
    '貓厭食超過 3 天有肝脂肪沉積風險，應考慮餵食管',
-   '有肝腦症時不建議使用高蛋白恢復期配方〔院內講義〕']},
+   '有肝腦症時不建議使用高蛋白恢復期配方〔院內講義〕',
+   '自主進食 ≤⅓ RER，且調整餵食方式與用藥後仍無改善，強烈建議 72 小時內放置腸道餵食管；不再建議針筒強迫餵食〔AAHA 2021〕',
+   '管餵的水與沖管水要算進每日輸液量〔AAHA 2021〕']},
  {id:'oral',sp:null,g:'重症與住院',n:'口腔疼痛（口炎、術後）',t:{},r:['inhouse'],
   adv:['口炎或口腔手術後進食會痛，請給軟食、慕斯或泡軟的飼料，可稍微加溫增加香味〔院內講義〕',
    '疼痛控制後食慾仍差時，請回診評估是否需要餵食管']},
@@ -3943,18 +3974,19 @@ const NDZ=[
   adv:['甲亢貓需要高蛋白（≥40% 熱量、乾物重 >55%）、低碳水（<15% 熱量）的飲食，並控制磷 <250 mg/100 kcal〔院內講義〕',
    '若使用限碘處方飲食，必須只吃這種食物（包括零食與其他飼料），否則效果會下降'],
   mon:['治療後追蹤 T4、腎指數與體重；甲亢控制後原本隱藏的腎病可能出現']},
- {id:'dm',sp:CAT,g:'內分泌',n:'糖尿病（貓）',t:{prot:[11.4,null]},r:['dm'],lab:{prot:'≥11.4（≥40% 熱量）'},
+ {id:'dm',sp:CAT,g:'內分泌',n:'糖尿病（貓）',t:{prot:[11.4,null],carb:[null,3.4]},r:['dm','dm26'],lab:{prot:'≥11.4（≥40% 熱量）',carb:'≤3.4（約 12% 熱量，參考值）'},
   adv:['糖尿病貓建議高蛋白（≥40% 熱量）、低碳水化合物飲食，搭配胰島素有機會緩解〔AAHA 2018〕',
    '改成低碳水飲食後胰島素需求可能下降，換飼料期間請密切監測血糖，避免低血糖〔AAHA 2018〕',
-   '肥胖的糖尿病貓應同時逐步減重〔AAHA 2018〕'],
+   '肥胖的糖尿病貓應同時逐步減重；要分清楚是肥胖還是糖尿病造成的體重減輕〔AAHA 2018；AAHA 2021〕',
+   '碳水約 12% 熱量為參考目標；不常規建議高纖飲食；高蛋白可能與蛋白尿衝突〔AAHA 2026〕'],
   mon:['換飼料後 1–2 週追蹤血糖曲線或連續血糖監測']},
  {id:'dm',sp:DOG,g:'內分泌',n:'糖尿病（犬）',t:{},r:['dm'],
   adv:['每天固定餐數、固定份量，配合胰島素時間餵食〔AAHA 2018〕',
-   '避免高脂飲食（增加胰臟炎風險）；纖維含量較高的飲食可能有助血糖平穩〔AAHA 2018〕',
+   '避免高脂飲食（增加胰臟炎風險）；可考慮含可溶／不可溶纖維的飲食；過重時控制熱量〔AAHA 2018；AAHA 2021〕',
    '零食也要計入每日熱量，並固定給予時間'],
   mon:['定期追蹤血糖曲線、果糖胺與體重']}];
 const NDZ_GROUPS=['健康／生命階段','體重','腎臟與泌尿','心臟','腸胃與胰臟','肝臟','重症與住院','內分泌'];
-const NUT_SCR=[['wl','體重非預期減少'],['mus','肌肉量流失'],['app','食慾下降或挑食'],['gi','嘔吐、腹瀉等腸胃症狀'],['dz','慢性疾病或正在服藥'],['diet','自製、生食或非傳統飲食'],['treat','零食超過每日熱量 10%'],['supp','使用營養補充品'],['hosp','目前住院中'],['env','家中多寵、餵食環境不佳']];
+const NUT_SCR=[['wl','體重非預期改變'],['mus','任何程度的肌肉量流失'],['app','食慾下降或挑食'],['gi','嘔吐、腹瀉等腸胃症狀'],['dz','慢性疾病或正在服藥'],['diet','飲食是否均衡或安全有疑慮（自製、生食等）'],['feed','疾病或進食問題影響攝取'],['treat','零食超過每日熱量 10%'],['supp','使用營養補充品'],['hosp','目前住院中'],['env','家中多寵、餵食環境不佳']];
 const NUT_GEN_ADV=[
  '換飼料時請用 7–10 天逐漸混合轉換',
  '零食、人類食物與餵藥用的食物合計不超過每日總熱量的 10%〔AAHA 2021〕',
@@ -3963,9 +3995,9 @@ const NUT_GEN_ADV=[
 const NUT_GEN_MON=['2–4 週後回診量體重、評估 BCS 與 MCS，依結果調整熱量','食慾或體重明顯改變時請提早回診'];
 const NUT_FAC_EXTRA=[['rer','住院／重症：RER ×1.0'],['k60','心衰竭犬：60 kcal/kg/天'],['1.5s','高齡：RER ×1.5（院內講義）'],['custom','自訂係數']];
 
-function blankNUT(){return {p:{...blankP(),bcs:'',mcs:''},dz:[],iris:'',scr:[],anx:'',hist:{diet:'',amt:'',treat:'',supp:''},
+function blankNUT(){return {p:{...blankP(),bcs:'',mcs:''},dz:[],iris:'',scr:[],anx:'',hist:{diet:'',amt:'',treat:'',supp:'',why:'',access:''},
   cal:{kg:'',ideal:'',fac:'',cf:''},food:{name:'',kcal:'',can:'',meals:'2',basis:'100kcal',moist:'',prot:'',fat:'',carb:'',phos:'',na:''},
-  assist:{on:false,days:'',kml:'1',meals:'4'},adv:'',mon:'',incTbl:true}}
+  assist:{on:false,days:'',kml:'1',meals:'4',vol:''},adv:'',mon:'',incTbl:true}}
 const nutDz=()=>NDZ.filter(d=>(S.nut.dz||[]).includes(d.id)&&(!d.sp||d.sp===S.nut.p.sp));
 const nutNum=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:NaN};
 const r0=x=>Math.round(x),r1=x=>Math.round(x*10)/10;
@@ -3989,7 +4021,7 @@ function nutIdealFromBcs(){const b=bcs9(S.nut.p),w=nutNum(S.nut.cal.kg||S.nut.p.
 function nutWeightPlan(x){if(!x||!x.ideal||!(x.wt>0))return null;const cat=S.nut.p.sp===CAT,diff=x.wt-x.kg;if(Math.abs(diff)<0.05)return null;
   if(diff<0)return {gain:true,txt:`目前 ${x.wt} kg，目標 ${x.kg} kg（需增加 ${r1(-diff)} kg）；先以目前熱量餵食，每 1–2 週依體重調整，肌肉量流失時確認蛋白質足夠`};
   const lo=cat?0.005:0.01,hi=0.02,wk=r=>Math.ceil(Math.log(x.kg/x.wt)/Math.log(1-r));
-  return {txt:`目前 ${x.wt} kg → 理想 ${x.kg} kg（需減 ${r1(diff)} kg）；建議每週減 ${r1(lo*100)}–${hi*100}%（約 ${r0(x.wt*lo*1000)}–${r0(x.wt*hi*1000)} g／週），預估約 ${wk(hi)}–${wk(lo)} 週達成`}}
+  return {txt:`目前 ${x.wt} kg → 理想 ${x.kg} kg（需減 ${r1(diff)} kg）；建議每週減 ${r1(lo*100)}–${hi*100}%（約 ${r0(x.wt*lo*1000)}–${r0(x.wt*hi*1000)} g／週），預估約 ${wk(hi)}–${wk(lo)} 週達成（每次回診以最新體重重新計算）`}}
 function nutFoodVal(n){const f=S.nut.food,v=nutNum(f[n]);if(!isFinite(v))return NaN;const kd=nutNum(f.kcal);
   if(f.basis==='100kcal')return v;if(!(kd>0))return NaN;
   let pct=v;if(f.basis==='dm'){const m=nutNum(f.moist);if(!isFinite(m))return NaN;pct=v*(100-m)/100}
@@ -4007,8 +4039,15 @@ function nutRows(x){const T=nutTargets();return NUTR.filter(([n])=>T[n]).map(([n
   return {n,l,u,range:nutRange(o)+` ${u}/100 kcal`,conflict,dayT:o.lo!=null?day(o.lo)+(o.hi!=null?'–'+day(o.hi):''):o.hi!=null?'≤'+day(o.hi):'',
     cur:isFinite(cur)?(u==='g'?r1(cur):r0(cur))+` ${u}/100 kcal`:'',curDay:day(cur),ok,src:[...new Set(o.src)].join('、')}})}
 function nutAssistPlan(x){const a=S.nut.assist;if(!a.on||!x)return null;const days=nutNum(S.nut.anx),b=bcs9(S.nut.p),risk=(days>=5)||(b>0&&b<=3);
-  const steps=risk?[25,50,75,100]:[33,67,100],kml=nutNum(a.kml)||1,meals=+a.meals||4,wt=x.wt>0?x.wt:x.kg;
-  return {risk,rows:steps.map((p,i)=>{const kc=x.rer*p/100,ml=kc/kml;return {d:i+1,p,kc:r0(kc),ml:r0(ml),meal:r0(ml/meals),mlkg:r1(ml/meals/wt)}}),kml,meals}}
+  const steps=risk?[25,50,75,100]:[33,67,100],kml=nutNum(a.kml)||1,meals=+a.meals||4,wt=x.wt>0?x.wt:x.kg,vol=Math.max(0,nutNum(a.vol)||0),volP=vol>0?r0(vol/x.rer*100):null;
+  return {risk,vol:r0(vol),volP,tube:volP!=null&&volP<=33,rows:steps.map((p,i)=>{const kc=x.rer*p/100,need=Math.max(0,kc-vol),ml=need/kml;return {d:i+1,p,kc:r0(kc),need:r0(need),ml:r0(ml),meal:r0(ml/meals),mlkg:r1(ml/meals/wt)}}),kml,meals}}
+function nutProtCheck(x){if(!x||!x.ideal||!(x.wt>x.kg))return null;const cat=S.nut.p.sp===CAT,per=cat?5:2.5,need=per*x.kg,dens=need/x.der*100,cur=nutFoodVal('prot');
+  const got=isFinite(cur)?cur*x.der*0.9/100:NaN;
+  return {need:r1(need),dens:r1(dens),got:isFinite(got)?r1(got):null,ok:isFinite(got)?got>=need*0.95:null,
+    txt:`減重蛋白質下限：每天 ≥${r1(need)} g（${per} g/kg 理想體重）；以 ${x.der} kcal 計算，主食需 ≥${r1(dens)} g/100 kcal（${r0(dens*10)} g/1,000 kcal）`+(isFinite(got)?`；目前飼料（扣除 10% 零食熱量）約 ${r1(got)} g／天，${got>=need?'足夠':got>=need*0.95?'接近下限（請再確認實際吃的量）':'不足，建議改用減重處方'}`:'')+'〔AAHA 2014〕'}}
+function nutPln(x){if(!nutDz().some(d=>d.pln)||!x)return null;const cur=nutFoodVal('prot');
+  if(!isFinite(cur))return {txt:'蛋白尿：在下方填入目前飼料的蛋白質，就能算出減少 25–50% 後的目標量'};
+  const g=cur*x.der/100;return {txt:`蛋白尿：目前飼料蛋白質約 ${r1(g)} g／天（${r1(cur)} g/100 kcal），減少 25–50% 後目標約 ${r1(g*0.5)}–${r1(g*0.75)} g／天（${r1(cur*0.5)}–${r1(cur*0.75)} g/100 kcal）；仍需滿足必需胺基酸〔AAHA 2021〕`}}
 function nutOmega(x){if(!nutDz().some(d=>d.id==='cardd')||!x||!(x.wt>0))return '';return `omega-3 參考量：EPA 約 ${r0(40*x.wt)} mg／天、DHA 約 ${r0(25*x.wt)} mg／天（40 與 25 mg/kg）〔ACVIM 2019〕`}
 function nutCalLine(x){return `每日熱量約 ${x.der} kcal（${x.ideal?'以理想體重':'體重'} ${x.kg} kg，RER ${x.rer} kcal ${x.facTxt}）`+
   (x.g?`；${S.nut.food.name?S.nut.food.name+' ':''}每天約 ${x.g} 公克，分 ${x.meals} 餐，每餐約 ${r0(x.g/x.meals)} 公克`:'')+(x.cans?`；罐頭約 ${x.cans} 罐／天`:'')+
@@ -4026,9 +4065,9 @@ function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
     ${pIn('breed','品種')}${pIn('sex','性別／絕育','list="dl-sex"')}${pIn('age','年齡')}${pIn('wt','體重 (kg)','inputmode="decimal"')}
     <div class="fld"><label for="p-nut-date">日期</label><input type="date" id="p-nut-date" data-k="nut" data-p="date" value="${esc(p.date)}"></div>
     ${pIn('bcs','BCS','list="dl-bcs"')}${pIn('mcs','MCS','list="dl-mcs"')}${attIn('nut')}</div></div>`;
-  h+=`<div class="card"><h2>營養評估篩檢 <small>WSAVA 2011：有任一項就建議做完整營養評估；BCS ≤3 或 ≥7 會自動標記</small></h2>
+  h+=`<div class="card"><h2>營養評估篩檢 <small>AAHA 2021：每位病患每次就診都篩檢體重、BCS、MCS 與飲食史；BCS &lt;4 或 &gt;5、任何肌肉流失會自動標記，有任一項就做延伸評估</small></h2>
     <div class="grp">${NUT_SCR.map(([v,l])=>`<button type="button" class="chip${st.scr.includes(v)?' on':''}" data-nutscr="${v}">${l}</button>`).join('')}</div>
-    <div class="pgrid">${fIn('anx','厭食或吃很少的天數','例 4','numeric')}${fIn('hist.diet','目前飲食（品牌／種類）','例：腎臟處方乾糧＋濕食','text')}${fIn('hist.amt','每天餵食量','例：乾糧 40 g＋罐頭半罐','text')}${fIn('hist.treat','零食／人類食物','例：肉條 2 條','text')}${fIn('hist.supp','營養補充品','例：魚油、益生菌','text')}</div>
+    <div class="pgrid">${fIn('anx','厭食或吃很少的天數','例 4','numeric')}${fIn('hist.diet','目前飲食（品牌／種類）','例：腎臟處方乾糧＋濕食','text')}${fIn('hist.amt','每天餵食量','例：乾糧 40 g＋罐頭半罐','text')}${fIn('hist.treat','零食／人類食物','例：肉條 2 條','text')}${fIn('hist.supp','補充品與餵藥用食物','例：魚油、包藥用肉泥','text')}${fIn('hist.why','選擇這個食物的原因','例：網路推薦、怕過敏','text')}${fIn('hist.access','餵食方式與家中作息','例：任食、多貓共用碗','text')}</div>
     <p class="hint" id="nut-scrflag" style="margin:6px 0 0">${nutScrFlag()}</p></div>`;
   h+=`<div class="card"><h2>疾病與營養目標 <small>可複選；目標值來自院內《各種疾病營養份》講義與各共識，會自動換算成每日攝取量並比對目前飼料；同時勾選多個疾病時取交集</small></h2>
     ${NDZ_GROUPS.map(g=>{const ds=dzs.filter(d=>d.g===g);return ds.length?`<p class="sub">${g}</p><div class="grp">${ds.map(d=>`<button type="button" class="chip${st.dz.includes(d.id)?' on':''}" data-nutdz="${d.id}">${esc(d.n.replace(/（[犬貓]）$/,''))}</button>`).join('')}</div>`:''}).join('')}
@@ -4042,15 +4081,15 @@ function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
     <div class="airow"><button class="btn" data-nutideal="1">依 BCS 估算理想體重</button><span class="hint">BCS 每高於 5 分一級，約多 10% 體重〔WSAVA〕</span></div>
     <div class="calout" id="nut-calout">${nutCalHTML()}</div></div>`;
   const f=st.food,bas=[['100kcal','每 100 kcal'],['asfed','% 原物料（包裝標示）'],['dm','% 乾物重']];
-  h+=`<div class="card"><h2>建議飼料與營養比對 <small>填入飼料熱量即可算每天公克數；填入營養成分會換算成每 100 kcal 並與目標比對</small></h2>
+  h+=`<div class="card"><h2>建議飼料與營養比對 <small>填入飼料熱量即可算每天公克數；填入營養成分會換算成每 100 kcal 並與目標比對（×10 即指引常用的每 1,000 kcal）；多重疾病時依此表找出相容的飲食，沒有合適的請諮詢營養專科</small></h2>
     <div class="pgrid">${fIn('food.name','飼料名稱','例：腎臟處方乾糧','text')}${fIn('food.kcal','飼料熱量 (kcal/kg)','例 3800')}${fIn('food.can','罐頭熱量 (kcal/罐)','可不填')}${fIn('food.meals','每天餐數','2','numeric')}</div>
     <p class="sub">營養成分標示方式</p><div class="grp">${bas.map(([v,l])=>`<button type="button" class="chip${f.basis===v?' on':''}" data-nutbasis="${v}">${l}</button>`).join('')}</div>
     <div class="pgrid">${f.basis==='dm'?fIn('food.moist','水分 (%)','例 10'):''}${NUTR.map(([n,l,u])=>fIn('food.'+n,`${l}（${f.basis==='100kcal'?u+'/100 kcal':'%'}）`,'')).join('')}</div>
     <div id="nut-cmp">${nutCmpHTML()}</div>
     <label class="chk"><input type="checkbox" data-nutb="incTbl"${st.incTbl?' checked':''}> 報告附上營養目標比對表</label></div>`;
-  h+=`<div class="card"><h2>輔助餵食計畫 <small>住院、厭食或餵食管；以 RER 為目標分 3 天增加，有再餵食症候群風險時改為 4 天</small></h2>
+  h+=`<div class="card"><h2>輔助餵食計畫 <small>住院、厭食或餵食管；過重以理想體重、其他以目前體重計算 RER；分 3 天增加，有再餵食症候群風險時改為 4 天；管餵量＝當日目標 − 自主進食</small></h2>
     <label class="chk"><input type="checkbox" data-nutassist="1"${st.assist.on?' checked':''}> 需要輔助餵食（報告附上逐日計畫）</label>
-    <div class="pgrid">${fIn('assist.kml','流質飲食熱量 (kcal/ml)','例 1.0')}${fIn('assist.meals','每天餐數','4','numeric')}</div>
+    <div class="pgrid">${fIn('assist.vol','自主進食 (kcal/天)','例 50')}${fIn('assist.kml','流質飲食熱量 (kcal/ml)','例 1.0')}${fIn('assist.meals','每天餐數','4','numeric')}</div>
     <div id="nut-assist">${nutAssistHTML()}</div></div>`;
   const adv=[...new Set([...nutDz().flatMap(d=>d.adv),...NUT_GEN_ADV])],mon=[...new Set([...nutDz().flatMap(d=>d.mon||[]),...NUT_GEN_MON])];
   h+=`<div class="card"><h2>飲食建議 <small>點選加入，可再修改；勾選的疾病會出現對應建議</small></h2>
@@ -4065,26 +4104,27 @@ function nutFacAutoLab(){const v=nutFacDef(),o=[...CALF[S.nut.p.sp],...NUT_FAC_E
 function nutIrisHint(){const s=S.nut.iris,cat=S.nut.p.sp===CAT;
   return s==='1'?'第 1 期：一般不需限制蛋白質與磷，維持良好營養與水分':s==='2'?`第 2 期：血磷目標 <4.5 mg/dl（不低於 2.7）；開始補充 omega-3${cat?'，早期腎病用一般食物時磷 <250 mg/100 kcal〔院內講義〕':''}〔IRIS〕`:
    s==='3'?'第 3 期：血磷目標 <5.0 mg/dl；建議腎臟處方飲食，限制蛋白質與磷〔IRIS〕':s==='4'?`第 4 期：血磷目標 <6.0 mg/dl；${cat?'嚴重腎病磷 <100 mg/100 kcal〔院內講義〕；':''}常需餵食管維持熱量〔IRIS〕`:'選擇分期後會顯示血磷目標'}
-function nutScrFlag(){const st=S.nut,b=bcs9(st.p),f=[];if(b>0&&(b<=3||b>=7))f.push(`BCS ${b}/9`);
-  if(/中度|嚴重/.test(st.p.mcs||''))f.push('肌肉量流失');const d=nutNum(st.anx);if(d>=3)f.push(`厭食 ${d} 天`);
-  const n=st.scr.length+f.length;return n?`有 ${n} 項風險因子${f.length?'（'+f.join('、')+'）':''}：建議完整營養評估並制定飲食計畫〔WSAVA 2011〕`:'目前沒有勾選風險因子'}
+function nutScrFlag(){const st=S.nut,b=bcs9(st.p),f=[];if(b>0&&(b<4||b>5))f.push(`BCS ${b}/9`);
+  if(/輕微|中度|嚴重/.test(st.p.mcs||''))f.push('肌肉量流失');const d=nutNum(st.anx);if(d>=3)f.push(`厭食 ${d} 天`);
+  const n=st.scr.length+f.length;return n?`有 ${n} 項風險因子${f.length?'（'+f.join('、')+'）':''}：建議做延伸營養評估並制定飲食計畫〔AAHA 2021〕`:'目前沒有勾選風險因子'}
 function nutCalHTML(){const x=nutCalc();if(!x)return '<span class="hint">請填入體重（基本資料或上方欄位）</span>';const wp=nutWeightPlan(x),om=nutOmega(x);
   return `RER = 70 × ${x.kg}<sup>0.75</sup>${x.ideal?'（理想體重）':''} = <b>${x.rer}</b> kcal／天${x.lin?`<span class="hint">（線性公式 30×kg+70 = ${x.lin}）</span>`:''}<br>`+
    `每日熱量需求 = ${x.fac==='k60'?`60 × ${x.wt>0?x.wt:x.kg} kg`:`${x.rer} ${x.facTxt}`} = <b>${x.der}</b> kcal／天${x.perkg?`（約 ${x.perkg} kcal/kg 目前體重）`:''}<br>`+
    (x.g?`飼料每天約 <b>${x.g}</b> 公克，分 ${x.meals} 餐，每餐約 <b>${r0(x.g/x.meals)}</b> 公克<br>`:'<span class="hint">在下方填入飼料熱量（kcal/kg）即可換算公克數</span><br>')+
    (x.cans?`罐頭約 <b>${x.cans}</b> 罐／天<br>`:'')+`零食上限（10%）約 <b>${x.treat}</b> kcal／天；每日總飲水量約 <b>${x.water}</b> ml（以 1 ml／kcal 估算）`+
-   (wp?`<br><b>${wp.gain?'增重':'減重'}計畫：</b>${esc(wp.txt)}`:'')+(om?`<br>${esc(om)}`:'')}
+   (wp?`<br><b>${wp.gain?'增重':'減重'}計畫：</b>${esc(wp.txt)}`:'')+(()=>{const pc=nutProtCheck(x);return pc?`<br><b style="color:${pc.ok===false?'var(--warn)':'inherit'}">${esc(pc.txt)}</b>`:''})()+(()=>{const pl=nutPln(x);return pl?`<br>${esc(pl.txt)}`:''})()+(om?`<br>${esc(om)}`:'')}
 function nutCmpHTML(){const x=nutCalc(),R=nutRows(x);if(!R.length)return '<p class="hint">勾選有營養目標的疾病後，這裡會列出目標與每日攝取量。</p>';
   return `<div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>目標</th><th>每日目標量</th><th>目前飼料</th><th>每日攝取</th><th>比對</th></tr></thead><tbody>${R.map(r=>`<tr class="${r.ok&&r.ok!=='符合'?'babn':''}"><td>${r.l}</td><td>${esc(r.range)}${r.conflict?' <b style="color:var(--warn)">疾病目標互相衝突，請醫師決定</b>':''}<br><span class="hint">${esc(r.src)}</span></td><td>${esc(r.dayT)}</td><td>${esc(r.cur)}</td><td>${esc(r.curDay)}</td><td>${esc(r.ok)}</td></tr>`).join('')}</tbody></table></div>`}
 function nutAssistHTML(){const A=nutAssistPlan(nutCalc());if(!S.nut.assist.on)return '';if(!A)return '<p class="hint">請先填入體重</p>';
-  return `${A.risk?'<p class="hint" style="color:var(--warn)">厭食 ≥5 天或 BCS ≤3：再餵食症候群風險，改為 4 天漸進，前幾天每天追蹤磷、鉀、鎂與血糖</p>':''}
-    <div class="btwrap"><table class="btable"><thead><tr><th>天數</th><th>% RER</th><th>kcal／天</th><th>ml／天</th><th>每餐 ml（${A.meals} 餐）</th><th>ml/kg／餐</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td>第 ${r.d} 天</td><td>${r.p}%</td><td>${r.kc}</td><td>${r.ml}</td><td>${r.meal}</td><td>${r.mlkg}</td></tr>`).join('')}</tbody></table></div>
-    <p class="hint">初期每餐容量宜小（約 5–10 ml/kg），耐受後再增加；管餵前後以溫水沖管。</p>`}
+  return `${A.risk?'<p class="hint" style="color:var(--warn)">厭食 ≥5 天或 BCS ≤3：再餵食症候群風險，改為 4 天漸進，前幾天每天追蹤磷、鉀、鎂與血糖</p>':''}${A.volP!=null?`<p class="hint"${A.tube?' style="color:var(--warn)"':''}>自主進食約 ${A.volP}% RER${A.tube?'（≤⅓ RER）：若調整餵食方式與用藥仍無改善，強烈建議 72 小時內放置腸道餵食管；不建議針筒強迫餵食〔AAHA 2021〕':''}</p>`:''}
+    <div class="btwrap"><table class="btable"><thead><tr><th>天數</th><th>% RER</th><th>目標 kcal</th><th>管餵 kcal</th><th>ml／天</th><th>每餐 ml（${A.meals} 餐）</th><th>ml/kg／餐</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td>第 ${r.d} 天</td><td>${r.p}%</td><td>${r.kc}</td><td>${r.need}</td><td>${r.ml}</td><td>${r.meal}</td><td>${r.mlkg}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">初期每餐容量宜小，耐受後再增加；先評估耐受度再往上加。管餵的水、稀釋水與沖管水要算進每日輸液量〔AAHA 2021〕。</p>`}
 function nutRefresh(){const m={'nut-calout':nutCalHTML,'nut-cmp':nutCmpHTML,'nut-assist':nutAssistHTML,'nut-scrflag':nutScrFlag};
   for(const [id,fn] of Object.entries(m)){const o=document.getElementById(id);if(o){const h=fn();if(o.innerHTML!==h)o.innerHTML=h}}
   const a=document.getElementById('nut-facauto');if(a)a.textContent=nutFacAutoLab()}
 function nutSummary(){const x=nutCalc(),o=[];if(x)o.push(nutCalLine(x));const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);
   const R=nutRows(x);if(R.length)o.push('營養目標（每 100 kcal）：'+R.map(r=>`${r.l} ${r.range.replace(/ (g|mg)\/100 kcal$/,' $1')}`).join('、'));
+  const pc=nutProtCheck(x);if(pc)o.push(pc.txt);const pl=nutPln(x);if(pl)o.push(pl.txt);
   const om=nutOmega(x);if(om)o.push(om);return [...o,...lines(S.nut.adv)]}
 function nutPushTo(k){const L=nutSummary();if(!L.length){toast('營養建議還沒有內容');return}
   const f=k==='abd'?'rec':'diet',cur=lines(S[k][f]||'').filter(l=>!l.startsWith('每日熱量需求約')&&!l.startsWith('每日熱量約'));
@@ -4120,7 +4160,7 @@ function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
     <div class="r"><span style="width:17%">絕育：${blank(sx.n,3)}</span><span style="width:20%">體重：${p.wt?`<b>${esc(p.wt)} kg</b>`:'＿＿ kg'}</span><span style="width:16%">BCS：${blank(String(p.bcs||'').replace(/\/9$/,''),2)}／9</span><span style="width:27%">MCS：${blank(p.mcs,5)}</span><span>病歷：${blank(p.chart)}</span></div>${p.att?`
     <div class="r"><span>主治醫師：<b>${esc(p.att)}</b></span></div>`:''}</div>`});
   const dz=nutDz();
-  const scr=[...NUT_SCR.filter(([v])=>st.scr.includes(v)).map(a=>a[1])],h=st.hist,hist=[['目前飲食',h.diet],['每天餵食量',h.amt],['零食／人類食物',h.treat],['營養補充品',h.supp]].filter(a=>String(a[1]||'').trim());
+  const scr=[...NUT_SCR.filter(([v])=>st.scr.includes(v)).map(a=>a[1])],h=st.hist,hist=[['目前飲食',h.diet],['每天餵食量',h.amt],['零食／人類食物',h.treat],['補充品與餵藥用食物',h.supp],['選擇原因',h.why],['餵食方式與作息',h.access]].filter(a=>String(a[1]||'').trim());
   if(dz.length||scr.length||hist.length||nutNum(st.anx)>0){B.push({h:'<div class="hsec">營養評估</div>',keep:1});
     if(dz.length)B.push({h:`<ul class="hrec"><li>評估重點：<b>${esc(dz.map(d=>d.n).join('、'))}</b>${dz.some(d=>d.iris)&&st.iris?`（IRIS 第 ${esc(st.iris)} 期）`:''}</li></ul>`});
     if(scr.length||nutNum(st.anx)>0)B.push({h:`<ul class="hrec"><li>風險因子：${esc([...scr,...(nutNum(st.anx)>0?[`厭食或吃很少 ${st.anx} 天`]:[])].join('、'))}</li></ul>`});
@@ -4132,6 +4172,7 @@ function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
     if(x.cans)L.push(`罐頭每天約 <b>${x.cans} 罐</b>`);
     L.push(`零食上限約 ${x.treat} kcal／天；每日總飲水量（含食物水分）約 ${x.water} ml`);
     const wp=nutWeightPlan(x);if(wp)L.push(`<b>${wp.gain?'增重':'減重'}計畫：</b>${esc(wp.txt)}`);
+    const pc=nutProtCheck(x);if(pc)L.push(esc(pc.txt));const pl=nutPln(x);if(pl)L.push(esc(pl.txt));
     const om=nutOmega(x);if(om)L.push(esc(om));
     L.forEach(l=>B.push({h:`<ul class="hrec"><li>${l}</li></ul>`}))}
   const R=nutRows(x);
@@ -4141,9 +4182,9 @@ function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
     B.push({h:`<p class="hnote">目標依據：${esc([...new Set(R.flatMap(r=>r.src.split('、')))].join('、'))}。每日量以每日熱量 ${x?x.der:'—'} kcal 換算。</p>`})}
   const A=nutAssistPlan(x);
   if(A){B.push({h:'<div class="hsec">輔助餵食計畫</div>',keep:1});
-    B.push({h:`<table class="bt"><colgroup><col style="width:16%"><col style="width:14%"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:16%"></colgroup><tr class="hd"><td>天數</td><td>% RER</td><td>kcal／天</td><td>ml／天</td><td>每餐 ml（${A.meals} 餐）</td><td>ml/kg／餐</td></tr>`+
-      A.rows.map(r=>`<tr><td>第 ${r.d} 天</td><td>${r.p}%</td><td>${r.kc}</td><td>${r.ml}</td><td>${r.meal}</td><td>${r.mlkg}</td></tr>`).join('')+'</table>'});
-    B.push({h:`<p class="hnote">流質飲食以 ${A.kml} kcal/ml 計算。${A.risk?'有再餵食症候群風險，前幾天每天追蹤磷、鉀、鎂與血糖。':''}初期每餐容量宜小，耐受後再增加。</p>`})}
+    B.push({h:`<table class="bt"><colgroup><col style="width:13%"><col style="width:11%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:17%"><col style="width:14%"></colgroup><tr class="hd"><td>天數</td><td>% RER</td><td>目標 kcal</td><td>管餵 kcal</td><td>ml／天</td><td>每餐 ml（${A.meals} 餐）</td><td>ml/kg／餐</td></tr>`+
+      A.rows.map(r=>`<tr><td>第 ${r.d} 天</td><td>${r.p}%</td><td>${r.kc}</td><td>${r.need}</td><td>${r.ml}</td><td>${r.meal}</td><td>${r.mlkg}</td></tr>`).join('')+'</table>'});
+    B.push({h:`<p class="hnote">流質飲食以 ${A.kml} kcal/ml 計算${A.vol?`，已扣除自主進食 ${A.vol} kcal（約 ${A.volP}% RER）`:''}。${A.tube?'自主進食 ≤⅓ RER，建議 72 小時內放置腸道餵食管。':''}${A.risk?'有再餵食症候群風險，前幾天每天追蹤磷、鉀、鎂與血糖。':''}初期每餐容量宜小，耐受後再增加。</p>`})}
   const adv=lines(st.adv),mon=lines(st.mon);
   B.push({h:'<div class="hsec rec">飲食建議</div>',keep:1});
   if(adv.length)adv.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:adv">${esc(l)}</li></ul>`}));else B.push({h:'<div style="height:30px"></div>'});
@@ -4151,14 +4192,14 @@ function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
   B.push({h:'<div class="hend"></div>'});
   const refs=nutRefKeys();if(refs.length){B.push({h:'<div class="hsec">參考文獻</div>',keep:1});refs.forEach(k=>B.push({h:`<p class="hnote">${esc(NUT_REFS[k])}</p>`}))}
   return B}
-function nutRefKeys(){const all=[...lines(S.nut.adv),...lines(S.nut.mon)].join('\n'),k=new Set(['aaha','wsava']);
+function nutRefKeys(){const all=[...lines(S.nut.adv),...lines(S.nut.mon)].join('\n'),k=new Set(['aaha','wsava']);if(!window.US_PUBLIC)k.add('lesson');
   nutDz().forEach(d=>d.r.forEach(r=>k.add(r)));Object.entries(NUT_RLAB).forEach(([r,l])=>{if(all.includes('〔'+l)||all.includes('；'+l))k.add(r)});
   return Object.keys(NUT_REFS).filter(r=>k.has(r))}
 function nutText(){const st=S.nut,p=st.p,x=nutCalc(),o=['營養評估與飲食計畫',`日期：${fmtDate(p.date)}　飼主：${p.owner}　寵物：${p.name}（${p.chart}）　主治醫師：${p.att||SET.doctor||''}`,`${p.sp}　${p.breed}　${p.sex}　${p.age}　體重 ${p.wt?p.wt+' kg':''}　BCS ${p.bcs}　MCS ${p.mcs}`,''];
   const dz=nutDz();if(dz.length)o.push('【評估重點】',dz.map(d=>d.n).join('、')+(dz.some(d=>d.iris)&&st.iris?`（IRIS 第 ${st.iris} 期）`:''),'');
-  if(x){o.push('【每日熱量與餵食量】',nutCalLine(x));const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);const om=nutOmega(x);if(om)o.push(om);o.push('')}
+  if(x){o.push('【每日熱量與餵食量】',nutCalLine(x));const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);const pc=nutProtCheck(x);if(pc)o.push(pc.txt);const pl=nutPln(x);if(pl)o.push(pl.txt);const om=nutOmega(x);if(om)o.push(om);o.push('')}
   const R=nutRows(x);if(R.length){o.push('【營養目標比對】');R.forEach(r=>o.push(`${r.l}：目標 ${r.range}${r.dayT?`（每日 ${r.dayT}）`:''}${r.cur?`；目前 ${r.cur}${r.curDay?`（每日 ${r.curDay}）`:''} ${r.ok}`:''}`));o.push('')}
-  const A=nutAssistPlan(x);if(A){o.push('【輔助餵食計畫】');A.rows.forEach(r=>o.push(`第 ${r.d} 天：${r.p}% RER＝${r.kc} kcal，${r.ml} ml／天，每餐 ${r.meal} ml`));o.push('')}
+  const A=nutAssistPlan(x);if(A){o.push('【輔助餵食計畫】');A.rows.forEach(r=>o.push(`第 ${r.d} 天：${r.p}% RER＝${r.kc} kcal，管餵 ${r.need} kcal＝${r.ml} ml／天，每餐 ${r.meal} ml`));o.push('')}
   const adv=lines(st.adv);if(adv.length){o.push('【飲食建議】');adv.forEach(l=>o.push('・'+l))}
   const mon=lines(st.mon);if(mon.length){o.push('','【監測與回診】');mon.forEach(l=>o.push('・'+l))}
   o.push('','【參考文獻】');nutRefKeys().forEach(k=>o.push(NUT_REFS[k]));return o.join('\n')}
