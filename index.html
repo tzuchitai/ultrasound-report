@@ -44,6 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .btn.danger{color:var(--warn)}
+.nfrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--panel)}.nfhead{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.nfhead>.fld{flex:1;min-width:110px}.nfno{align-self:center;color:var(--muted);min-width:14px}.nfbar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.nfbtns{display:flex;gap:4px;flex-wrap:wrap}.nfbtns .btn{padding:3px 9px;font-size:13px}.nfdet{margin-top:4px}.nfq{width:100%;max-width:320px;margin:0 0 6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
 .btn.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
 .btn.aib{color:var(--ai);border-color:var(--ai)}
 .btn:disabled{opacity:.5;cursor:default}
@@ -4000,7 +4001,7 @@ const NUT_GEN_MON=['2–4 週後回診量體重、評估 BCS 與 MCS，依結果
 const NUT_FAC_EXTRA=[['2w','活動量大／工作犬 ×2.0（可到 ×5.0）'],['rer','住院／重症：RER ×1.0'],['k60','心衰竭犬：60 kcal/kg/天'],['1.5s','高齡：RER ×1.5（院內講義）'],['custom','自訂係數']];
 
 function blankNUT(){return {p:{...blankP(),bcs:'',mcs:''},dz:[],iris:'',scr:[],anx:'',hist:{diet:'',amt:'',treat:'',supp:'',why:'',access:'',kcal:''},
-  cal:{kg:'',ideal:'',fac:'',cf:'',goal:'5'},food:{name:'',kcal:'',can:'',meals:'2',basis:'100kcal',moist:'',cup:'',prot:'',fat:'',carb:'',fib:'',phos:'',ca:'',na:'',cu:''},
+  cal:{kg:'',ideal:'',fac:'',cf:'',goal:'5'},food:{meals:'2'},cur:[],
   assist:{on:false,days:'',kml:'1',meals:'4',vol:''},adv:'',mon:'',incTbl:true}}
 const nutDz=()=>NDZ.filter(d=>(S.nut.dz||[]).includes(d.id)&&(!d.sp||d.sp===S.nut.p.sp));
 const nutNum=v=>{const n=parseFloat(String(v??'').replace(/[０-９．－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,，\s]/g,''));return isFinite(n)?n:NaN};
@@ -4019,18 +4020,14 @@ function nutCalc(){const st=S.nut,c=st.cal,wt=nutNum(c.kg||st.p.wt),ideal=nutNum
   else if(fac==='custom'){const f=nutNum(c.cf);der=f>0?rer*f:rer;facTxt=f>0?'×'+f:'×1.0（未填自訂係數）'}
   else if(fac==='2w'){der=rer*2;facTxt='×2.0（工作犬可到 ×5.0）'}
   else {der=rer*nutNum(fac);facTxt='×'+fac}
-  const lin=kg>=2&&kg<=45?30*kg+70:NaN,f=st.food,kd=nutNum(f.kcal),can=nutNum(f.can),meals=+f.meals||2;
+  nutMigrate();const lin=kg>=2&&kg<=45?30*kg+70:NaN,meals=+st.food.meals||2;
   return {wt,kg,ideal:ideal>0,fac,facTxt,rer:r0(rer),lin:isFinite(lin)?r0(lin):null,der:r0(der),perkg:wt>0?r0(der/wt):null,
-    g:kd>0?r0(der/kd*1000):null,cans:can>0?r1(der/can):null,meals,treat:r0(der*0.1),water:r0(der)}}
+    plan:nutRecPlan(r0(der),meals),meals,treat:r0(der*0.1),water:r0(der)}}
 function nutIdealFromBcs(){const b=bcs9(S.nut.p),w=nutNum(S.nut.cal.kg||S.nut.p.wt),g=+S.nut.cal.goal||5;if(!(b>0)||!(w>0)||b===g)return NaN;return r1(w*(1+0.1*(g-5))/(1+0.1*(b-5)))}
 function nutWeightPlan(x){if(!x||!x.ideal||!(x.wt>0))return null;const cat=S.nut.p.sp===CAT,diff=x.wt-x.kg;if(Math.abs(diff)<0.05)return null;
   if(diff<0)return {gain:true,txt:`目前 ${x.wt} kg，目標 ${x.kg} kg（需增加 ${r1(-diff)} kg）；先以目前熱量餵食，每 1–2 週依體重調整，肌肉量流失時確認蛋白質足夠`};
   const lo=cat?0.005:0.01,hi=0.02,wk=r=>Math.ceil(Math.log(x.kg/x.wt)/Math.log(1-r));
   return {txt:`目前 ${x.wt} kg → 理想 ${x.kg} kg（需減 ${r1(diff)} kg）；建議每週減 ${r1(lo*100)}–${hi*100}%（約 ${r0(x.wt*lo*1000)}–${r0(x.wt*hi*1000)} g／週），預估約 ${wk(hi)}–${wk(lo)} 週達成（每次回診以最新體重重新計算）`}}
-function nutFoodVal(n){const f=S.nut.food,v=nutNum(f[n]);if(!isFinite(v))return NaN;const kd=nutNum(f.kcal);
-  if(f.basis==='100kcal')return v;if(f.basis==='cup'){const c=nutNum(f.cup);return c>0?v/c*100:NaN}if(!(kd>0))return NaN;
-  let pct=v;if(f.basis==='dm'){const m=nutNum(f.moist);if(!isFinite(m))return NaN;pct=v*(100-m)/100}
-  return NUT_MG.has(n)?pct*1e6/kd:pct*1000/kd}
 function nutTargets(){const out={};nutDz().forEach(d=>{for(const [n,[lo,hi]] of Object.entries(d.t||{})){let L=lo,H=hi;
     if(d.iris&&n==='phos'&&d.sp===CAT){const s=+S.nut.iris;if(s===2){L=null;H=250}else if(s===4){L=80;H=100}}
     const o=out[n]||(out[n]={lo:null,hi:null,src:[],lab:[]});
@@ -4049,7 +4046,7 @@ function nutAssistPlan(x){const a=S.nut.assist;if(!a.on||!x)return null;const da
 function nutProtCheck(x){if(!x||!x.ideal||!(x.wt>x.kg))return null;const cat=S.nut.p.sp===CAT,per=cat?5:2.5,need=per*x.kg,dens=need/x.der*100,cur=nutFoodVal('prot');
   const got=isFinite(cur)?cur*x.der*0.9/100:NaN;
   return {need:r1(need),dens:r1(dens),got:isFinite(got)?r1(got):null,ok:isFinite(got)?got>=need*0.95:null,
-    txt:`減重蛋白質下限：每天 ≥${r1(need)} g（${per} g/kg 理想體重）；以 ${x.der} kcal 計算，主食需 ≥${r1(dens)} g/100 kcal（${r0(dens*10)} g/1,000 kcal）`+(isFinite(got)?`；目前飼料（扣除 10% 零食熱量）約 ${r1(got)} g／天，${got>=need?'足夠':got>=need*0.95?'接近下限（請再確認實際吃的量）':'不足，建議改用減重處方'}`:'')+'〔AAHA 2014〕'}}
+    txt:`減重蛋白質下限：每天 ≥${r1(need)} g（${per} g/kg 理想體重）；以 ${x.der} kcal 計算，主食需 ≥${r1(dens)} g/100 kcal（${r0(dens*10)} g/1,000 kcal）`+(isFinite(got)?`；建議飲食（扣除 10% 零食熱量）約 ${r1(got)} g／天，${got>=need?'足夠':got>=need*0.95?'接近下限（請再確認實際吃的量）':'不足，建議改用減重處方'}`:'')+'〔AAHA 2014〕'}}
 function nutPln(x){if(!nutDz().some(d=>d.pln)||!x)return null;const cur=nutFoodVal('prot');
   if(!isFinite(cur))return {txt:'蛋白尿：在下方填入目前飼料的蛋白質，就能算出減少 25–50% 後的目標量'};
   const g=cur*x.der/100;return {txt:`蛋白尿：目前飼料蛋白質約 ${r1(g)} g／天（${r1(cur)} g/100 kcal），減少 25–50% 後目標約 ${r1(g*0.5)}–${r1(g*0.75)} g／天（${r1(cur*0.5)}–${r1(cur*0.75)} g/100 kcal）；仍需滿足必需胺基酸〔AAHA 2021〕`}}
@@ -4069,47 +4066,181 @@ function nutLvlHTML(){const sp=S.nut.p.sp,T=nutTargets(),ns=NUTR.filter(([n])=>i
     return `<tr><td>${l}</td><td>${(Math.round(v*10**d)/10**d)} ${u}</td><td>${esc(j.basis)}</td><td>${esc(j.res)}</td><td>${bd?(j.g?bd:bd+'＊'):'—'}</td></tr>`});
   const cp=nutFoodVal('ca')/nutFoodVal('phos');
   const cpTxt=!isFinite(cp)?'':sp===DOG?`鈣磷比 ${Math.round(cp*100)/100}（AAFCO 成犬 1:1–2:1${cp<1?'，偏低':cp>2?'，偏高':'，符合'}）`:`鈣磷比 ${Math.round(cp*100)/100}`;
-  return `<p class="sub">飼料營養判讀（每 100 kcal，${sp}）</p><div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>目前飼料</th><th>依據（guideline 優先）</th><th>判讀</th><th>一般分級</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`+
+  return `<p class="sub">建議飲食營養判讀（每 100 kcal，${sp}${(S.nut.food.items||[]).filter(r=>!nutFoodEmpty(r)).length>1?'，依熱量占比合併':''}）</p><div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>建議飲食</th><th>依據（guideline 優先）</th><th>判讀</th><th>一般分級</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`+
    (cpTxt?`<p class="hint" style="margin:4px 0 0">${cpTxt}</p>`:'')+
    `<p class="hint" style="margin:4px 0 0">判讀順序：已勾選疾病的 guideline 目標 → AAFCO 營養標準。「一般分級」低／中／高僅供描述飼料特性${fb?'；＊＝該營養素沒有 guideline 數值，分級取自 VetsBowl 臨床參考範圍':''}。</p>`}
+function nutOmega(x){if(!nutDz().some(d=>d.id==='cardd')||!x||!(x.wt>0))return '';return `omega-3 參考量：EPA 約 ${r0(40*x.wt)} mg／天、DHA 約 ${r0(25*x.wt)} mg／天（40 與 25 mg/kg）〔ACVIM 2019〕`}
+function nutCalLine(x){return `每日熱量約 ${x.der} kcal（${x.ideal?'以理想體重':'體重'} ${x.kg} kg，RER ${x.rer} kcal ${x.facTxt}）`+
+  (x.plan.length?'；'+nutPlanLines(x).join('；'):'')+
+  `；零食上限約 ${x.treat} kcal／天；每日總飲水量（含食物水分）約 ${x.water} ml〔AAHA 2021〕`}
+
+/* ---- 多種食物（一種一行）與飼料庫 ---- */
+function nutBlankFood(){return {name:'',kcal:'',unit:'',un:'罐',basis:'asfed',moist:'',prot:'',fat:'',carb:'',fib:'',phos:'',ca:'',na:'',cu:''}}
+const NUT_FF=Object.keys(nutBlankFood());
+function nutMigrate(){const st=S.nut;if(!Array.isArray(st.cur))st.cur=[];const f=st.food;
+  if(!Array.isArray(f.items)){const it=nutBlankFood(),has=['name','kcal','can','cup',...NUTR.map(a=>a[0])].some(k=>String(f[k]||'').trim());
+    if(has){it.name=f.name||'';it.kcal=f.kcal||'';it.basis=f.basis||'asfed';it.moist=f.moist||'';
+      if(f.basis==='cup'){it.unit=f.cup||'';it.un='杯'}else if(f.can){it.unit=f.can;it.un='罐'}
+      NUTR.forEach(([n])=>{it[n]=f[n]||''})}
+    f.items=[{...it,share:''}]}
+  if(!f.meals)f.meals='2'}
+const nutFoodEmpty=r=>!String(r.name||'').trim()&&!(nutNum(r.kcal)>0)&&!(nutNum(r.unit)>0)&&!NUTR.some(([n])=>isFinite(nutNum(r[n])));
+function nutPer100(f,n){const v=nutNum(f[n]);if(!isFinite(v))return NaN;const kd=nutNum(f.kcal);
+  if(f.basis==='100kcal')return v;if(f.basis==='cup'){const c=nutNum(f.unit);return c>0?v/c*100:NaN}if(!(kd>0))return NaN;
+  let pct=v;if(f.basis==='dm'){const m=nutNum(f.moist);if(!isFinite(m))return NaN;pct=v*(100-m)/100}
+  return NUT_MG.has(n)?pct*1e6/kd:pct*1000/kd}
+function nutRowKcal(r){const a=nutNum(r.amt);if(!(a>0))return NaN;if(r.au==='kcal')return a;if(r.au==='u'){const u=nutNum(r.unit);return u>0?a*u:NaN}const kd=nutNum(r.kcal);return kd>0?a*kd/1000:NaN}
+function nutCurTot(){nutMigrate();const rows=S.nut.cur.filter(r=>!nutFoodEmpty(r)||nutNum(r.amt)>0);if(!rows.length)return null;
+  const ks=rows.map(nutRowKcal),kc=ks.reduce((a,b)=>a+(isFinite(b)?b:0),0),miss=ks.some(k=>!isFinite(k)),n={};
+  NUTR.forEach(([k])=>{let s=0,ok=true;rows.forEach((r,i)=>{const v=nutPer100(r,k);if(!isFinite(v)||!isFinite(ks[i]))ok=false;else s+=v*ks[i]/100});n[k]=ok&&kc>0?s:NaN});
+  return {rows,ks,kcal:kc,miss,n}}
+function nutActualKcal(){const t=nutCurTot();return t&&t.kcal>0?t.kcal:nutNum(S.nut.hist.kcal)}
+function nutShares(){nutMigrate();const it=S.nut.food.items,use=it.map(r=>!nutFoodEmpty(r)),s=it.map((r,i)=>use[i]?nutNum(r.share):NaN);
+  const given=s.filter(v=>v>0).reduce((a,b)=>a+b,0),blank=s.filter((v,i)=>use[i]&&!(v>0)).length,rest=blank?Math.max(0,100-given)/blank:0;
+  const out=s.map((v,i)=>!use[i]?0:v>0?v:rest),tot=out.reduce((a,b)=>a+b,0);return out.map(v=>tot>0?v/tot*100:0)}
+function nutFoodVal(n){nutMigrate();const it=S.nut.food.items,sh=nutShares();let s=0,w=0;
+  for(let i=0;i<it.length;i++){if(!(sh[i]>0))continue;const v=nutPer100(it[i],n);if(!isFinite(v))return NaN;s+=v*sh[i];w+=sh[i]}return w>0?s/w:NaN}
+const nutU=v=>v<1?Math.round(v*100)/100:r1(v);
+function nutRecPlan(der,meals){nutMigrate();const it=S.nut.food.items,sh=nutShares();
+  return it.map((r,i)=>{if(!(sh[i]>0))return null;const kc=der*sh[i]/100,kd=nutNum(r.kcal),u=nutNum(r.unit),g=kd>0?kc/kd*1000:NaN;
+    return {i,name:String(r.name||'').trim()||`食物 ${i+1}`,share:r0(sh[i]),kc:r0(kc),g:isFinite(g)?r0(g):null,meal:isFinite(g)?r0(g/meals):null,units:u>0?nutU(kc/u):null,un:r.un||'份'}}).filter(Boolean)}
+function nutPlanLine(p,meals,multi){const tail=multi?`（占熱量 ${p.share}%，${p.kc} kcal）`:'';
+  if(p.g!=null)return `${p.name}：每天約 ${p.g} 公克${p.units!=null?`（約 ${p.units} ${p.un}）`:''}，分 ${meals} 餐，每餐約 ${p.meal} 公克${tail}`;
+  if(p.units!=null)return `${p.name}：每天約 ${p.units} ${p.un}${tail||`（${p.kc} kcal）`}`;
+  return `${p.name}：每天 ${p.kc} kcal（填入熱量即可換算份量）`}
+function nutPlanLines(x){if(!x)return [];const P=x.plan||[];return P.map(p=>nutPlanLine(p,x.meals,P.length>1))}
+function nutRowDesc(r,k){const a=nutNum(r.amt),un=r.un||'份';return `${String(r.name||'').trim()||'未命名'}${a>0?` ${a}${r.au==='u'?' '+un:r.au==='kcal'?' kcal':' g'}`:''}${isFinite(k)&&r.au!=='kcal'?`（${r0(k)} kcal）`:''}`}
+const nutFmt=(n,v)=>{const u=(NUTR.find(a=>a[0]===n)||[])[2],d=n==='cu'?2:u==='g'?1:0;return Math.round(v*10**d)/10**d}
+function nutCurLines(){const t=nutCurTot();if(!t)return [];const x=nutCalc(),wt=x&&x.wt>0?x.wt:nutNum(S.nut.p.wt),T=nutTargets(),o=[];
+  o.push('目前飲食：'+t.rows.map((r,i)=>nutRowDesc(r,t.ks[i])).join('、'));
+  if(t.kcal>0){const ns=NUTR.filter(([n])=>isFinite(t.n[n])).map(([n,l,u])=>`${l} ${nutFmt(n,t.n[n])} ${u}${n==='prot'&&wt>0?`（${r1(t.n[n]/wt)} g/kg）`:''}`);
+    o.push(`目前每天合計約 ${r0(t.kcal)} kcal${x?`（計算需求的 ${r0(t.kcal/x.der*100)}%）`:''}${ns.length?'；'+ns.join('、'):''}${t.miss?'（部分食物缺熱量或份量未計入）':''}`);
+    const bad=NUTR.filter(([n])=>isFinite(t.n[n])).map(([n,l])=>{const j=nutJudge(n,t.n[n]/t.kcal*100,T);return /低於|高於/.test(j.res)?`${l}${j.res.replace(/^(低於|高於)/,'$1')}`:''}).filter(Boolean);
+    if(bad.length)o.push('目前飲食與目標比對：'+bad.join('、'))}
+  return o}
+function nutCurHTML(){const t=nutCurTot();if(!t)return '<p class="hint">一種食物一行（乾糧、罐頭、零食、自製都可以），填每天吃的量就會加總熱量與營養素。</p>';
+  const x=nutCalc(),wt=x&&x.wt>0?x.wt:nutNum(S.nut.p.wt),T=nutTargets();
+  let h=`<p style="margin:6px 0"><b>目前每天合計約 ${r0(t.kcal)} kcal</b>${x?`（計算需求 ${x.der} kcal 的 ${r0(t.kcal/x.der*100)}%）`:''}${t.miss?'<span class="hint">；有食物缺熱量或份量，未計入</span>':''}</p>`;
+  const rows=t.kcal>0?NUTR.filter(([n])=>isFinite(t.n[n])).map(([n,l,u])=>{const day=t.n[n],dens=day/t.kcal*100,j=nutJudge(n,dens,T);
+    return `<tr class="${/低於|高於/.test(j.res)?'babn':''}"><td>${l}</td><td>${nutFmt(n,day)} ${u}</td><td>${n==='prot'&&wt>0?r1(day/wt)+' g/kg':''}</td><td>${nutFmt(n,dens)} ${u}/100 kcal</td><td>${esc(j.res||'—')}</td></tr>`}):[];
+  h+=rows.length?`<div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>每天總量</th><th>每公斤體重</th><th>整體（每 100 kcal）</th><th>判讀（guideline 優先）</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+    :'<p class="hint">展開各食物的「營養成分」填入後，會加總每天的蛋白質、脂肪、磷等總量。</p>';
+  return h}
+function nutRowSum(kind,i){const st=S.nut;if(kind==='cur'){const r=st.cur[i];if(!r)return '';const k=nutRowKcal(r);if(!isFinite(k))return '填熱量與每天的量後計算';
+    const p=nutPer100(r,'prot');return `約 ${r0(k)} kcal／天${isFinite(p)?`・蛋白質 ${r1(p*k/100)} g`:''}`}
+  const x=nutCalc();if(!x)return '填體重後計算份量';const p=(x.plan||[]).find(q=>q.i===i);if(!p)return '空白行（不列入）';
+  return p.g!=null?`每天約 ${p.g} g${p.units!=null?`（${p.units} ${p.un}）`:''}・${p.kc} kcal・占 ${p.share}%`:p.units!=null?`每天約 ${p.units} ${p.un}・${p.kc} kcal・占 ${p.share}%`:`${p.kc} kcal・占 ${p.share}%（填熱量換算份量）`}
+let NUT_OPEN=new Set();
+function nutRowsHTML(kind){const st=S.nut,arr=kind==='cur'?st.cur:st.food.items,base=kind==='cur'?'cur':'food.items';
+  const inp=(i,k,l,ph='',im='decimal',w='')=>`<div class="fld"${w?` style="${w}"`:''}><label for="t-nut-${base}.${i}.${k}">${l}</label><input id="t-nut-${base}.${i}.${k}" data-k="nut" data-f="${base}.${i}.${k}" value="${esc(arr[i][k]||'')}" placeholder="${esc(ph)}" inputmode="${im}"></div>`;
+  const bas=[['asfed','% 原物料（包裝）'],['dm','% 乾物重'],['100kcal','每 100 kcal'],['cup','每單位（罐／杯）']];
+  return arr.map((r,i)=>{const key=kind+i,open=NUT_OPEN.has(key),un=r.un||'罐',nn=NUTR.filter(([n])=>String(r[n]||'').trim()).length;
+    const amt=kind==='cur'?`<div class="fld"><label for="t-nut-${base}.${i}.amt">每天吃的量</label><div style="display:flex;gap:4px"><input id="t-nut-${base}.${i}.amt" data-k="nut" data-f="${base}.${i}.amt" value="${esc(r.amt||'')}" placeholder="例 40" inputmode="decimal" style="flex:1;min-width:0"><select data-k="nut" data-f="${base}.${i}.au" aria-label="份量單位">${[['g','公克'],['u',un],['kcal','kcal']].map(([v,l])=>`<option value="${v}"${(r.au||'g')===v?' selected':''}>${esc(l)}</option>`).join('')}</select></div></div>`
+      :inp(i,'share','熱量占比 (%)',arr.length>1?'未填平均分配':'100');
+    return `<div class="nfrow"><div class="nfhead"><b class="nfno">${i+1}</b>${inp(i,'name','名稱','例：腎臟處方乾糧','text','flex:2.2')}${inp(i,'kcal','熱量 (kcal/kg)','例 3800')}${inp(i,'unit','每單位熱量 (kcal)','罐／杯／包')}${inp(i,'un','單位','罐','text','max-width:64px;min-width:56px')}${amt}</div>
+     <div class="nfbar"><span class="hint" data-nutsum="${kind}|${i}">${esc(nutRowSum(kind,i))}</span><span class="nfbtns"><button type="button" class="btn" data-nutopen="${key}">${open?'收合':'營養成分'}${nn?`（${nn}）`:''}</button><label class="btn" style="cursor:pointer" title="拍照讀取這一行">📷<input type="file" accept="image/*,application/pdf" multiple hidden data-nutocr="${kind}|${i}"></label><button type="button" class="btn" data-nutsave="${kind}|${i}">存入飼料庫</button><button type="button" class="btn danger" data-nutdel="${kind}|${i}" aria-label="刪除第 ${i+1} 行">✕</button></span></div>
+     ${open?`<div class="nfdet"><p class="sub">營養成分標示方式</p><div class="grp">${bas.map(([v,l])=>`<button type="button" class="chip${(r.basis||'asfed')===v?' on':''}" data-nutrb="${kind}|${i}|${v}">${l}</button>`).join('')}</div>
+      <div class="pgrid">${r.basis==='dm'?inp(i,'moist','水分 (%)','例 10'):''}${NUTR.map(([n,l,u])=>inp(i,n,`${l}（${r.basis==='100kcal'?u+'/100 kcal':r.basis==='cup'?u+'／'+un:'%'}）`)).join('')}</div></div>`:''}</div>`}).join('')}
+function nutAddBar(kind){return `<div class="airow"><button type="button" class="btn" data-nutadd="${kind}">＋ 新增一行</button><label class="btn" style="cursor:pointer">📷 拍照／PDF 新增<input type="file" accept="image/*,application/pdf" multiple hidden data-nutocr="${kind}"></label><select data-nutlibpick="${kind}" aria-label="從飼料庫加入">${nutLibOpts()}</select></div><p class="hint" id="nut-ocr-${kind}" style="margin:2px 0 0"></p>`}
+
+/* 飼料庫：管理者在 claude.ai 存於帳號資料庫（各裝置同步），其他情況存在此瀏覽器 */
+const NUT_LIBKEY='usr-nutlib';let NUT_LIB=[],NUT_LIBDB=null,NUT_LIBQ='',NUT_LIBFIRST=true;
+try{NUT_LIB=JSON.parse(localStorage.getItem(NUT_LIBKEY)||'[]');if(!Array.isArray(NUT_LIB))NUT_LIB=[]}catch(e){NUT_LIB=[]}
+const nutLibSort=()=>NUT_LIB.sort((a,b)=>String(a.name).localeCompare(String(b.name),'zh-Hant'));
+function nutLibCache(){try{localStorage.setItem(NUT_LIBKEY,JSON.stringify(NUT_LIB))}catch(e){}}
+function nutLibClean(f){const o={};NUT_FF.forEach(k=>{o[k]=String(f[k]??'').slice(0,k==='name'?80:20)});o.name=o.name.trim();if(!['asfed','dm','100kcal','cup'].includes(o.basis))o.basis='asfed';return o}
+function nutLibSub(db){if(!db||NUT_LIBDB)return;NUT_LIBDB=db;
+  try{db.collection('nutfoods').onSnapshot(sn=>{const remote=sn.docs.map(d=>({...nutLibClean(d.data()||{}),id:d.id}));
+    if(NUT_LIBFIRST){NUT_LIBFIRST=false;const ids=new Set(remote.map(r=>r.id)),loc=NUT_LIB.filter(f=>f.id&&!ids.has(f.id));
+      loc.forEach(f=>db.collection('nutfoods').doc(f.id).set(nutLibClean(f)).catch(()=>{}));NUT_LIB=[...remote,...loc]}else NUT_LIB=remote;
+    nutLibSort();nutLibCache();nutLibRefresh()},()=>{})}catch(e){NUT_LIBDB=null}}
+async function nutLibSave(food,quiet){const c=nutLibClean(food);if(!c.name){if(!quiet)toast('請先填食物名稱');return false}
+  const old=NUT_LIB.find(f=>f.name===c.name),id=old?old.id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(old)Object.assign(old,c);else NUT_LIB.push({...c,id});nutLibSort();nutLibCache();
+  if(NUT_LIBDB){try{await NUT_LIBDB.collection('nutfoods').doc(id).set(c)}catch(e){if(!quiet)toast('已存在此瀏覽器；同步到帳號失敗')}}
+  nutLibRefresh();if(!quiet)toast(old?`已更新飼料庫：${c.name}`:`已存入飼料庫：${c.name}`);return true}
+async function nutLibDel(id){const f=NUT_LIB.find(x=>x.id===id);if(!f||!confirm(`從飼料庫刪除「${f.name}」？`))return;
+  NUT_LIB=NUT_LIB.filter(x=>x.id!==id);nutLibCache();if(NUT_LIBDB){try{await NUT_LIBDB.collection('nutfoods').doc(id).delete()}catch(e){}}nutLibRefresh()}
+function nutLibOpts(){return `<option value="">從飼料庫加入…（${NUT_LIB.length} 種）</option>`+NUT_LIB.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}${nutNum(f.kcal)>0?` · ${esc(f.kcal)} kcal/kg`:nutNum(f.unit)>0?` · ${esc(f.unit)} kcal/${esc(f.un||'份')}`:''}</option>`).join('')}
+function nutLibListHTML(){const q=NUT_LIBQ.trim().toLowerCase(),L=NUT_LIB.filter(f=>!q||String(f.name).toLowerCase().includes(q));
+  if(!NUT_LIB.length)return '<p class="hint">飼料庫還是空的。可用上方按鈕匯入，或在上面任何一行按「存入飼料庫」。</p>';
+  const bl={asfed:'% 原物料',dm:'% 乾物重','100kcal':'每 100 kcal',cup:'每單位'};
+  return `<div class="btwrap"><table class="btable"><thead><tr><th>名稱</th><th>kcal/kg</th><th>每單位</th><th>標示</th><th>營養素</th><th></th></tr></thead><tbody>${L.map(f=>`<tr><td>${esc(f.name)}</td><td>${esc(f.kcal||'')}</td><td>${nutNum(f.unit)>0?`${esc(f.unit)} kcal/${esc(f.un||'份')}`:''}</td><td>${bl[f.basis]||''}</td><td>${NUTR.filter(([n])=>String(f[n]||'').trim()).length}／${NUTR.length}</td><td><button type="button" class="btn danger" data-nutlibdel="${esc(f.id)}" aria-label="刪除 ${esc(f.name)}">✕</button></td></tr>`).join('')}</tbody></table></div>`}
+function nutLibHTML(){return `<div class="card" id="nut-libcard"><h2>飼料庫 <small>存放各品牌處方飼料的營養資料，上面「目前飲食」與「建議飼料」都能直接選用。可匯入包裝照片、產品手冊 PDF（AI 讀取），或 Excel／CSV 表格</small></h2>
+    <div class="airow"><label class="btn" style="cursor:pointer">📷 照片／PDF 匯入<input type="file" accept="image/*,application/pdf" multiple hidden data-nutocr="lib"></label><label class="btn" style="cursor:pointer">📄 Excel／CSV 匯入<input type="file" accept=".csv,.xlsx,.xls,.json" hidden data-nutlibfile="1"></label><button type="button" class="btn" data-nutlibtpl="1">下載表格範本</button><button type="button" class="btn" data-nutlibexp="1">匯出全部</button></div>
+    <p class="hint" id="nut-ocr-lib" style="margin:2px 0 6px"></p>
+    <input type="search" class="nfq" placeholder="搜尋飼料庫" value="${esc(NUT_LIBQ)}" data-nutlibq="1" aria-label="搜尋飼料庫">
+    <div id="nut-liblist">${nutLibListHTML()}</div>
+    <p class="hint" id="nut-libwhere" style="margin:6px 0 0">${NUT_LIBDB?'存在你的帳號，各裝置同步。':'存在這台電腦的瀏覽器；換電腦請用「匯出全部」再匯入。'}</p></div>`}
+function nutLibRefresh(){const l=document.getElementById('nut-liblist');if(l)l.innerHTML=nutLibListHTML();
+  document.querySelectorAll('select[data-nutlibpick]').forEach(s=>{s.innerHTML=nutLibOpts()});
+  const w=document.getElementById('nut-libwhere');if(w)w.textContent=NUT_LIBDB?'存在你的帳號，各裝置同步。':'存在這台電腦的瀏覽器；換電腦請用「匯出全部」再匯入。'}
+const NUT_HDR={name:['name','品名','名稱','飼料','產品'],kcal:['kcal_kg','kcal/kg','熱量','代謝能','me'],unit:['kcal_unit','每單位熱量','每罐熱量','每杯熱量','每包熱量'],un:['unit','unit_name','單位'],
+  basis:['basis','標示方式'],moist:['moist','moisture','水分'],prot:['prot','protein','蛋白質','粗蛋白'],fat:['fat','脂肪','粗脂肪'],carb:['carb','nfe','碳水','碳水化合物'],
+  fib:['fib','fiber','fibre','纖維','粗纖維'],phos:['phos','phosphorus','p','磷'],ca:['ca','calcium','鈣'],na:['na','sodium','鈉'],cu:['cu','copper','銅']};
+const nutHdrKey=h=>{const s=String(h||'').toLowerCase().replace(/[（(].*?[)）]/g,'').replace(/\s/g,'');return Object.keys(NUT_HDR).find(k=>NUT_HDR[k].includes(s))};
+function nutBasisNorm(v){const s=String(v||'').toLowerCase();return /1000/.test(s)?'1000':/100\s*kcal|每100/.test(s)?'100kcal':/dm|乾物/.test(s)?'dm':/cup|罐|杯|單位/.test(s)?'cup':'asfed'}
+function nutRowToFood(o){const f=nutBlankFood();for(const [h,v] of Object.entries(o)){const k=nutHdrKey(h);if(k)f[k]=String(v??'').trim()}
+  const b=nutBasisNorm(f.basis);f.basis=b==='1000'?'100kcal':b;
+  NUTR.forEach(([n])=>{let x=nutNum(f[n]);if(!isFinite(x))return;
+    // 礦物質常寫成 g／1000 kcal 或 g／100 kcal：數值很小時視為公克換成 mg（銅本來就是 mg，不換）
+    if(f.basis==='100kcal'&&['phos','ca','na'].includes(n)&&x<(b==='1000'?20:2))x*=1000;if(b==='1000')x/=10;f[n]=String(Math.round(x*1000)/1000)});
+  NUT_FF.filter(k=>!['name','un','basis'].includes(k)).forEach(k=>{const x=nutNum(f[k]);f[k]=isFinite(x)?String(x):''});if(!f.un)f.un='罐';return f}
+async function nutLibImportFile(file){const say=t=>{const s=document.getElementById('nut-ocr-lib');if(s)s.textContent=t};
+  try{let rows;if(/\.json$/i.test(file.name)){rows=JSON.parse(await file.text());if(!Array.isArray(rows))rows=rows.foods||[]}
+    else{const wb=await readBook(file),ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{defval:''})}
+    let n=0;for(const o of rows.slice(0,500)){const f=nutRowToFood(o);if(f.name&&await nutLibSave(f,true))n++}
+    say(n?`已匯入 ${n} 種到飼料庫。`:'沒有讀到資料：第一列需要欄位名稱（可先下載表格範本）。')}catch(e){say('匯入失敗：'+(e&&e.message||e))}}
+function nutLibTpl(){const H=['品名','熱量(kcal/kg)','每單位熱量(kcal)','單位','標示方式(asfed=包裝%／dm=乾物%／100kcal／1000kcal)','水分(%)','蛋白質(% 或 g)','脂肪(% 或 g)','碳水化合物(% 或 g)','粗纖維(% 或 g)','磷(% 或 mg)','鈣(% 或 mg)','鈉(% 或 mg)','銅(% 或 mg)'];
+  const ex=['範例 腎臟處方乾糧','3900','','杯','asfed','8','28','18','','3','0.5','0.7','0.25',''];
+  save_('飼料庫範本.csv',new Blob(['﻿'+[H,ex].map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}))}
+function nutLibExport(){const H=['品名','熱量(kcal/kg)','每單位熱量(kcal)','單位','標示方式','水分(%)','蛋白質','脂肪','碳水化合物','粗纖維','磷','鈣','鈉','銅'],K=['name','kcal','unit','un','basis','moist','prot','fat','carb','fib','phos','ca','na','cu'];
+  const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  save_('飼料庫.csv',new Blob(['﻿'+[H,...NUT_LIB.map(f=>K.map(k=>q(f[k]||'')))].map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'}))}
+
+/* AI 讀取：照片或 PDF，可一次多種 */
 async function nutShrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
   c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
   return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',0.85))}catch(e){return f}}
-async function nutOcr(fs){const st=document.getElementById('nut-ocr-st'),say=(t,e)=>{if(st){st.textContent=t;st.style.color=e?'#B42318':''}};
-  fs=[...fs].filter(f=>f.type.startsWith('image/')).slice(0,6);if(!fs.length)return;
-  if(!SAMPLE||!IMG_OK){say(PUBLIC?'讀取照片需要 AI：請到最下方「報告頁首與頁尾設定」輸入 Gemini 或 GPT 的 API 金鑰。':'讀取照片需要 AI，僅限網站管理者使用。',1);return}
-  say('AI 讀取標示中，約需 10–40 秒…');
-  const imgs=await Promise.all(fs.map(nutShrink));
-  const prompt=`你是獸醫營養助理。附圖是寵物飼料包裝或處方食品說明的照片。請讀出營養成分與熱量，只根據圖中文字，看不到的欄位留空字串，不要猜測或用品項常識補值。
+const NUT_AI_PROMPT=`你是獸醫營養助理。附件是寵物食品包裝、處方食品說明或產品手冊。請讀出每一種食品的熱量與營養成分，只根據附件文字，看不到的欄位留空字串，不要猜測或用常識補值。
 規則：
-- basis：圖中成分表的標示方式。包裝「保證分析值／成分分析」以百分比標示 → "asfed"；以乾物重百分比標示 → "dm"；以每 100 kcal 或每 1000 kcal 標示 → "100kcal"（每 1000 kcal 的數值請除以 10）。若同時有多種，優先 "100kcal"，其次 "asfed"。
+- 每一種產品（不同品名或不同口味）一筆；同一產品的多張照片合併成一筆。
+- basis：成分表的標示方式。包裝「保證分析值／成分分析」以百分比標示 → "asfed"；以乾物重百分比標示 → "dm"；以每 100 kcal 或每 1000 kcal 標示 → "100kcal"（每 1000 kcal 的數值請除以 10）。若同時有多種，優先 "100kcal"，其次 "asfed"。
 - prot 蛋白質、fat 脂肪、carb 碳水化合物（或 NFE；沒寫就留空）、fib 粗纖維、moist 水分；phos 磷、ca 鈣、na 鈉、cu 銅。
-- basis 為 asfed 或 dm 時全部用百分比數字（例如 0.9 代表 0.9%）；若標示為 mg/kg，換算成 %（除以 10000）；g/kg 除以 10。
+- basis 為 asfed 或 dm 時全部用百分比數字（例如 0.9 代表 0.9%）；mg/kg 換算成 %（除以 10000）；g/kg 除以 10。
 - basis 為 100kcal 時：蛋白質、脂肪、碳水、纖維用 g/100 kcal；磷、鈣、鈉、銅用 mg/100 kcal（g 請乘以 1000）。
 - 最小值／最大值（min/max、以上／以下）直接取數字。
-- kcal_kg：每公斤代謝能 (kcal ME/kg)；若標示 kcal/100 g 請乘以 10；kcal_can：每罐熱量；kcal_cup：每杯熱量。
-- name：品牌與品名（不含個人資料）。note：讀取上的疑慮（例如字跡模糊、只有部分成分），20 字內。
-只回傳 JSON：{"name":"","basis":"asfed","kcal_kg":"","kcal_can":"","kcal_cup":"","moist":"","prot":"","fat":"","carb":"","fib":"","phos":"","ca":"","na":"","cu":"","note":""}`;
-  try{const r=await SAMPLE.json(prompt,{images:imgs});if(!r||typeof r!=='object')throw new Error('格式錯誤');
-    const f=S.nut.food,got=[],num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isFinite(n)?String(Math.round(n*1000)/1000):''};
-    if(['asfed','dm','100kcal'].includes(r.basis))f.basis=r.basis;
-    const set=(k,v,l)=>{if(v!==''&&v!=null){f[k]=v;got.push(l)}};
-    set('name',String(r.name||'').slice(0,60)||'','品名');set('kcal',num(r.kcal_kg),'熱量');set('can',num(r.kcal_can),'罐頭熱量');
-    if(num(r.kcal_cup)){f.cup=num(r.kcal_cup);got.push('每杯熱量')}
-    set('moist',num(r.moist),'水分');NUTR.forEach(([n,l])=>set(n,num(r[n]),l));
-    if(f.basis==='dm'&&!f.moist)f.basis='asfed';
-    renderEditor('nut');changed('nut');
-    const s2=document.getElementById('nut-ocr-st');
-    if(s2){s2.textContent=got.length?`已填入：${got.join('、')}（${f.basis==='asfed'?'% 原物料':f.basis==='dm'?'% 乾物重':'每 100 kcal'}）${r.note?'｜'+String(r.note).slice(0,40):''}。請對照包裝確認數字。`:'照片中沒有讀到營養成分，請換一張較清楚的成分表照片。';s2.style.color=got.length?'':'#B42318'}
+- kcal_kg：每公斤代謝能 (kcal ME/kg)；kcal/100 g 請乘以 10。kcal_unit：每罐、每包或每杯熱量；unit_name：那個單位（罐、包、杯）。
+- name：品牌＋品名（＋犬／貓），不含個人資料。note：讀取疑慮，20 字內。
+只回傳 JSON：{"foods":[{"name":"","basis":"asfed","kcal_kg":"","kcal_unit":"","unit_name":"","moist":"","prot":"","fat":"","carb":"","fib":"","phos":"","ca":"","na":"","cu":"","note":""}]}`;
+async function nutAiFoods(files,say){files=[...files].slice(0,8);const imgs=[],texts=[];
+  for(const f of files){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){try{const t=await pdfText(f);if(t&&t.trim().length>40)texts.push(t);else say('這份 PDF 是掃描影像，請改拍照或截圖上傳',1)}catch(e){say('PDF 讀取失敗',1)}}
+    else if(f.type.startsWith('image/'))imgs.push(await nutShrink(f))}
+  if(!imgs.length&&!texts.length)return null;
+  if(imgs.length&&!IMG_OK)throw new Error('這裡無法讀取照片');
+  const body=NUT_AI_PROMPT+(texts.length?'\n\n以下是 PDF 的文字內容：\n'+texts.join('\n\n').slice(0,60000):'');
+  const r=await SAMPLE.json(body,imgs.length?{images:imgs}:undefined);
+  const arr=Array.isArray(r)?r:Array.isArray(r&&r.foods)?r.foods:r&&typeof r==='object'?[r]:[];
+  const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isFinite(n)?String(Math.round(n*1000)/1000):''};
+  return arr.slice(0,60).map(o=>{const f=nutBlankFood();f.name=String(o.name||'').slice(0,80);f.basis=['asfed','dm','100kcal'].includes(o.basis)?o.basis:'asfed';
+    f.kcal=num(o.kcal_kg??o.kcal);f.unit=num(o.kcal_unit??o.kcal_can??o.kcal_cup);f.un=String(o.unit_name||'').slice(0,4)||(num(o.kcal_cup)?'杯':'罐');f.moist=num(o.moist);
+    NUTR.forEach(([n])=>{f[n]=num(o[n])});if(f.basis==='dm'&&!f.moist)f.basis='asfed';f._note=String(o.note||'').slice(0,40);return f}).filter(f=>!nutFoodEmpty(f))}
+async function nutOcr(files,target){const [kind,idx]=String(target).split('|'),sid='nut-ocr-'+kind;
+  const say=(t,e)=>{const s=document.getElementById(sid);if(s){s.textContent=t;s.style.color=e?'#B42318':''}else if(t)toast(t)};
+  if(!SAMPLE){say(PUBLIC?'讀取照片／PDF 需要 AI：請到最下方「報告頁首與頁尾設定」輸入 Gemini 或 GPT 的 API 金鑰。':'讀取照片／PDF 需要 AI，僅限網站管理者使用。',1);return}
+  say('AI 讀取中，約需 10–60 秒…');
+  try{const F=await nutAiFoods(files,say);if(F==null)return;if(!F.length){say('沒有讀到營養成分，請換一張較清楚的成分表照片。',1);return}
+    const notes=F.map(f=>f._note).filter(Boolean);F.forEach(f=>delete f._note);const st=S.nut;nutMigrate();
+    if(kind==='lib'){let n=0;for(const f of F)if(await nutLibSave(f,true))n++;say(`已存入飼料庫 ${n} 種：${F.map(f=>f.name).join('、')}${notes.length?'｜'+notes.join('；'):''}。請對照原始資料確認。`);return}
+    const arr=kind==='cur'?st.cur:st.food.items,extra=kind==='cur'?{amt:'',au:'g'}:{share:''};
+    if(idx!=null&&arr[+idx]){Object.assign(arr[+idx],F[0])}
+    else{F.forEach(f=>{const blank=arr.findIndex(nutFoodEmpty);if(blank>=0&&!(kind==='cur'&&nutNum(arr[blank].amt)>0))Object.assign(arr[blank],f);else arr.push({...f,...extra})})}
+    renderNut();changed('nut');
+    say(`已讀入：${(idx!=null?F.slice(0,1):F).map(f=>f.name||'未命名').join('、')}${notes.length?'｜'+notes.join('；'):''}。請對照包裝確認數字${kind==='cur'?'，並填每天吃的量':''}。`)
   }catch(e){say(e&&e.code==='rate_limited'?'AI 使用太頻繁，請稍後再試。':'讀取失敗：'+(e&&e.message||e),1)}}
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-nutocr]')){nutOcr(t.files);t.value=''}});
-function nutOmega(x){if(!nutDz().some(d=>d.id==='cardd')||!x||!(x.wt>0))return '';return `omega-3 參考量：EPA 約 ${r0(40*x.wt)} mg／天、DHA 約 ${r0(25*x.wt)} mg／天（40 與 25 mg/kg）〔ACVIM 2019〕`}
-function nutCalLine(x){return `每日熱量約 ${x.der} kcal（${x.ideal?'以理想體重':'體重'} ${x.kg} kg，RER ${x.rer} kcal ${x.facTxt}）`+
-  (x.g?`；${S.nut.food.name?S.nut.food.name+' ':''}每天約 ${x.g} 公克，分 ${x.meals} 餐，每餐約 ${r0(x.g/x.meals)} 公克`:'')+(x.cans?`；罐頭約 ${x.cans} 罐／天`:'')+
-  `；零食上限約 ${x.treat} kcal／天；每日總飲水量（含食物水分）約 ${x.water} ml〔AAHA 2021〕`}
 
 /* ---- editor ---- */
-function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
+function renderNut(){nutMigrate();const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
   const pIn=(f,l,x='')=>`<div class="fld"><label for="p-nut-${f}">${l}</label><input id="p-nut-${f}" data-k="nut" data-p="${f}" value="${esc(p[f]||'')}" ${x}></div>`;
   const fIn=(path,l,ph='',im='decimal')=>`<div class="fld"><label for="t-nut-${path}">${l}</label><input id="t-nut-${path}" data-k="nut" data-f="${path}" value="${esc(getP(st,path)||'')}" placeholder="${esc(ph)}" inputmode="${im}"></div>`;
   const facOpts=[...CALF[p.sp],...NUT_FAC_EXTRA.filter(o=>o[0]!=='k60'||!cat)];
@@ -4123,8 +4254,11 @@ function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
     <p class="hint" style="margin:6px 0 0">BCS／MCS 評分圖：<a href="https://wsava.org/global-guidelines/global-nutrition-guidelines/" target="_blank" rel="noopener">WSAVA Global Nutrition Toolkit</a></p></div>`;
   h+=`<div class="card"><h2>營養評估篩檢 <small>AAHA 2021：每位病患每次就診都篩檢體重、BCS、MCS 與飲食史；BCS &lt;4 或 &gt;5、任何肌肉流失會自動標記，有任一項就做延伸評估</small></h2>
     <div class="grp">${NUT_SCR.map(([v,l])=>`<button type="button" class="chip${st.scr.includes(v)?' on':''}" data-nutscr="${v}">${l}</button>`).join('')}</div>
-    <div class="pgrid">${fIn('anx','厭食或吃很少的天數','例 4','numeric')}${fIn('hist.diet','目前飲食（品牌／種類）','例：腎臟處方乾糧＋濕食','text')}${fIn('hist.amt','每天餵食量','例：乾糧 40 g＋罐頭半罐','text')}${fIn('hist.treat','零食／人類食物','例：肉條 2 條','text')}${fIn('hist.supp','補充品與餵藥用食物','例：魚油、包藥用肉泥','text')}${fIn('hist.why','選擇這個食物的原因','例：網路推薦、怕過敏','text')}${fIn('hist.access','餵食方式與家中作息','例：任食、多貓共用碗','text')}${fIn('hist.kcal','目前每天實際吃進 (kcal，可估算)','例 280')}</div>
-    <p class="hint" id="nut-scrflag" style="margin:6px 0 0">${nutScrFlag()}</p></div>`;
+    <div class="pgrid">${fIn('anx','厭食或吃很少的天數','例 4','numeric')}${fIn('hist.treat','零食／人類食物','例：肉條 2 條','text')}${fIn('hist.supp','補充品與餵藥用食物','例：魚油、包藥用肉泥','text')}${fIn('hist.why','選擇這個食物的原因','例：網路推薦、怕過敏','text')}${fIn('hist.access','餵食方式與家中作息','例：任食、多貓共用碗','text')}</div>
+    <p class="hint" id="nut-scrflag" style="margin:6px 0 0">${nutScrFlag()}</p>
+    <p class="sub" style="margin-top:12px">目前吃的食物 <span class="hint">一種一行（乾糧、罐頭、零食、自製），會加總每天熱量與營養素</span></p>
+    ${nutRowsHTML('cur')}${nutAddBar('cur')}<div id="nut-curtot">${nutCurHTML()}</div>
+    ${st.cur.length?'':`<div class="pgrid">${fIn('hist.kcal','或直接估算每天總熱量 (kcal)','例 280')}</div>`}</div>`;
   h+=`<div class="card"><h2>疾病與營養目標 <small>可複選；目標值來自院內《各種疾病營養份》講義與各共識，會自動換算成每日攝取量並比對目前飼料；同時勾選多個疾病時取交集</small></h2>
     ${NDZ_GROUPS.map(g=>{const ds=dzs.filter(d=>d.g===g);return ds.length?`<p class="sub">${g}</p><div class="grp">${ds.map(d=>`<button type="button" class="chip${st.dz.includes(d.id)?' on':''}" data-nutdz="${d.id}">${esc(d.n.replace(/（[犬貓]）$/,''))}</button>`).join('')}</div>`:''}).join('')}
     ${nutDz().some(d=>d.iris)?`<p class="sub">IRIS 分期 <span class="hint">影響磷的目標與建議</span></p><div class="grp">${['1','2','3','4'].map(s=>`<button type="button" class="chip${st.iris===s?' on':''}" data-nutiris="${s}">第 ${s} 期</button>`).join('')}</div>
@@ -4136,14 +4270,12 @@ function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
       ${st.cal.fac==='custom'?fIn('cal.cf','自訂係數','例 1.3'):''}</div>
     <div class="airow"><label class="hint" for="t-nut-cal.goal">目標 BCS</label><select id="t-nut-cal.goal" data-k="nut" data-f="cal.goal">${['4','5','6'].map(v=>`<option${(st.cal.goal||'5')===v?' selected':''}>${v}</option>`).join('')}</select><button class="btn" data-nutideal="1">依 BCS 估算理想體重</button><span class="hint">每 1 分 BCS 約 10% 體重〔WSAVA〕；可估減重或增重目標</span></div>
     <div class="calout" id="nut-calout">${nutCalHTML()}</div></div>`;
-  const f=st.food,bas=[['100kcal','每 100 kcal'],['asfed','% 原物料（包裝標示）'],['dm','% 乾物重'],['cup','每杯／每份（AAFCO 新版標示）']];
-  h+=`<div class="card"><h2>建議飼料與營養比對 <small>填入飼料熱量即可算每天公克數；填入營養成分會換算成每 100 kcal 並與目標比對（×10 即指引常用的每 1,000 kcal）；多重疾病時依此表找出相容的飲食，沒有合適的請諮詢營養專科</small></h2>
-    <div class="pgrid">${fIn('food.name','飼料名稱','例：腎臟處方乾糧','text')}${fIn('food.kcal','飼料熱量 (kcal/kg)','例 3800')}${fIn('food.can','罐頭熱量 (kcal/罐)','可不填')}${fIn('food.meals','每天餐數','未填以 2 餐計','numeric')}</div>
-    <div class="airow"><label class="btn" style="cursor:pointer">📷 上傳飼料成分標示照片自動填入<input type="file" accept="image/*" multiple hidden data-nutocr="1"></label><span class="hint" id="nut-ocr-st">可一次選多張（正面＋成分表＋熱量）；讀完請對照包裝確認</span></div>
-    <p class="sub">營養成分標示方式</p><div class="grp">${bas.map(([v,l])=>`<button type="button" class="chip${f.basis===v?' on':''}" data-nutbasis="${v}">${l}</button>`).join('')}</div>
-    <div class="pgrid">${f.basis==='dm'?fIn('food.moist','水分 (%)','例 10'):''}${f.basis==='cup'?fIn('food.cup','每杯／每份熱量 (kcal)','例 380'):''}${NUTR.map(([n,l,u])=>fIn('food.'+n,`${l}（${f.basis==='100kcal'?u+'/100 kcal':f.basis==='cup'?u+'／杯':'%'}）`,'')).join('')}</div>
+  h+=`<div class="card"><h2>建議飼料與營養比對 <small>一種飼料或罐頭一行，可從飼料庫選；多種時填「熱量占比」（例如乾糧 75%、罐頭 25%），會換算每種每天的量，並把營養素依占比合併後與目標比對（×10 即指引常用的每 1,000 kcal）；沒有合適的飲食請諮詢營養專科</small></h2>
+    ${nutRowsHTML('rec')}${nutAddBar('rec')}
+    <div class="pgrid">${fIn('food.meals','每天餐數','未填以 2 餐計','numeric')}</div>
     <div id="nut-cmp">${nutCmpHTML()}</div><div id="nut-lvl">${nutLvlHTML()}</div>
     <label class="chk"><input type="checkbox" data-nutb="incTbl"${st.incTbl?' checked':''}> 報告附上營養目標比對表</label></div>`;
+  h+=nutLibHTML();
   h+=`<div class="card"><h2>輔助餵食計畫 <small>住院、厭食或餵食管；過重以理想體重、其他以目前體重計算 RER；分 3 天增加，有再餵食症候群風險時改為 4 天；管餵量＝當日目標 − 自主進食</small></h2>
     <label class="chk"><input type="checkbox" data-nutassist="1"${st.assist.on?' checked':''}> 需要輔助餵食（報告附上逐日計畫）</label>
     <div class="pgrid">${fIn('assist.vol','自主進食 (kcal/天)','例 50')}${fIn('assist.kml','流質飲食熱量 (kcal/ml)','例 1.0')}${fIn('assist.meals','每天餐數','4','numeric')}</div>
@@ -4167,17 +4299,18 @@ function nutScrFlag(){const st=S.nut,b=bcs9(st.p),f=[];if(b>0&&(b<4||b>5))f.push
 function nutCalHTML(){const x=nutCalc();if(!x)return '<span class="hint">請填入體重（基本資料或上方欄位）</span>';const wp=nutWeightPlan(x),om=nutOmega(x);
   return `RER = 70 × ${x.kg}<sup>0.75</sup>${x.ideal?'（理想體重）':''} = <b>${x.rer}</b> kcal／天${x.lin?`<span class="hint">（線性公式 30×kg+70 = ${x.lin}）</span>`:''}<br>`+
    `每日熱量需求 = ${x.fac==='k60'?`60 × ${x.wt>0?x.wt:x.kg} kg`:`${x.rer} ${x.facTxt}`} = <b>${x.der}</b> kcal／天${x.perkg?`（約 ${x.perkg} kcal/kg 目前體重）`:''}<br>`+
-   (x.g?`飼料每天約 <b>${x.g}</b> 公克，分 ${x.meals} 餐，每餐約 <b>${r0(x.g/x.meals)}</b> 公克<br>`:'<span class="hint">在下方填入飼料熱量（kcal/kg）即可換算公克數</span><br>')+
-   (x.cans?`罐頭約 <b>${x.cans}</b> 罐／天<br>`:'')+(()=>{const a=nutNum(S.nut.hist.kcal);return a>0?`目前實際攝取約 ${r0(a)} kcal（計算值的 ${r0(a/x.der*100)}%）：體重與體態穩定時，實際攝取量才是最準的 MER〔AAHA 2021〕<br>`:''})()+(()=>{const pr=nutLossRange(x);return pr?`${esc(pr)}<br>`:''})()+`零食上限（10%）約 <b>${x.treat}</b> kcal／天；每日總飲水量約 <b>${x.water}</b> ml（以 1 ml／kcal 估算）`+
+   (x.plan.length?nutPlanLines(x).map(l=>esc(l)+'<br>').join(''):'<span class="hint">在下方「建議飼料」填入飼料熱量即可換算每天份量</span><br>')+
+   (()=>{const a=nutActualKcal();return a>0?`目前實際攝取約 ${r0(a)} kcal（計算值的 ${r0(a/x.der*100)}%）：體重與體態穩定時，實際攝取量才是最準的 MER〔AAHA 2021〕<br>`:''})()+(()=>{const pr=nutLossRange(x);return pr?`${esc(pr)}<br>`:''})()+`零食上限（10%）約 <b>${x.treat}</b> kcal／天；每日總飲水量約 <b>${x.water}</b> ml（以 1 ml／kcal 估算）`+
    (wp?`<br><b>${wp.gain?'增重':'減重'}計畫：</b>${esc(wp.txt)}`:'')+(()=>{const pc=nutProtCheck(x);return pc?`<br><b style="color:${pc.ok===false?'var(--warn)':'inherit'}">${esc(pc.txt)}</b>`:''})()+(()=>{const pl=nutPln(x);return pl?`<br>${esc(pl.txt)}`:''})()+(om?`<br>${esc(om)}`:'')}
 function nutCmpHTML(){const x=nutCalc(),R=nutRows(x);if(!R.length)return '<p class="hint">勾選有營養目標的疾病後，這裡會列出目標與每日攝取量。</p>';
-  return `<div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>目標</th><th>每日目標量</th><th>目前飼料</th><th>每日攝取</th><th>比對</th></tr></thead><tbody>${R.map(r=>`<tr class="${r.ok&&r.ok!=='符合'?'babn':''}"><td>${r.l}</td><td>${esc(r.range)}${r.conflict?' <b style="color:var(--warn)">疾病目標互相衝突，請醫師決定</b>':''}<br><span class="hint">${esc(r.src)}</span></td><td>${esc(r.dayT)}</td><td>${esc(r.cur)}</td><td>${esc(r.curDay)}</td><td>${esc(r.ok)}</td></tr>`).join('')}</tbody></table></div>`}
+  return `<div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>目標</th><th>每日目標量</th><th>建議飲食</th><th>每日攝取</th><th>比對</th></tr></thead><tbody>${R.map(r=>`<tr class="${r.ok&&r.ok!=='符合'?'babn':''}"><td>${r.l}</td><td>${esc(r.range)}${r.conflict?' <b style="color:var(--warn)">疾病目標互相衝突，請醫師決定</b>':''}<br><span class="hint">${esc(r.src)}</span></td><td>${esc(r.dayT)}</td><td>${esc(r.cur)}</td><td>${esc(r.curDay)}</td><td>${esc(r.ok)}</td></tr>`).join('')}</tbody></table></div>`}
 function nutAssistHTML(){const A=nutAssistPlan(nutCalc());if(!S.nut.assist.on)return '';if(!A)return '<p class="hint">請先填入體重</p>';
   return `${A.risk?'<p class="hint" style="color:var(--warn)">厭食 ≥5 天或 BCS ≤3：再餵食症候群風險，改為 4 天漸進，前幾天每天追蹤磷、鉀、鎂與血糖</p>':''}${A.volP!=null?`<p class="hint"${A.tube?' style="color:var(--warn)"':''}>自主進食約 ${A.volP}% RER${A.tube?'（≤⅓ RER）：若調整餵食方式與用藥仍無改善，強烈建議 72 小時內放置腸道餵食管；不建議針筒強迫餵食〔AAHA 2021〕':''}</p>`:''}
     <div class="btwrap"><table class="btable"><thead><tr><th>天數</th><th>% RER</th><th>目標 kcal</th><th>管餵 kcal</th><th>ml／天</th><th>每餐 ml（${A.meals} 餐）</th><th>ml/kg／餐</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td>第 ${r.d} 天</td><td>${r.p}%</td><td>${r.kc}</td><td>${r.need}</td><td>${r.ml}</td><td>${r.meal}</td><td>${r.mlkg}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint">初期每餐容量宜小，耐受後再增加；先評估耐受度再往上加。管餵的水、稀釋水與沖管水要算進每日輸液量〔AAHA 2021〕。</p>`}
-function nutRefresh(){const m={'nut-calout':nutCalHTML,'nut-cmp':nutCmpHTML,'nut-lvl':nutLvlHTML,'nut-assist':nutAssistHTML,'nut-scrflag':nutScrFlag};
+function nutRefresh(){const m={'nut-curtot':nutCurHTML,'nut-calout':nutCalHTML,'nut-cmp':nutCmpHTML,'nut-lvl':nutLvlHTML,'nut-assist':nutAssistHTML,'nut-scrflag':nutScrFlag};
   for(const [id,fn] of Object.entries(m)){const o=document.getElementById(id);if(o){const h=fn();if(o.innerHTML!==h)o.innerHTML=h}}
+  document.querySelectorAll('[data-nutsum]').forEach(o=>{const [k,i]=o.dataset.nutsum.split('|'),t=nutRowSum(k,+i);if(o.textContent!==t)o.textContent=t});
   const a=document.getElementById('nut-facauto');if(a)a.textContent=nutFacAutoLab()}
 function nutSummary(){const x=nutCalc(),o=[];if(x)o.push(nutCalLine(x));const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);
   const R=nutRows(x);if(R.length)o.push('營養目標（每 100 kcal）：'+R.map(r=>`${r.l} ${r.range.replace(/ (g|mg)\/100 kcal$/,' $1')}`).join('、'));
@@ -4199,36 +4332,50 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;
   const d=e.target.closest('[data-nutdz]');if(d){tog(S.nut.dz,d.dataset.nutdz);if(NDZ.some(z=>z.id===d.dataset.nutdz&&z.assist)&&S.nut.dz.includes(d.dataset.nutdz))S.nut.assist.on=true;renderNut();changed('nut');return}
   const s=e.target.closest('[data-nutscr]');if(s){tog(S.nut.scr,s.dataset.nutscr);s.classList.toggle('on');nutRefresh();changed('nut');return}
   const ir=e.target.closest('[data-nutiris]');if(ir){S.nut.iris=S.nut.iris===ir.dataset.nutiris?'':ir.dataset.nutiris;renderNut();changed('nut');return}
-  const b=e.target.closest('[data-nutbasis]');if(b){S.nut.food.basis=b.dataset.nutbasis;renderNut();changed('nut');return}
+  const arrOf=k=>k==='cur'?S.nut.cur:S.nut.food.items;
+  const rb=e.target.closest('[data-nutrb]');if(rb){const [k,i,v]=rb.dataset.nutrb.split('|');const r=arrOf(k)[+i];if(r){r.basis=v;renderNut();changed('nut')}return}
+  const ad=e.target.closest('[data-nutadd]');if(ad){const k=ad.dataset.nutadd;arrOf(k).push({...nutBlankFood(),...(k==='cur'?{amt:'',au:'g'}:{share:''})});renderNut();changed('nut');return}
+  const dl=e.target.closest('[data-nutdel]');if(dl){const [k,i]=dl.dataset.nutdel.split('|'),A=arrOf(k);A.splice(+i,1);if(k==='rec'&&!A.length)A.push({...nutBlankFood(),share:''});NUT_OPEN=new Set();renderNut();changed('nut');return}
+  const op=e.target.closest('[data-nutopen]');if(op){const k=op.dataset.nutopen;NUT_OPEN.has(k)?NUT_OPEN.delete(k):NUT_OPEN.add(k);renderNut();return}
+  const sv=e.target.closest('[data-nutsave]');if(sv){const [k,i]=sv.dataset.nutsave.split('|');const r=arrOf(k)[+i];if(r)nutLibSave(r);return}
+  const ld=e.target.closest('[data-nutlibdel]');if(ld){nutLibDel(ld.dataset.nutlibdel);return}
+  if(e.target.closest('[data-nutlibtpl]')){nutLibTpl();return}
+  if(e.target.closest('[data-nutlibexp]')){if(!NUT_LIB.length){toast('飼料庫是空的');return}nutLibExport();return}
   if(e.target.closest('[data-nutideal]')){const v=nutIdealFromBcs();if(!isFinite(v)){toast('需要體重與 BCS（且與目標 BCS 不同）');return}S.nut.cal.ideal=String(v);renderNut();changed('nut');toast(`理想體重約 ${v} kg，請依臨床再確認`);return}
   if(e.target.closest('[data-nutcal]')){const x=nutCalc();if(!x){toast('請先填入體重');return}const cur=lines(S.nut.adv).filter(l=>!l.startsWith('每日熱量約'));cur.unshift(nutCalLine(x));S.nut.adv=cur.join('\n');renderNut();changed('nut');return}
   if(e.target.closest('[data-nutpull]')){nutPull();return}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.nutb){S.nut[t.dataset.nutb]=t.checked;changed('nut')}
   if(t.dataset.nutassist){S.nut.assist.on=t.checked;nutRefresh();changed('nut')}
-  if(t.dataset.k==='nut'&&t.dataset.f==='cal.fac'){renderNut()}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k==='nut'&&!(t.tagName==='TEXTAREA'))setTimeout(nutRefresh,0)});
+  if(t.dataset.k==='nut'&&t.dataset.f==='cal.fac'){renderNut()}
+  if(t.dataset.nutocr){const fs=[...t.files];t.value='';nutOcr(fs,t.dataset.nutocr)}
+  if(t.dataset.nutlibfile){const f=t.files[0];t.value='';if(f)nutLibImportFile(f)}
+  if(t.dataset.nutlibpick){const id=t.value;t.value='';const f=NUT_LIB.find(x=>x.id===id);if(!f)return;const k=t.dataset.nutlibpick,A=k==='cur'?S.nut.cur:S.nut.food.items,food={...nutBlankFood(),...nutLibClean(f)};
+    const bi=A.findIndex(r=>nutFoodEmpty(r)&&!(nutNum(r.amt)>0));if(bi>=0)Object.assign(A[bi],food);else A.push({...food,...(k==='cur'?{amt:'',au:'g'}:{share:''})});renderNut();changed('nut');toast(`已加入：${f.name}`)}
+  if(t.dataset.k==='nut'&&/^cur\.\d+\.au$/.test(t.dataset.f||''))nutRefresh()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.nutlibq){NUT_LIBQ=t.value;const l=document.getElementById('nut-liblist');if(l)l.innerHTML=nutLibListHTML();return}
+  if(t.dataset&&t.dataset.k==='nut'&&!(t.tagName==='TEXTAREA'))setTimeout(nutRefresh,0)});
 
 /* ---- report ---- */
-function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
+function blocksNut(){nutMigrate();const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
   B.push({h:`<div class="hsec">基本資料</div><div class="bi">
     <div class="r"><span style="width:31%">日期：${hcDate(p.date)}</span><span style="width:31%">飼主姓名：${blank(p.owner)}</span><span>寵物姓名：${blank(p.name)}</span></div>
     <div class="r"><span style="width:31%">種類：${blank(p.sp)}</span><span style="width:31%">品種：${blank(p.breed)}</span><span style="width:16%">性別：${blank(sx.g,3)}</span><span>年齡：${blank(p.age)}</span></div>
     <div class="r"><span style="width:17%">絕育：${blank(sx.n,3)}</span><span style="width:20%">體重：${p.wt?`<b>${esc(p.wt)} kg</b>`:'＿＿ kg'}</span><span style="width:16%">BCS：${blank(String(p.bcs||'').replace(/\/9$/,''),2)}／9</span><span style="width:27%">MCS：${blank(p.mcs,5)}</span><span>病歷：${blank(p.chart)}</span></div>${p.att?`
     <div class="r"><span>主治醫師：<b>${esc(p.att)}</b></span></div>`:''}</div>`});
   const dz=nutDz();
-  const scr=[...NUT_SCR.filter(([v])=>st.scr.includes(v)).map(a=>a[1])],h=st.hist,hist=[['目前飲食',h.diet],['目前每天實際吃進',h.kcal?h.kcal+' kcal':''],['每天餵食量',h.amt],['零食／人類食物',h.treat],['補充品與餵藥用食物',h.supp],['選擇原因',h.why],['餵食方式與作息',h.access]].filter(a=>String(a[1]||'').trim());
-  if(dz.length||scr.length||hist.length||nutNum(st.anx)>0){B.push({h:'<div class="hsec">營養評估</div>',keep:1});
+  const scr=[...NUT_SCR.filter(([v])=>st.scr.includes(v)).map(a=>a[1])],h=st.hist,cl=nutCurLines(),hist=[['目前飲食',h.diet],['目前每天實際吃進',!st.cur.length&&h.kcal?h.kcal+' kcal':''],['每天餵食量',h.amt],['零食／人類食物',h.treat],['補充品與餵藥用食物',h.supp],['選擇原因',h.why],['餵食方式與作息',h.access]].filter(a=>String(a[1]||'').trim());
+  if(dz.length||scr.length||hist.length||cl.length||nutNum(st.anx)>0){B.push({h:'<div class="hsec">營養評估</div>',keep:1});
     if(dz.length)B.push({h:`<ul class="hrec"><li>評估重點：<b>${esc(dz.map(d=>d.n).join('、'))}</b>${dz.some(d=>d.iris)&&st.iris?`（IRIS 第 ${esc(st.iris)} 期）`:''}</li></ul>`});
     if(scr.length||nutNum(st.anx)>0)B.push({h:`<ul class="hrec"><li>風險因子：${esc([...scr,...(nutNum(st.anx)>0?[`厭食或吃很少 ${st.anx} 天`]:[])].join('、'))}</li></ul>`});
-    hist.forEach(([k,v])=>B.push({h:`<ul class="hrec"><li>${k}：${esc(v)}</li></ul>`}))}
+    hist.forEach(([k,v])=>B.push({h:`<ul class="hrec"><li>${k}：${esc(v)}</li></ul>`}));
+    cl.forEach(l=>B.push({h:`<ul class="hrec"><li>${esc(l)}</li></ul>`}))}
   if(x){B.push({h:'<div class="hsec">每日熱量與餵食量</div>',keep:1});
     const L=[`RER（靜止能量需求）= 70 × ${x.kg}<sup>0.75</sup>${x.ideal?'（理想體重）':''} = <b>${x.rer} kcal</b>`,
       `每日熱量需求 = ${x.fac==='k60'?`60 kcal × ${x.wt>0?x.wt:x.kg} kg`:`RER ${esc(x.facTxt)}`} = <b>${x.der} kcal／天</b>`];
-    if(x.g)L.push(`${st.food.name?esc(st.food.name)+'：':''}每天約 <b>${x.g} 公克</b>，分 ${x.meals} 餐，每餐約 <b>${r0(x.g/x.meals)} 公克</b>`);
-    if(x.cans)L.push(`罐頭每天約 <b>${x.cans} 罐</b>`);
+    nutPlanLines(x).forEach(l=>L.push(esc(l)));
     L.push(`零食上限約 ${x.treat} kcal／天；每日總飲水量（含食物水分）約 ${x.water} ml`);
-    const ak=nutNum(st.hist.kcal);if(ak>0)L.push(`目前實際攝取約 ${r0(ak)} kcal／天（計算值的 ${r0(ak/x.der*100)}%）；體重穩定時以實際攝取量為準`);
+    const ak=nutActualKcal();if(ak>0)L.push(`目前實際攝取約 ${r0(ak)} kcal／天（計算值的 ${r0(ak/x.der*100)}%）；體重穩定時以實際攝取量為準`);
     const lr=nutLossRange(x);if(lr)L.push(esc(lr));
     const wp=nutWeightPlan(x);if(wp)L.push(`<b>${wp.gain?'增重':'減重'}計畫：</b>${esc(wp.txt)}`);
     const pc=nutProtCheck(x);if(pc)L.push(esc(pc.txt));const pl=nutPln(x);if(pl)L.push(esc(pl.txt));
@@ -4236,7 +4383,7 @@ function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
     L.forEach(l=>B.push({h:`<ul class="hrec"><li>${l}</li></ul>`}))}
   const R=nutRows(x);
   if(st.incTbl&&R.length){B.push({h:'<div class="hsec">營養目標比對（每 100 kcal）</div>',keep:1});
-    B.push({h:`<table class="bt"><colgroup><col style="width:14%"><col style="width:30%"><col style="width:18%"><col style="width:16%"><col style="width:12%"><col style="width:10%"></colgroup><tr class="hd"><td>營養素</td><td>目標</td><td>每日目標量</td><td>目前飼料</td><td>每日攝取</td><td>比對</td></tr>`+
+    B.push({h:`<table class="bt"><colgroup><col style="width:14%"><col style="width:30%"><col style="width:18%"><col style="width:16%"><col style="width:12%"><col style="width:10%"></colgroup><tr class="hd"><td>營養素</td><td>目標</td><td>每日目標量</td><td>建議飲食</td><td>每日攝取</td><td>比對</td></tr>`+
       R.map(r=>`<tr class="${r.ok&&r.ok!=='符合'?'fH':''}"><td>${r.l}</td><td>${esc(r.range)}</td><td>${esc(r.dayT)}</td><td>${esc(r.cur)}</td><td>${esc(r.curDay)}</td><td>${esc(r.ok)}</td></tr>`).join('')+'</table>'});
     B.push({h:`<p class="hnote">目標依據：${esc([...new Set(R.flatMap(r=>r.src.split('、')))].join('、'))}。每日量以每日熱量 ${x?x.der:'—'} kcal 換算。</p>`})}
   const A=nutAssistPlan(x);
@@ -4254,9 +4401,10 @@ function blocksNut(){const st=S.nut,p=st.p,B=[],sx=sexSplit(p.sex),x=nutCalc();
 function nutRefKeys(){const all=[...lines(S.nut.adv),...lines(S.nut.mon)].join('\n'),k=new Set(['aaha','wsava']);if(!window.US_PUBLIC)k.add('lesson');
   nutDz().forEach(d=>d.r.forEach(r=>k.add(r)));Object.entries(NUT_RLAB).forEach(([r,l])=>{if(all.includes('〔'+l)||all.includes('；'+l))k.add(r)});
   return Object.keys(NUT_REFS).filter(r=>k.has(r))}
-function nutText(){const st=S.nut,p=st.p,x=nutCalc(),o=['營養評估與飲食計畫',`日期：${fmtDate(p.date)}　飼主：${p.owner}　寵物：${p.name}（${p.chart}）　主治醫師：${p.att||SET.doctor||''}`,`${p.sp}　${p.breed}　${p.sex}　${p.age}　體重 ${p.wt?p.wt+' kg':''}　BCS ${p.bcs}　MCS ${p.mcs}`,''];
+function nutText(){nutMigrate();const st=S.nut,p=st.p,x=nutCalc(),o=['營養評估與飲食計畫',`日期：${fmtDate(p.date)}　飼主：${p.owner}　寵物：${p.name}（${p.chart}）　主治醫師：${p.att||SET.doctor||''}`,`${p.sp}　${p.breed}　${p.sex}　${p.age}　體重 ${p.wt?p.wt+' kg':''}　BCS ${p.bcs}　MCS ${p.mcs}`,''];
   const dz=nutDz();if(dz.length)o.push('【評估重點】',dz.map(d=>d.n).join('、')+(dz.some(d=>d.iris)&&st.iris?`（IRIS 第 ${st.iris} 期）`:''),'');
-  if(x){o.push('【每日熱量與餵食量】',nutCalLine(x));{const ak=nutNum(st.hist.kcal);if(ak>0)o.push(`目前實際攝取約 ${r0(ak)} kcal／天（計算值的 ${r0(ak/x.der*100)}%）；體重穩定時以實際攝取量為準`);const lr=nutLossRange(x);if(lr)o.push(lr)}const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);const pc=nutProtCheck(x);if(pc)o.push(pc.txt);const pl=nutPln(x);if(pl)o.push(pl.txt);const om=nutOmega(x);if(om)o.push(om);o.push('')}
+  const cl=nutCurLines();if(cl.length)o.push('【目前飲食】',...cl,'');
+  if(x){o.push('【每日熱量與餵食量】',nutCalLine(x));{const ak=nutActualKcal();if(ak>0)o.push(`目前實際攝取約 ${r0(ak)} kcal／天（計算值的 ${r0(ak/x.der*100)}%）；體重穩定時以實際攝取量為準`);const lr=nutLossRange(x);if(lr)o.push(lr)}const wp=nutWeightPlan(x);if(wp)o.push((wp.gain?'增重計畫：':'減重計畫：')+wp.txt);const pc=nutProtCheck(x);if(pc)o.push(pc.txt);const pl=nutPln(x);if(pl)o.push(pl.txt);const om=nutOmega(x);if(om)o.push(om);o.push('')}
   const R=nutRows(x);if(R.length){o.push('【營養目標比對】');R.forEach(r=>o.push(`${r.l}：目標 ${r.range}${r.dayT?`（每日 ${r.dayT}）`:''}${r.cur?`；目前 ${r.cur}${r.curDay?`（每日 ${r.curDay}）`:''} ${r.ok}`:''}`));o.push('')}
   const A=nutAssistPlan(x);if(A){o.push('【輔助餵食計畫】');A.rows.forEach(r=>o.push(`第 ${r.d} 天：${r.p}% RER＝${r.kc} kcal，管餵 ${r.need} kcal＝${r.ml} ml／天，每餐 ${r.meal} ml`));o.push('')}
   const adv=lines(st.adv);if(adv.length){o.push('【飲食建議】');adv.forEach(l=>o.push('・'+l))}
@@ -4292,7 +4440,7 @@ document.fonts&&document.fonts.ready.then(()=>renderReport(true));
     DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:'text/html;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
     $('#btn-pdf').hidden=false;$('#btn-html').hidden=false;$('#btn-docx').hidden=false;
     $('#ext-ai').hidden=false;const ec=loadExt();if(ec){$('#ext-prov').value=ec.provider;$('#ext-key').value=ec.key;$('#ext-model').value=ec.model||'';enableExtAI()}$('#ext-model').placeholder=EXT_DEF[$('#ext-prov').value];return}
-  use('db').then(db=>{if(!db)return;DBH=db;
+  use('db').then(db=>{if(!db)return;DBH=db;nutLibSub(db);
     db.collection('drafts').orderBy('createdAt','desc').limit(30).onSnapshot(sn=>{DRAFTS=sn.docs.map(d=>({id:d.id,...(d.data()||{})}));renderDrafts()},()=>{DRAFTS=[];renderDrafts()})}).catch(()=>{});
   use('downloads').then(d=>{if(d){DL=d;$('#btn-pdf').hidden=false;$('#btn-html').hidden=false;$('#btn-docx').hidden=false}}).catch(()=>{});
   // AI features are reserved for the site owner; shared viewers get the same tool without AI.
