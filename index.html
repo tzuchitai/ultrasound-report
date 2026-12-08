@@ -4003,7 +4003,7 @@ function blankNUT(){return {p:{...blankP(),bcs:'',mcs:''},dz:[],iris:'',scr:[],a
   cal:{kg:'',ideal:'',fac:'',cf:'',goal:'5'},food:{name:'',kcal:'',can:'',meals:'2',basis:'100kcal',moist:'',cup:'',prot:'',fat:'',carb:'',fib:'',phos:'',ca:'',na:'',cu:''},
   assist:{on:false,days:'',kml:'1',meals:'4',vol:''},adv:'',mon:'',incTbl:true}}
 const nutDz=()=>NDZ.filter(d=>(S.nut.dz||[]).includes(d.id)&&(!d.sp||d.sp===S.nut.p.sp));
-const nutNum=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:NaN};
+const nutNum=v=>{const n=parseFloat(String(v??'').replace(/[０-９．－]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,，\s]/g,''));return isFinite(n)?n:NaN};
 const r0=x=>Math.round(x),r1=x=>Math.round(x*10)/10;
 function nutFacDef(){const st=S.nut,cat=st.p.sp===CAT,d=nutDz().map(x=>x.id);
   if(d.includes('anx')||d.includes('hl')||st.assist.on)return 'rer';
@@ -4138,7 +4138,7 @@ function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
     <div class="calout" id="nut-calout">${nutCalHTML()}</div></div>`;
   const f=st.food,bas=[['100kcal','每 100 kcal'],['asfed','% 原物料（包裝標示）'],['dm','% 乾物重'],['cup','每杯／每份（AAFCO 新版標示）']];
   h+=`<div class="card"><h2>建議飼料與營養比對 <small>填入飼料熱量即可算每天公克數；填入營養成分會換算成每 100 kcal 並與目標比對（×10 即指引常用的每 1,000 kcal）；多重疾病時依此表找出相容的飲食，沒有合適的請諮詢營養專科</small></h2>
-    <div class="pgrid">${fIn('food.name','飼料名稱','例：腎臟處方乾糧','text')}${fIn('food.kcal','飼料熱量 (kcal/kg)','例 3800')}${fIn('food.can','罐頭熱量 (kcal/罐)','可不填')}${fIn('food.meals','每天餐數','2','numeric')}</div>
+    <div class="pgrid">${fIn('food.name','飼料名稱','例：腎臟處方乾糧','text')}${fIn('food.kcal','飼料熱量 (kcal/kg)','例 3800')}${fIn('food.can','罐頭熱量 (kcal/罐)','可不填')}${fIn('food.meals','每天餐數','未填以 2 餐計','numeric')}</div>
     <div class="airow"><label class="btn" style="cursor:pointer">📷 上傳飼料成分標示照片自動填入<input type="file" accept="image/*" multiple hidden data-nutocr="1"></label><span class="hint" id="nut-ocr-st">可一次選多張（正面＋成分表＋熱量）；讀完請對照包裝確認</span></div>
     <p class="sub">營養成分標示方式</p><div class="grp">${bas.map(([v,l])=>`<button type="button" class="chip${f.basis===v?' on':''}" data-nutbasis="${v}">${l}</button>`).join('')}</div>
     <div class="pgrid">${f.basis==='dm'?fIn('food.moist','水分 (%)','例 10'):''}${f.basis==='cup'?fIn('food.cup','每杯／每份熱量 (kcal)','例 380'):''}${NUTR.map(([n,l,u])=>fIn('food.'+n,`${l}（${f.basis==='100kcal'?u+'/100 kcal':f.basis==='cup'?u+'／杯':'%'}）`,'')).join('')}</div>
