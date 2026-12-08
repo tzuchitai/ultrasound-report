@@ -219,7 +219,7 @@ details summary{cursor:pointer;font-weight:700}
 #dent-xlist{font-weight:700}
 .dchart{position:relative;width:100%;max-width:760px}
 .dchart img{width:100%;height:auto;display:block}
-.dchart svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.dchart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dchart .hot{fill:transparent;stroke:transparent;cursor:pointer}
 .dchart.showspots .hot{stroke:#c0392b;stroke-width:1.4;fill:rgba(192,57,43,.12)}
 .dchart .hot.sel{stroke:#2456a8;stroke-width:2.4;fill:rgba(36,86,168,.16)}
@@ -1192,7 +1192,8 @@ let PAGES=[];
 function scalePreview(){const pv=$('.pv'),z=Math.min(1,(pv.clientWidth-32)/794);const el=$('#pages');el.style.transform=`scale(${z})`;
   el.style.width='794px';$('#pages-scale').style.height=(el.scrollHeight*z)+'px';$('#pages-scale').style.width=(794*z)+'px';$('#pages-scale').style.margin='0 auto'}
 let rT;
-function renderReport(now){clearTimeout(rT);const go=()=>{PAGES=paginate(KIND);$('#pages').innerHTML=PAGES.join('');$('#pv-count').textContent=`報告預覽（A4，共 ${PAGES.length} 頁）`;scalePreview()};now?go():rT=setTimeout(go,120)}
+function renderReport(now){clearTimeout(rT);const go=()=>{PAGES=paginate(KIND);$('#pages').innerHTML=PAGES.join('');$('#pv-count').textContent=`報告預覽（A4，共 ${PAGES.length} 頁）`;scalePreview();
+  if(KIND==='dent') document.querySelectorAll('#pages .dchart img').forEach(img=>{if(img.complete&&img.naturalHeight)return;img.addEventListener('load',()=>renderReport(true),{once:true})})};now?go():rT=setTimeout(go,120)}
 addEventListener('resize',()=>scalePreview());
 function jumpTo(k,src){const ed=$('#ed-'+k);let t=null;
   if(src.startsWith('g:'))t=k==='hc'?ed.querySelector(`[data-hcst="${src.slice(2)}"]`)?.parentElement:ed.querySelector(`.grp[data-g="${src.slice(2)}"]`);
@@ -3440,13 +3441,14 @@ function dentFormSVG(interactive){const s=dentSpecFixed(),X=p=>(p/100*s.w).toFix
     const cx=+X(x),cy=+Y(y),rw=+X(w),rh=+Y(h);
     if(interactive)hits+=`<rect class="hot" data-tooth="${id}" data-face="box" x="${(cx-rw/2).toFixed(1)}" y="${(cy-rh/2).toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}"/>`;
     marks+=dentMarkSVG(id,'box',cx,cy)});
-  return `<svg viewBox="0 0 ${s.w} ${s.h}" class="doverlay">${hits}<g class="mks" ${interactive?'id="dmarks"':''} pointer-events="none">${interactive?'':marks}</g></svg>`}
+  return `<svg viewBox="0 0 ${s.w} ${s.h}" preserveAspectRatio="none" class="doverlay">${hits}<g class="mks" ${interactive?'id="dmarks"':''} pointer-events="none">${interactive?'':marks}</g></svg>`}
 function dentSyncMarks(){const g=document.getElementById('dmarks');if(!g)return;g.innerHTML=[...document.querySelectorAll('#dchart .hot')].map(el=>{
     if(el.dataset.nomark)return '';
     const id=el.dataset.tooth,face=el.dataset.face,tag=el.tagName.toLowerCase();
     const x=tag==='rect'?(+el.getAttribute('x')+(+el.getAttribute('width'))/2):+el.getAttribute('cx');
     const y=tag==='rect'?(+el.getAttribute('y')+(+el.getAttribute('height'))/2):+el.getAttribute('cy');
     return dentMarkSVG(id,face,x,y)}).join('')}
+function dentChartImg(s,alt){return `<img src="${s.src}" width="${s.w}" height="${s.h}" style="aspect-ratio:${s.w}/${s.h}" alt="${alt}">`}
 function dentChartCard(){const cat=S.dent.p.sp===CAT,nb=S.dent.nb||{},s=dentSpecFixed();
   return `<div class="card" id="dent-chartcard"><h2>${cat?'貓':'犬'}牙位圖 <small>本院記錄單・${cat?'30':'42'} 顆</small>
     <button type="button" class="btn" id="dent-cwd" data-dcwd="1">CWD 連選</button>
@@ -3454,7 +3456,7 @@ function dentChartCard(){const cat=S.dent.p.sp===CAT,nb=S.dent.nb||{},s=dentSpec
     <button type="button" class="btn" data-dnext="1">下一顆</button></h2>
     <p class="hint" id="dent-step" style="margin-top:0"></p>
     <p class="hint">點圖上的牙（左半術前、右半處置、下方牙位格）。缺失畫圓圈，拔牙畫叉。</p>
-    <div class="dchart" id="dchart"><img src="${s.src}" alt="${cat?'Feline':'Canine'} Dental Record">${dentFormSVG(true)}</div>
+    <div class="dchart" id="dchart">${dentChartImg(s,cat?'Feline Dental Record':'Canine Dental Record')}${dentFormSVG(true)}</div>
     <p id="dent-xlist" class="hint"></p>
     <div class="grp"><button type="button" class="chip${S.dent.nox?' on':''}" data-dnox="1">本次未拔牙</button>
       <button type="button" class="chip${S.dent.restOk?' on':''}" data-drest="1">其餘未點的牙：未見需要處置的異常</button></div>
@@ -3563,7 +3565,7 @@ function blocksDent(){const M=dentModelBits(),B=[],box=(id,title)=>({id,title});
   B.push({h:miniPair(M.exam.map(x=>({k:x.k,v:x.v,cls:x.cls}))),box:clin});
   const ch=box('chart','牙位圖');
   const leg='<div class="leg"><b>代碼</b><br>'+DLEGEND.map(([a,b])=>esc(a)+' '+esc(b)).join('<br>')+'<br>108/208 頰側 F 最多 2。犬探測 &gt;3 mm、貓 &gt;1 mm 為偏深。缺失畫圓圈。</div>';
-  B.push({h:`<div class="split"><div class="dchart"><img src="${dentSpecFixed().src}" alt="牙位圖">${dentFormSVG(false)}</div>${leg}</div>`,box:ch});
+  B.push({h:`<div class="split"><div class="dchart">${dentChartImg(dentSpecFixed(),'牙位圖')}${dentFormSVG(false)}</div>${leg}</div>`,box:ch});
   const chunk=8;for(let i=0;i<M.teeth.length||i===0;i+=chunk){const part=M.teeth.slice(i,i+chunk);if(!M.teeth.length&&i>0)break;B.push({h:toothTable(part),box:ch});if(!M.teeth.length)break}
   if(M.cwd.length)B.push({h:`<p class="cap">擁擠 CWD：${esc(M.cwd.join('、'))}${M.cwd.length<2?'（CWD 適用於兩顆以上相鄰牙）':''}</p>`,box:ch});
   const tx=box('tx','處置、放射線與計畫');
