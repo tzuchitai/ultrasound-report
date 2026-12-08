@@ -4072,6 +4072,37 @@ function nutLvlHTML(){const sp=S.nut.p.sp,T=nutTargets(),ns=NUTR.filter(([n])=>i
   return `<p class="sub">飼料營養判讀（每 100 kcal，${sp}）</p><div class="btwrap"><table class="btable"><thead><tr><th>營養素</th><th>目前飼料</th><th>依據（guideline 優先）</th><th>判讀</th><th>一般分級</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`+
    (cpTxt?`<p class="hint" style="margin:4px 0 0">${cpTxt}</p>`:'')+
    `<p class="hint" style="margin:4px 0 0">判讀順序：已勾選疾病的 guideline 目標 → AAFCO 營養標準。「一般分級」低／中／高僅供描述飼料特性${fb?'；＊＝該營養素沒有 guideline 數值，分級取自 VetsBowl 臨床參考範圍':''}。</p>`}
+async function nutShrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',0.85))}catch(e){return f}}
+async function nutOcr(fs){const st=document.getElementById('nut-ocr-st'),say=(t,e)=>{if(st){st.textContent=t;st.style.color=e?'#B42318':''}};
+  fs=[...fs].filter(f=>f.type.startsWith('image/')).slice(0,6);if(!fs.length)return;
+  if(!SAMPLE||!IMG_OK){say(PUBLIC?'讀取照片需要 AI：請到最下方「報告頁首與頁尾設定」輸入 Gemini 或 GPT 的 API 金鑰。':'讀取照片需要 AI，僅限網站管理者使用。',1);return}
+  say('AI 讀取標示中，約需 10–40 秒…');
+  const imgs=await Promise.all(fs.map(nutShrink));
+  const prompt=`你是獸醫營養助理。附圖是寵物飼料包裝或處方食品說明的照片。請讀出營養成分與熱量，只根據圖中文字，看不到的欄位留空字串，不要猜測或用品項常識補值。
+規則：
+- basis：圖中成分表的標示方式。包裝「保證分析值／成分分析」以百分比標示 → "asfed"；以乾物重百分比標示 → "dm"；以每 100 kcal 或每 1000 kcal 標示 → "100kcal"（每 1000 kcal 的數值請除以 10）。若同時有多種，優先 "100kcal"，其次 "asfed"。
+- prot 蛋白質、fat 脂肪、carb 碳水化合物（或 NFE；沒寫就留空）、fib 粗纖維、moist 水分；phos 磷、ca 鈣、na 鈉、cu 銅。
+- basis 為 asfed 或 dm 時全部用百分比數字（例如 0.9 代表 0.9%）；若標示為 mg/kg，換算成 %（除以 10000）；g/kg 除以 10。
+- basis 為 100kcal 時：蛋白質、脂肪、碳水、纖維用 g/100 kcal；磷、鈣、鈉、銅用 mg/100 kcal（g 請乘以 1000）。
+- 最小值／最大值（min/max、以上／以下）直接取數字。
+- kcal_kg：每公斤代謝能 (kcal ME/kg)；若標示 kcal/100 g 請乘以 10；kcal_can：每罐熱量；kcal_cup：每杯熱量。
+- name：品牌與品名（不含個人資料）。note：讀取上的疑慮（例如字跡模糊、只有部分成分），20 字內。
+只回傳 JSON：{"name":"","basis":"asfed","kcal_kg":"","kcal_can":"","kcal_cup":"","moist":"","prot":"","fat":"","carb":"","fib":"","phos":"","ca":"","na":"","cu":"","note":""}`;
+  try{const r=await SAMPLE.json(prompt,{images:imgs});if(!r||typeof r!=='object')throw new Error('格式錯誤');
+    const f=S.nut.food,got=[],num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isFinite(n)?String(Math.round(n*1000)/1000):''};
+    if(['asfed','dm','100kcal'].includes(r.basis))f.basis=r.basis;
+    const set=(k,v,l)=>{if(v!==''&&v!=null){f[k]=v;got.push(l)}};
+    set('name',String(r.name||'').slice(0,60)||'','品名');set('kcal',num(r.kcal_kg),'熱量');set('can',num(r.kcal_can),'罐頭熱量');
+    if(num(r.kcal_cup)){f.cup=num(r.kcal_cup);got.push('每杯熱量')}
+    set('moist',num(r.moist),'水分');NUTR.forEach(([n,l])=>set(n,num(r[n]),l));
+    if(f.basis==='dm'&&!f.moist)f.basis='asfed';
+    renderEditor('nut');changed('nut');
+    const s2=document.getElementById('nut-ocr-st');
+    if(s2){s2.textContent=got.length?`已填入：${got.join('、')}（${f.basis==='asfed'?'% 原物料':f.basis==='dm'?'% 乾物重':'每 100 kcal'}）${r.note?'｜'+String(r.note).slice(0,40):''}。請對照包裝確認數字。`:'照片中沒有讀到營養成分，請換一張較清楚的成分表照片。';s2.style.color=got.length?'':'#B42318'}
+  }catch(e){say(e&&e.code==='rate_limited'?'AI 使用太頻繁，請稍後再試。':'讀取失敗：'+(e&&e.message||e),1)}}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-nutocr]')){nutOcr(t.files);t.value=''}});
 function nutOmega(x){if(!nutDz().some(d=>d.id==='cardd')||!x||!(x.wt>0))return '';return `omega-3 參考量：EPA 約 ${r0(40*x.wt)} mg／天、DHA 約 ${r0(25*x.wt)} mg／天（40 與 25 mg/kg）〔ACVIM 2019〕`}
 function nutCalLine(x){return `每日熱量約 ${x.der} kcal（${x.ideal?'以理想體重':'體重'} ${x.kg} kg，RER ${x.rer} kcal ${x.facTxt}）`+
   (x.g?`；${S.nut.food.name?S.nut.food.name+' ':''}每天約 ${x.g} 公克，分 ${x.meals} 餐，每餐約 ${r0(x.g/x.meals)} 公克`:'')+(x.cans?`；罐頭約 ${x.cans} 罐／天`:'')+
@@ -4108,6 +4139,7 @@ function renderNut(){const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp===CAT;
   const f=st.food,bas=[['100kcal','每 100 kcal'],['asfed','% 原物料（包裝標示）'],['dm','% 乾物重'],['cup','每杯／每份（AAFCO 新版標示）']];
   h+=`<div class="card"><h2>建議飼料與營養比對 <small>填入飼料熱量即可算每天公克數；填入營養成分會換算成每 100 kcal 並與目標比對（×10 即指引常用的每 1,000 kcal）；多重疾病時依此表找出相容的飲食，沒有合適的請諮詢營養專科</small></h2>
     <div class="pgrid">${fIn('food.name','飼料名稱','例：腎臟處方乾糧','text')}${fIn('food.kcal','飼料熱量 (kcal/kg)','例 3800')}${fIn('food.can','罐頭熱量 (kcal/罐)','可不填')}${fIn('food.meals','每天餐數','2','numeric')}</div>
+    <div class="airow"><label class="btn" style="cursor:pointer">📷 上傳飼料成分標示照片自動填入<input type="file" accept="image/*" multiple hidden data-nutocr="1"></label><span class="hint" id="nut-ocr-st">可一次選多張（正面＋成分表＋熱量）；讀完請對照包裝確認</span></div>
     <p class="sub">營養成分標示方式</p><div class="grp">${bas.map(([v,l])=>`<button type="button" class="chip${f.basis===v?' on':''}" data-nutbasis="${v}">${l}</button>`).join('')}</div>
     <div class="pgrid">${f.basis==='dm'?fIn('food.moist','水分 (%)','例 10'):''}${f.basis==='cup'?fIn('food.cup','每杯／每份熱量 (kcal)','例 380'):''}${NUTR.map(([n,l,u])=>fIn('food.'+n,`${l}（${f.basis==='100kcal'?u+'/100 kcal':f.basis==='cup'?u+'／杯':'%'}）`,'')).join('')}</div>
     <div id="nut-cmp">${nutCmpHTML()}</div><div id="nut-lvl">${nutLvlHTML()}</div>
