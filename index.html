@@ -44,6 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .btn.danger{color:var(--warn)}
+.erx-h{margin:4px 0 0 8px;font-size:12px;font-weight:700;color:#222}.erx-i{margin:1px 0 0 32px;font-size:12px;color:#222}.erx-n{margin:4px 0 0 32px;font-size:12px;color:#222}
 .nfrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--panel)}.nfhead{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.nfhead>.fld{flex:1;min-width:110px}.nfno{align-self:center;color:var(--muted);min-width:14px}.nfbar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.nfbtns{display:flex;gap:4px;flex-wrap:wrap}.nfbtns .btn{padding:3px 9px;font-size:13px}.nfdet{margin-top:4px}.nfq{width:100%;max-width:320px;margin:0 0 6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
 .btn.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
 .btn.aib{color:var(--ai);border-color:var(--ai)}
@@ -2638,7 +2639,8 @@ const STT_NOTE='參考：犬 >15 mm/min 正常；10–15 若有相符臨床症�
 const IOP_NOTE='參考：犬貓正常約 10–20 mmHg（Wilkie 2013）；貓 12–19 mmHg（Stiles & Kimmitt 2016）。>20 mmHg 合併其他徵象（尤其前葡萄膜炎）可疑青光眼；犬 >25、貓 >27 mmHg 合併相符徵象可推定青光眼（Miller 2008）。雙眼差 >20% 可能異常，先量的眼讀值常較高，宜重測（Newbold 2021）；眼壓雖在正常範圍但比對側低 5 mmHg 可為早期葡萄膜炎徵象（Townsend 2008）。保定時勿壓迫眼瞼、眼球或頸靜脈。Jones（螢光滴劑法）：正常犬中位 48 秒、貓 7 秒，觀察至 30 分鐘；短頭犬參考價值低（Binder & Herring 2010）。';
 function blankEYE(){return {p:blankP(),branch:'',doctor:'',neut:'',cc:[],ccOther:'',eye:'',course:'',onset:'',referral:'',hist:'',sys:[],sysOther:'',meds:'',
   od:{},os:{},stt:{od:'',os:''},iop:{od:'',os:'',dev:'',devOther:'',time:''},mydr:'',mydrNote:'',scope:'',retroOD:'',retroOS:'',lesion:'',
-  dx:{od:'',os:''},tests:[],testsOther:'',plan:'',recheck:'',recheckIn:'',refer:'',referTo:'',referReason:'',comm:[]}}
+  dx:{od:'',os:''},tests:[],testsOther:'',plan:'',recheck:'',recheckIn:'',refer:'',referTo:'',referReason:'',comm:[],
+  rx:{od:{freq:'',items:[]},os:{freq:'',items:[]},notes:[],other:''}}}
 const eyeVal=(e,key)=>S.eye[e][key];
 const eyeOn=(e,key,o)=>{const v=eyeVal(e,key);return Array.isArray(v)?v.includes(o):v===o};
 function sttFlag(v){const x=parseFloat(v);if(!isFinite(x))return '';const cat=S.eye.p.sp===CAT;
@@ -2656,6 +2658,25 @@ const eyeCell=(e,r)=>r.parts.map((pt,i)=>`${pt.l?`<span class="hint">${esc(pt.l)
 const eyeList=(path,arr)=>`<div class="grp">${arr.map(o=>`<button type="button" class="chip${(S.eye[path]||[]).includes(o)?' on':''}" data-eyel="${path}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
 const eyePick=(path,arr)=>`<div class="grp">${arr.map(o=>`<button type="button" class="chip${S.eye[path]===o?' on':''}" data-eyep="${path}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
 function eyeTable(sec){return `<div class="eyetab">${sec.rows.map(r=>`<div class="eyerow"><div class="eyelab"><b>${esc(r.l)}</b><span class="hint">${esc(r.en)}</span></div><div class="eyecol"><span class="eyetag">OD</span>${eyeCell('od',r)}</div><div class="eyecol"><span class="eyetag">OS</span>${eyeCell('os',r)}</div></div>`).join('')}</div>`}
+const EYE_RX_DRUGS=['抗生素','加強抗生素（冷藏）','血清（冷藏）','波尿酸','人工淚液','類固醇','非類固醇消炎藥','阿托品（散瞳）','降眼壓藥','環孢素','他克莫司','抗病毒藥','抗黴菌藥','眼藥膏（最後點）'];
+const EYE_RX_FREQ=['皆 1 小時一次','皆 2 小時一次','一天 6 次（每 4 小時一次）','一天 4 次（每 6 小時一次）','一天 3 次（每 8 小時一次）','一天 2 次（每 12 小時一次）','一天 1 次'];
+const EYE_RX_NOTES=['血清未開封須放置冷凍，使用中需放置冷藏，開封使用 3 天請丟棄','頭套需 24 小時帶著','不同眼藥之間至少間隔 5 分鐘；眼藥膏或凝膠最後點','點藥前後洗手，瓶口不要碰到眼睛或毛','標示冷藏的眼藥請放冰箱（勿冷凍）','眼睛更紅、更痛、分泌物變多或睜不開，請立即回診'];
+function eyeRx(){const st=S.eye;st.rx=st.rx||{};['od','os'].forEach(e=>{st.rx[e]=st.rx[e]||{freq:'',items:[]};if(!Array.isArray(st.rx[e].items))st.rx[e].items=[]});
+  if(!Array.isArray(st.rx.notes))st.rx.notes=[];if(st.rx.other==null)st.rx.other='';return st.rx}
+const eyeRxItems=e=>eyeRx()[e].items.filter(x=>String(x.drug||'').trim());
+function eyeRxLines(e){const r=eyeRx()[e],its=eyeRxItems(e);if(!its.length&&!String(r.freq||'').trim())return null;
+  return {head:`${e==='od'?'右眼':'左眼'}　眼藥${String(r.freq||'').trim()||'＿＿＿＿'}`,items:its.map((x,i)=>`${i+1}. ${i?`間隔 ${String(x.gap||'').trim()||'5'} 分鐘後　`:''}${String(x.drug).trim()}`)}}
+function eyeRxNotes(){const r=eyeRx();return [...EYE_RX_NOTES.filter(n=>r.notes.includes(n)),...lines(r.other)]}
+function eyeRxCard(){const r=eyeRx();
+  const eyeBox=e=>{const R=r[e],its=R.items;return `<div class="nfrow"><p class="sub" style="margin-top:0">${e==='od'?'右眼 OD':'左眼 OS'}${e==='os'?' <button type="button" class="btn" data-eyerxcopy="1" style="margin-left:6px">同右眼</button>':''}</p>
+    <div class="fld"><label for="t-eye-rx.${e}.freq">頻率（眼藥皆…）</label><input id="t-eye-rx.${e}.freq" data-k="eye" data-f="rx.${e}.freq" value="${esc(R.freq||'')}" list="dl-eyefreq" placeholder="例：皆 2 小時一次"></div>
+    ${its.map((x,i)=>`<div class="nfhead" style="margin-top:6px"><b class="nfno">${i+1}</b>${i?`<div class="fld" style="max-width:110px;min-width:90px"><label for="t-eye-rx.${e}.items.${i}.gap">間隔（分鐘）</label><input id="t-eye-rx.${e}.items.${i}.gap" data-k="eye" data-f="rx.${e}.items.${i}.gap" value="${esc(x.gap||'')}" placeholder="5" inputmode="numeric"></div>`:''}<div class="fld" style="flex:3"><label for="t-eye-rx.${e}.items.${i}.drug">眼藥</label><input id="t-eye-rx.${e}.items.${i}.drug" data-k="eye" data-f="rx.${e}.items.${i}.drug" value="${esc(x.drug||'')}" list="dl-eyedrug" placeholder="例：抗生素"></div><button type="button" class="btn danger" data-eyerxdel="${e}|${i}" aria-label="刪除第 ${i+1} 種" style="align-self:flex-end">✕</button></div>`).join('')}
+    <div class="airow"><button type="button" class="btn" data-eyerxadd="${e}">＋ 加一種眼藥</button><span class="hint">順序就是點藥順序；第 2 種起預設間隔 5 分鐘</span></div></div>`};
+  return `<div class="card"><h2>眼藥醫囑 <small>給飼主看的點藥順序與頻率，會列在報告「治療計畫」下方</small></h2>
+    <datalist id="dl-eyedrug">${EYE_RX_DRUGS.map(d=>`<option value="${esc(d)}">`).join('')}</datalist><datalist id="dl-eyefreq">${EYE_RX_FREQ.map(d=>`<option value="${esc(d)}">`).join('')}</datalist>
+    ${eyeBox('od')}${eyeBox('os')}
+    <p class="sub">注意事項</p><div class="grp">${EYE_RX_NOTES.map(n=>`<button type="button" class="chip${r.notes.includes(n)?' on':''}" data-eyerxn="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    ${ta('eye','rx.other','其他注意事項，每行一點',1)}</div>`}
 function renderEye(){
   const st=S.eye,p=st.p,el=$('#ed-eye');
   const pIn=(f,l,x='')=>`<div class="fld"><label for="p-eye-${f}">${l}</label><input id="p-eye-${f}" data-k="eye" data-p="${f}" value="${esc(p[f]||'')}" ${x}></div>`;
@@ -2699,6 +2720,7 @@ function renderEye(){
     <div class="pgrid" style="margin-top:6px">${fIn('recheck','回診日期','','date')}${fIn('recheckIn','幾天／週後','例：2 週後')}</div>
     <p class="sub">轉診眼科</p>${eyePick('refer',['否','是'])}<div class="pgrid">${fIn('referTo','院區／醫師')}${fIn('referReason','原因')}</div>
     <p class="sub">飼主溝通與衛教</p>${eyeList('comm',EYE_COMM)}</div>`;
+  h+=eyeRxCard();
   el.innerHTML=h;el.querySelectorAll('textarea').forEach(autoGrow);refreshTchips(el);
 }
 /* ---- 匯入眼科資料：.json 資料檔（完整還原）、紙本檢查表照片／舊報告 PDF／病歷截圖（AI 讀取） ---- */
@@ -2889,6 +2911,10 @@ function blocksEye(){
     <div class="r ew"><span>進階檢查：${list(EYE_TESTS,st.tests)}${st.testsOther?` <b>${esc(st.testsOther)}</b>`:''}</span></div></div>`,keep:1});
   const plan=lines(st.plan);B.push({h:'<p class="hnote" style="color:#333;margin-bottom:0">治療計畫：</p>',keep:1});
   if(plan.length)plan.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:plan">${esc(l)}</li></ul>`}));else B.push({h:'<div style="height:40px"></div>'});
+  {const R=['od','os'].map(eyeRxLines).filter(Boolean),N=eyeRxNotes();
+   if(R.length||N.length){B.push({h:'<p class="hnote" style="color:#333;margin-bottom:0">眼藥醫囑：</p>',keep:1});
+    R.forEach(x=>{B.push({h:`<p class="erx-h">${esc(x.head)}</p>`,keep:1});x.items.forEach(l=>B.push({h:`<p class="erx-i">${esc(l)}</p>`}))});
+    N.forEach(l=>B.push({h:`<p class="erx-n">${esc(l)}</p>`}))}}
   B.push({h:`<div class="bi"><div class="r ew"><span>回診日期：${hcDate(st.recheck)}${st.recheckIn?`（<b>${esc(st.recheckIn)}</b>）`:''}　轉診眼科：${bx(st.refer==='否','否')} ${bx(st.refer==='是','是')} → 院區／醫師 ${blank(st.referTo,5)} 原因 ${blank(st.referReason,6)}</span></div>
     <div class="r ew"><span>飼主溝通與衛教：${list(EYE_COMM,st.comm)}　醫師簽名：＿＿＿＿＿＿</span></div></div><div class="hend"></div>`});
   B.push({h:'<div class="hsec">參考文獻</div>',keep:1});B.push({h:`<p class="hnote">${esc(EYE_REFS)}</p>`});
@@ -2905,6 +2931,7 @@ function eyeText(){const st=S.eye,p=st.p,o=['眼科檢查表',`日期：${fmtDat
   o.push('','【評估與計畫】',`初步診斷：OD ${st.dx.od||'—'}　OS ${st.dx.os||'—'}`);
   if(st.tests.length||st.testsOther)o.push('進階檢查：'+[...st.tests,st.testsOther].filter(Boolean).join('、'));
   lines(st.plan).forEach(l=>o.push('・'+l));
+  {const R=['od','os'].map(eyeRxLines).filter(Boolean),N=eyeRxNotes();if(R.length||N.length){o.push('','【眼藥醫囑】');R.forEach(x=>{o.push(x.head,...x.items.map(l=>'　'+l),'')});N.forEach(l=>o.push(l))}}
   if(st.recheck)o.push(`回診日期：${fmtDate(st.recheck)}${st.recheckIn?`（${st.recheckIn}）`:''}`);if(st.refer==='是')o.push(`轉診眼科：${st.referTo}　原因：${st.referReason}`);
   return o.join('\n')}
 
@@ -4411,6 +4438,11 @@ function nutText(){nutMigrate();const st=S.nut,p=st.p,x=nutCalc(),o=['營養評�
   const mon=lines(st.mon);if(mon.length){o.push('','【監測與回診】');mon.forEach(l=>o.push('・'+l))}
   o.push('','【參考文獻】');nutRefKeys().forEach(k=>o.push(NUT_REFS[k]));return o.join('\n')}
 
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#ed-eye'))return;const r=eyeRx();
+  const a=e.target.closest('[data-eyerxadd]');if(a){r[a.dataset.eyerxadd].items.push({drug:'',gap:''});renderEye();changed('eye');const ins=document.querySelectorAll(`[data-f^="rx.${a.dataset.eyerxadd}.items."][data-f$=".drug"]`);ins.length&&ins[ins.length-1].focus();return}
+  const d=e.target.closest('[data-eyerxdel]');if(d){const [k,i]=d.dataset.eyerxdel.split('|');r[k].items.splice(+i,1);renderEye();changed('eye');return}
+  if(e.target.closest('[data-eyerxcopy]')){r.os={freq:r.od.freq,items:r.od.items.map(x=>({...x}))};renderEye();changed('eye');return}
+  const n=e.target.closest('[data-eyerxn]');if(n){const v=n.dataset.eyerxn,i=r.notes.indexOf(v);i>=0?r.notes.splice(i,1):r.notes.push(v);n.classList.toggle('on');changed('eye');return}});
 /* ================= boot ================= */
 document.body.insertAdjacentHTML('beforeend',`<datalist id="dl-sex"><option>公</option><option>母</option><option>公（已結紮）</option><option>母（已結紮）</option></datalist>
 <datalist id="dl-att"></datalist>
