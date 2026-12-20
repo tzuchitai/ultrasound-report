@@ -45,6 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 .btn.danger{color:var(--warn)}
 .erx-h{margin:4px 0 0 8px;font-size:12px;font-weight:700;color:#222}.erx-i{margin:1px 0 0 32px;font-size:12px;color:#222}.erx-n{margin:4px 0 0 32px;font-size:12px;color:#222}
+.nfrole{padding:9px 4px;font-weight:700;color:var(--muted);white-space:nowrap}
 .nfrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--panel)}.nfhead{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.nfhead>.fld{flex:1;min-width:110px}.nfno{align-self:center;color:var(--muted);min-width:14px}.nfbar{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.nfbtns{display:flex;gap:4px;flex-wrap:wrap}.nfbtns .btn{padding:3px 9px;font-size:13px}.nfdet{margin-top:4px}.nfq{width:100%;max-width:320px;margin:0 0 6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
 .btn.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
 .btn.aib{color:var(--ai);border-color:var(--ai)}
@@ -4452,7 +4453,13 @@ function nutJudge(n,v,T){const sp=S.nut.p.sp,L=(NUT_LVL[sp]||{})[n],mx=(NUT_AAFC
   if(L&&L[1]!=null){const r=v<L[1]*0.98?'低於 AAFCO 成年最低量':mx&&v>mx*1.02?'高於 AAFCO 上限':'符合 AAFCO 成年'+(L[0]!=null&&v<L[0]*0.98?'（低於成長期最低量）':'');
     return {basis:`AAFCO 成年最低 ${L[1]}${mx?`、上限 ${mx}`:''}；成長最低 ${L[0]??'—'}`,res:r,g:1}}
   return {basis:'無 guideline 數值',res:'',g:0}}
-function nutLvlHTML(){const sp=S.nut.p.sp,T=nutTargets(),ns=NUTR.filter(([n])=>isFinite(nutFoodVal(n)));if(!ns.length)return '';
+function nutLvlOr(){const sp=S.nut.p.sp,T=nutTargets(),it=S.nut.food.items,U=nutUsed();if(U.length<2)return null;
+  const ns=NUTR.filter(([n])=>U.some(i=>isFinite(nutPer100(it[i],n))));if(!ns.length)return '';
+  const nm=i=>esc(String(it[i].name||'').trim()||`飼料 ${i+1}`)+(i===U[0]?'（首選）':'（替代）');
+  const rows=ns.map(([n,l,u])=>{const d=n==='cu'?2:u==='g'?1:0,basis=nutJudge(n,1,T).basis;
+    return `<tr><td>${l}</td>${U.map(i=>{const v=nutPer100(it[i],n);if(!isFinite(v))return '<td>—</td>';const j=nutJudge(n,v,T),bad=/低於|高於/.test(j.res);return `<td class="${bad?'babn':''}">${Math.round(v*10**d)/10**d} ${u}${j.res?`<br><span class="hint">${esc(j.res)}</span>`:''}</td>`}).join('')}<td>${esc(basis)}</td></tr>`});
+  return `<p class="sub">各飼料營養判讀（每 100 kcal，${sp}；擇一使用，各自與目標比對）</p><div class="btwrap"><table class="btable"><thead><tr><th>營養素</th>${U.map(i=>`<th>${nm(i)}</th>`).join('')}<th>依據（guideline 優先）</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
+function nutLvlHTML(){if(nutOr()){const h=nutLvlOr();if(h!==null)return h}const sp=S.nut.p.sp,T=nutTargets(),ns=NUTR.filter(([n])=>isFinite(nutFoodVal(n)));if(!ns.length)return '';
   let fb=0;const rows=ns.map(([n,l,u])=>{const v=nutFoodVal(n),d=n==='cu'?2:u==='g'?1:0,j=nutJudge(n,v,T),bd=nutBand(n,v);if(bd&&!j.g)fb=1;
     return `<tr><td>${l}</td><td>${(Math.round(v*10**d)/10**d)} ${u}</td><td>${esc(j.basis)}</td><td>${esc(j.res)}</td><td>${bd?(j.g?bd:bd+'＊'):'—'}</td></tr>`});
   const cp=nutFoodVal('ca')/nutFoodVal('phos');
@@ -4486,16 +4493,19 @@ function nutCurTot(){nutMigrate();const rows=S.nut.cur.filter(r=>!nutFoodEmpty(r
   NUTR.forEach(([k])=>{let s=0,ok=true;rows.forEach((r,i)=>{const v=nutPer100(r,k);if(!isFinite(v)||!isFinite(ks[i]))ok=false;else s+=v*ks[i]/100});n[k]=ok&&kc>0?s:NaN});
   return {rows,ks,kcal:kc,miss,n}}
 function nutActualKcal(){const t=nutCurTot();return t&&t.kcal>0?t.kcal:nutNum(S.nut.hist.kcal)}
-function nutShares(){nutMigrate();const it=S.nut.food.items,use=it.map(r=>!nutFoodEmpty(r)),s=it.map((r,i)=>use[i]?nutNum(r.share):NaN);
+const nutOr=()=>S.nut.food.mode==='or';
+function nutUsed(){nutMigrate();return S.nut.food.items.map((r,i)=>nutFoodEmpty(r)?-1:i).filter(i=>i>=0)}
+const nutPrim=()=>nutUsed()[0]??-1;
+function nutShares(){nutMigrate();const it=S.nut.food.items;if(nutOr()){const p=nutPrim();return it.map((r,i)=>i===p?100:0)}const use=it.map(r=>!nutFoodEmpty(r)),s=it.map((r,i)=>use[i]?nutNum(r.share):NaN);
   const given=s.filter(v=>v>0).reduce((a,b)=>a+b,0),blank=s.filter((v,i)=>use[i]&&!(v>0)).length,rest=blank?Math.max(0,100-given)/blank:0;
   const out=s.map((v,i)=>!use[i]?0:v>0?v:rest),tot=out.reduce((a,b)=>a+b,0);return out.map(v=>tot>0?v/tot*100:0)}
 function nutFoodVal(n){nutMigrate();const it=S.nut.food.items,sh=nutShares();let s=0,w=0;
   for(let i=0;i<it.length;i++){if(!(sh[i]>0))continue;const v=nutPer100(it[i],n);if(!isFinite(v))return NaN;s+=v*sh[i];w+=sh[i]}return w>0?s/w:NaN}
 const nutU=v=>v<1?Math.round(v*100)/100:r1(v);
-function nutRecPlan(der,meals){nutMigrate();const it=S.nut.food.items,sh=nutShares();
+function nutRecPlan(der,meals){nutMigrate();const it=S.nut.food.items,sh=nutOr()?it.map(r=>nutFoodEmpty(r)?0:100):nutShares(),prim=nutPrim();
   return it.map((r,i)=>{if(!(sh[i]>0))return null;const kc=der*sh[i]/100,kd=nutNum(r.kcal),u=nutNum(r.unit),g=kd>0?kc/kd*1000:NaN;
-    return {i,name:String(r.name||'').trim()||`食物 ${i+1}`,share:r0(sh[i]),kc:r0(kc),g:isFinite(g)?r0(g):null,meal:isFinite(g)?r0(g/meals):null,units:u>0?nutU(kc/u):null,un:r.un||'份'}}).filter(Boolean)}
-function nutPlanLine(p,meals,multi){const tail=multi?`（占熱量 ${p.share}%，${p.kc} kcal）`:'';
+    return {i,name:String(r.name||'').trim()||`食物 ${i+1}`,share:r0(sh[i]),kc:r0(kc),g:isFinite(g)?r0(g):null,meal:isFinite(g)?r0(g/meals):null,units:u>0?nutU(kc/u):null,un:r.un||'份',alt:nutOr()&&i!==prim,first:nutOr()&&i===prim}}).filter(Boolean)}
+function nutPlanLine(p,meals,multi){const tail=p.alt?'（替代選項，擇一使用）':p.first&&multi?'（首選）':multi?`（占熱量 ${p.share}%，${p.kc} kcal）`:'';
   if(p.g!=null)return `${p.name}：每天約 ${p.g} 公克${p.units!=null?`（約 ${p.units} ${p.un}）`:''}，分 ${meals} 餐，每餐約 ${p.meal} 公克${tail}`;
   if(p.units!=null)return `${p.name}：每天約 ${p.units} ${p.un}${tail||`（${p.kc} kcal）`}`;
   return `${p.name}：每天 ${p.kc} kcal（填入熱量即可換算份量）`}
@@ -4520,14 +4530,15 @@ function nutCurHTML(){const t=nutCurTot();if(!t)return '<p class="hint">一種�
 function nutRowSum(kind,i){const st=S.nut;if(kind==='cur'){const r=st.cur[i];if(!r)return '';const k=nutRowKcal(r);if(!isFinite(k))return '填熱量與每天的量後計算';
     const p=nutPer100(r,'prot');return `約 ${r0(k)} kcal／天${isFinite(p)?`・蛋白質 ${r1(p*k/100)} g`:''}`}
   const x=nutCalc();if(!x)return '填體重後計算份量';const p=(x.plan||[]).find(q=>q.i===i);if(!p)return '空白行（不列入）';
-  return p.g!=null?`每天約 ${p.g} g${p.units!=null?`（${p.units} ${p.un}）`:''}・${p.kc} kcal・占 ${p.share}%`:p.units!=null?`每天約 ${p.units} ${p.un}・${p.kc} kcal・占 ${p.share}%`:`${p.kc} kcal・占 ${p.share}%（填熱量換算份量）`}
+  const tg=nutOr()?(p.alt?'替代（擇一）':'首選'):`占 ${p.share}%`;
+  return p.g!=null?`每天約 ${p.g} g${p.units!=null?`（${p.units} ${p.un}）`:''}・${p.kc} kcal・${tg}`:p.units!=null?`每天約 ${p.units} ${p.un}・${p.kc} kcal・${tg}`:`${p.kc} kcal・${tg}（填熱量換算份量）`}
 let NUT_OPEN=new Set();
 function nutRowsHTML(kind){const st=S.nut,arr=kind==='cur'?st.cur:st.food.items,base=kind==='cur'?'cur':'food.items';
   const inp=(i,k,l,ph='',im='decimal',w='')=>`<div class="fld"${w?` style="${w}"`:''}><label for="t-nut-${base}.${i}.${k}">${l}</label><input id="t-nut-${base}.${i}.${k}" data-k="nut" data-f="${base}.${i}.${k}" value="${esc(arr[i][k]||'')}" placeholder="${esc(ph)}" inputmode="${im}"></div>`;
   const bas=[['asfed','% 原物料（包裝）'],['dm','% 乾物重'],['100kcal','每 100 kcal'],['cup','每單位（罐／杯）']];
   return arr.map((r,i)=>{const key=kind+i,open=NUT_OPEN.has(key),un=r.un||'罐',nn=NUTR.filter(([n])=>String(r[n]||'').trim()).length;
     const amt=kind==='cur'?`<div class="fld"><label for="t-nut-${base}.${i}.amt">每天吃的量</label><div style="display:flex;gap:4px"><input id="t-nut-${base}.${i}.amt" data-k="nut" data-f="${base}.${i}.amt" value="${esc(r.amt||'')}" placeholder="例 40" inputmode="decimal" style="flex:1;min-width:0"><select data-k="nut" data-f="${base}.${i}.au" aria-label="份量單位">${[['g','公克'],['u',un],['kcal','kcal']].map(([v,l])=>`<option value="${v}"${(r.au||'g')===v?' selected':''}>${esc(l)}</option>`).join('')}</select></div></div>`
-      :inp(i,'share','熱量占比 (%)',arr.length>1?'未填平均分配':'100');
+      :nutOr()?`<div class="fld"><label>用法</label><div class="nfrole">${i===nutPrim()?'首選':nutFoodEmpty(r)?'—':'替代（擇一）'}</div></div>`:inp(i,'share','熱量占比 (%)',arr.length>1?'未填平均分配':'100');
     return `<div class="nfrow"><div class="nfhead"><b class="nfno">${i+1}</b>${inp(i,'name','名稱','例：腎臟處方乾糧','text','flex:2.2')}${inp(i,'kcal','熱量 (kcal/kg)','例 3800')}${inp(i,'unit','每單位熱量 (kcal)','罐／杯／包')}${inp(i,'un','單位','罐','text','max-width:64px;min-width:56px')}${amt}</div>
      <div class="nfbar"><span class="hint" data-nutsum="${kind}|${i}">${esc(nutRowSum(kind,i))}</span><span class="nfbtns"><button type="button" class="btn" data-nutopen="${key}">${open?'收合':'營養成分'}${nn?`（${nn}）`:''}</button><label class="btn" style="cursor:pointer" title="拍照讀取這一行">📷<input type="file" accept="image/*,application/pdf" multiple hidden data-nutocr="${kind}|${i}"></label><button type="button" class="btn" data-nutsave="${kind}|${i}">存入飼料庫</button><button type="button" class="btn danger" data-nutdel="${kind}|${i}" aria-label="刪除第 ${i+1} 行">✕</button></span></div>
      ${open?`<div class="nfdet"><p class="sub">營養成分標示方式</p><div class="grp">${bas.map(([v,l])=>`<button type="button" class="chip${(r.basis||'asfed')===v?' on':''}" data-nutrb="${kind}|${i}|${v}">${l}</button>`).join('')}</div>
@@ -4662,6 +4673,7 @@ function renderNut(){nutMigrate();const st=S.nut,p=st.p,el=$('#ed-nut'),cat=p.sp
     <div class="airow"><label class="hint" for="t-nut-cal.goal">目標 BCS</label><select id="t-nut-cal.goal" data-k="nut" data-f="cal.goal">${['4','5','6'].map(v=>`<option${(st.cal.goal||'5')===v?' selected':''}>${v}</option>`).join('')}</select><button class="btn" data-nutideal="1">依 BCS 估算理想體重</button><span class="hint">每 1 分 BCS 約 10% 體重〔WSAVA〕；可估減重或增重目標</span></div>
     <div class="calout" id="nut-calout">${nutCalHTML()}</div></div>`;
   h+=`<div class="card"><h2>建議飼料與營養比對 <small>一種飼料或罐頭一行，可從飼料庫選；多種時填「熱量占比」（例如乾糧 75%、罐頭 25%），會換算每種每天的量，並把營養素依占比合併後與目標比對（×10 即指引常用的每 1,000 kcal）；沒有合適的飲食請諮詢營養專科</small></h2>
+    <div class="grp" style="margin:0 0 8px"><span class="sub" style="margin:0 6px 0 0">多種飼料時</span>${[['and','併用（同時吃，依熱量占比分配）'],['or','擇一（各自算全天份量，第 1 種為首選，其他為替代參考）']].map(([v,l])=>`<button type="button" class="chip${(S.nut.food.mode||'and')===v?' on':''}" data-nutmode="${v}">${l}</button>`).join('')}</div>
     ${nutRowsHTML('rec')}${nutAddBar('rec')}
     <div class="pgrid">${fIn('food.meals','每天餐數','未填以 2 餐計','numeric')}</div>
     <div id="nut-cmp">${nutCmpHTML()}</div><div id="nut-lvl">${nutLvlHTML()}</div>
@@ -4724,6 +4736,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;
   const s=e.target.closest('[data-nutscr]');if(s){tog(S.nut.scr,s.dataset.nutscr);s.classList.toggle('on');nutRefresh();changed('nut');return}
   const ir=e.target.closest('[data-nutiris]');if(ir){S.nut.iris=S.nut.iris===ir.dataset.nutiris?'':ir.dataset.nutiris;renderNut();changed('nut');return}
   const arrOf=k=>k==='cur'?S.nut.cur:S.nut.food.items;
+  const nm=e.target.closest('[data-nutmode]');if(nm){S.nut.food.mode=nm.dataset.nutmode;renderNut();changed('nut');return}
   const rb=e.target.closest('[data-nutrb]');if(rb){const [k,i,v]=rb.dataset.nutrb.split('|');const r=arrOf(k)[+i];if(r){r.basis=v;renderNut();changed('nut')}return}
   const ad=e.target.closest('[data-nutadd]');if(ad){const k=ad.dataset.nutadd;arrOf(k).push({...nutBlankFood(),...(k==='cur'?{amt:'',au:'g'}:{share:''})});renderNut();changed('nut');return}
   const dl=e.target.closest('[data-nutdel]');if(dl){const [k,i]=dl.dataset.nutdel.split('|'),A=arrOf(k);A.splice(+i,1);if(k==='rec'&&!A.length)A.push({...nutBlankFood(),share:''});NUT_OPEN=new Set();renderNut();changed('nut');return}
