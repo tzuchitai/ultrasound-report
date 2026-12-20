@@ -441,7 +441,8 @@ details summary{cursor:pointer;font-weight:700}
 .rpt-eye table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
 .rpt-nut .bt tr.fH td:last-child{color:#B42318;font-weight:700}
 .rpt-nut .bt td{padding:3px 6px;font-size:11px}
-.rpt-dm .hsec.dmwarn{color:#B42318}.dmtip{background:#FFF8E6;border:1px solid #F3D9A4;border-radius:10px;padding:6px 12px;margin:2px 0 10px;font-size:13px;line-height:1.6;color:#5A4410}.dmtip summary{cursor:pointer;font-weight:700;color:#8A5A00}.dmtip ul{margin:4px 0 2px 18px;padding:0}.dmtip li{margin:2px 0}
+.rpt-dm .hsec.dmwarn{color:#B42318}.dmtj{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;background:var(--bg)}.dmtj summary{cursor:pointer;font-weight:700}.dmtj ul{margin:6px 0 2px;padding-left:20px}.dmtj li{margin:3px 0}
+.dmtip{background:#FFF8E6;border:1px solid #F3D9A4;border-radius:10px;padding:6px 12px;margin:2px 0 10px;font-size:13px;line-height:1.6;color:#5A4410}.dmtip summary{cursor:pointer;font-weight:700;color:#8A5A00}.dmtip ul{margin:4px 0 2px 18px;padding:0}.dmtip li{margin:2px 0}
 .dmchk{margin:4px 0 6px 18px;padding:0;font-size:13px;line-height:1.6}.dmchk li.bad{color:var(--warn)}
 .dmdoc{margin:4px 0 8px 18px;padding:0;font-size:13px;line-height:1.6}.dmdoc li{margin:2px 0}
 .rpt-hc .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
@@ -3926,13 +3927,73 @@ const DM_MON=['CGM（FreeStyle Libre）','院內血糖曲線','居家血糖機',
 
 function blankDM(){return {p:{...blankP(),bcs:'',mcs:''},ideal:'',type:'',stage:'new',comor:[],happy:'',
   ins:'',insOther:'',dose:'',freq:'',time1:'08:00',time2:'20:00',dev:'',sglt:'',sgltDose:'',
-  mon:[],next:'',nextIn:'',dfac:'',dcf:'',meals:'',foods:[],care:'',teach:'',cgm:'',store:'',hypo:'',er:'',diet:'',moni:'',note:'',incDoc:false}}
+  mon:[],next:'',nextIn:'',dfac:'',dcf:'',meals:'',foods:[],tj:{},care:'',teach:'',cgm:'',store:'',hypo:'',er:'',diet:'',moni:'',note:'',incDoc:false}}
 const dmIns=()=>DM_INS.find(x=>x.id===S.dm.ins)||null;
 const dmKg=()=>{const st=S.dm,i=nutNum(st.ideal),w=nutNum(st.p.wt);return i>0?i:w};
 function dmStart(){const I=dmIns(),sp=S.dm.p.sp;if(!I)return null;const s=I.start[sp];if(!s)return {txt:I.id==='other'?'':'這個物種沒有指引起始劑量，請醫師依病患設定',none:true};
   const kg=dmKg();return {...s,dose:kg>0?s.u(kg):null}}
 const dmFreqTxt=f=>f==='q24h'?'一天一次（每 24 小時）':f==='q12h'?'一天兩次（每 12 小時）':f||'';
 const dmUsesInsulin=()=>!!S.dm.ins;
+/* Toujeo（glargine U300）醫師使用指引＋用量與調整試算 */
+function dmTjPen(){const st=S.dm,d=nutNum(st.dose),q=(st.freq||(dmStart()||{}).q||'q24h')==='q12h'?2:1;if(!(d>0))return null;
+  const per=(d+3)*q,days=Math.min(Math.floor(450/per),42);return {d,q,per,days,pens:Math.ceil(30/days),waste:Math.max(0,450-per*days),capped:450/per>42}}
+function dmTjAdvise(){const st=S.dm,t=st.tj||{},cat=st.p.sp===CAT,d=nutNum(st.dose),kg=dmKg(),nad=nutNum(t.nadir),mean=nutNum(t.mean),h=nutNum(t.h300),days=nutNum(t.days),q12=(st.freq||'')==='q12h';
+  if(t.hypo)return {lv:'warn',txt:`有臨床低血糖：下一針先暫停，聯絡飼主；之後劑量下降${d>0?`（例如 ${Math.max(0,Math.floor(d*0.7))}–${Math.max(0,Math.floor(d*0.9))} U）`:''}，發生過一次臨床低血糖就是該降劑量的訊號〔院內小卡〕`};
+  if(!(nad>0))return {lv:'',txt:'輸入 CGM 低點（最好也填平均與一天高於 300 的時數），就會依流程給建議'};
+  const small=kg>0&&kg<8,up=d>0?(small?`${d+1} U（<8 kg 加 1 U）`:`${Math.max(d+1,Math.floor(d*1.1))}${Math.floor(d*1.3)>d+1?'–'+Math.floor(d*1.3):''} U（加 10–30%）`):'加 10–30%（<8 kg 加 1 U）',dn=d>0?(small?`${Math.max(0,d-1)} U（<8 kg 減 1 U）`:`${Math.floor(d*0.7)}${Math.min(d-1,Math.floor(d*0.9))>Math.floor(d*0.7)?'–'+Math.min(d-1,Math.floor(d*0.9)):''} U（減 10–30%）`):'減 10–30%（<8 kg 減 1 U）';
+  if(cat){if(nad<80)return {lv:'warn',txt:'低點 <80：先用獸醫血糖機與症狀確認（控制良好的貓 CGM <65 很常見），確認是真的低血糖再降劑量；AAHA 2026 目標低點 80–120 mg/dL〔AAHA 2026〕'};
+    if(nad<=120&&h>12)return {lv:'',txt:'低點達標但一天 >12 小時高於 300：同劑量改 q12h〔AAHA 2026〕'};
+    if(nad<=120)return {lv:'ok',txt:'低點在 80–120 目標內：維持劑量，1–3 天後再評估〔AAHA 2026〕'};
+    return {lv:'',txt:'低點高於 120：每 1–3 天調一次往上加，直到低點落在 80–120 mg/dL〔AAHA 2026〕'}}
+  if(q12)return nad<90?{lv:'warn',txt:`q12h 時目標低點 90–300：低點 <90，每針${dn}〔Tardo 2024〕`}:nad>300?{lv:'',txt:`q12h 時目標低點 90–300：低點 >300，每針${up}〔Tardo 2024〕`}:{lv:'ok',txt:'q12h 低點在 90–300 目標內：維持劑量〔Tardo 2024〕'};
+  if(nad<80&&(!(mean>0)||mean<120))return {lv:'warn',txt:`低點 <80${mean>0?` 且平均 ${mean} <120`:''}：減量為 ${dn}〔Tardo 2024〕${mean>0?'':'（請補上平均值確認）'}`};
+  if((nad<=150||(nad<80&&mean>=120))&&h>=12)return {lv:'',txt:`低點 ${nad} 但一天約 ${h} 小時 >300：作用撐不到 24 小時 → 改 q12h，每針約 ${d>0?Math.floor(d*0.7)+' U':'原劑量減 30%'}〔Tardo 2024〕`};
+  if(nad<80)return {lv:'warn',txt:'低點 <80 但平均 ≥120：先用血糖機確認是不是壓迫性假低值，看症狀；暫不加量〔Tardo 2024〕'};
+  if(nad<=150)return {lv:'ok',txt:'低點 80–150：維持劑量；目標 7 天平均有超過一半時間在 70–250 mg/dL〔Tardo 2024〕'};
+  if(nad>350)return {lv:'',txt:`低點 >350：每 1–3 天加一次，下一針 ${up}〔Tardo 2024〕`};
+  if(days>0&&days<3)return {lv:'',txt:`低點 150–350，目前劑量才用 ${days} 天：先觀察到 3–5 天再決定〔Tardo 2024〕`};
+  return {lv:'',txt:days>0?`低點 150–350（已觀察 ${days} 天）：下一針 ${up}〔Tardo 2024〕`:`低點 150–350：同劑量先觀察 3–5 天；觀察後仍在這個範圍 → 下一針 ${up}〔Tardo 2024〕`}}
+function dmTjOut(){const P=dmTjPen(),A=dmTjAdvise();
+  return `<p style="margin:4px 0"><b>調整建議：</b><span style="color:${A.lv==='warn'?'var(--warn)':A.lv==='ok'?'#2E7D32':'inherit'}">${esc(A.txt)}</span></p>`+
+    (P?`<p class="hint" style="margin:4px 0">一支筆 450 U（1.5 mL）：每次 ${P.d} U＋排氣 3 U、一天 ${P.q} 次 → 每天用掉 ${P.per} U，一支約可用 <b>${P.days} 天</b>${P.capped?`（受開封 42 天限制，到期約剩 ${P.waste} U 要丟掉）`:''}；每月約 ${P.pens} 支</p>`:'<p class="hint" style="margin:4px 0">填入每次劑量後，會算出一支筆可以用幾天</p>')}
+function dmToujeoCard(){const st=S.dm,t=st.tj||(st.tj={}),cat=st.p.sp===CAT;
+  const f=(k,l,ph)=>`<div class="fld"><label for="t-dm-tj.${k}">${l}</label><input id="t-dm-tj.${k}" data-k="dm" data-f="tj.${k}" value="${esc(t[k]||'')}" placeholder="${ph}" inputmode="decimal"></div>`;
+  const S_=(title,arr,open)=>`<details class="dmtj"${open?' open':''}><summary>${title}</summary><ul>${arr.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>`;
+  return `<div class="card"><h2>Toujeo 使用指引 <small>醫師端；給比較少用過 U300 的醫師一步一步照著做，不會印在飼主報告</small></h2>
+    ${S_('① 選擇病患與事前說明',[
+      '犬貓都是仿單外使用（人用胰島素），開始前向飼主說明〔院內小卡〕',
+      '基礎型長效胰島素：不必配合吃飯，每天固定時間打，前後差 1–2 小時可以；約 60% 的狗一天一次就夠，約 2 週達到臨床控制〔Mott 2026〕',
+      '日間變異小，看一天的 CGM 就能預測隔天，調劑量比較有把握〔Mott 2026〕',
+      '只能用原廠 SoloStar 筆，每格 1 U，給不了 0.5 U；需要半單位的很小隻貓狗不適合〔院內小卡〕',
+      '飼主要能自己操作筆（看得到劑量視窗、按得動推鈕）；手部無力或視力不好可先在院內試操作'],true)}
+    ${S_('② 起始劑量與換藥',[
+      cat?'貓：0.5 U/kg（瘦體重）q12–24h，或 2 U/貓 q24h〔AAHA 2026〕':'狗：0.5 U/kg（理想體重，無條件捨去）q24h〔Tardo 2024〕',
+      '過胖：用理想／瘦體重計算（在基本資料填「理想／瘦體重」）',
+      '原本 q12h 胰島素改 Toujeo：原單次劑量 +33%、改 q24h，最後一劑舊藥 12 小時後開始〔院內小卡〕',
+      '原本 q24h 胰島素改 Toujeo：同劑量、同時間〔院內小卡〕',
+      cat?'貓：指南沒有由其他胰島素換算的方法，當成新藥重新起始〔院內小卡〕':'不要把 U100 劑量 ×3 換算；U100 與 U300 不是生體相等〔院內小卡〕〔Mott 2026〕'],true)}
+    ${S_('③ 第一到兩週怎麼追',[
+      '開始或調整劑量時建議配戴 CGM，每 1–3 天依低點調一次（不用每次回診）',
+      cat?'貓目標低點 80–120 mg/dL；CGM 未針對貓校正，低讀值要用獸醫血糖機與症狀確認〔AAHA 2026〕':'狗目標：7 天平均超過一半時間在 70–250 mg/dL；改 q12h 後低點目標 90–300〔Tardo 2024〕',
+      '同時看臨床：喝水量、尿量、食慾、體重、精神（ALIVE 臨床評分）',
+      '發生過一次臨床低血糖，就是該降劑量的訊號〔院內小卡〕'],false)}
+    ${S_('④ 筆的操作重點（教飼主時逐項確認）',[
+      '確認是一般 Toujeo SoloStar（1.5 mL、450 U、每格 1 U），不是 Max SoloStar（3 mL、每格 2 U）〔院內小卡〕',
+      '冷藏的新筆先回溫約 1 小時；開封後 30°C 以下室溫避光，42 天內用完（台灣衛教單）〔院內小卡〕',
+      '每次換新針頭；排氣轉 3 U、針頭朝上按到底，看到藥液流出〔院內小卡〕',
+      '轉到劑量、皮下注射，數字歸零後停約 10 秒再拔針（台灣衛教單數到 5、AAHA 約 10 秒，本院採 10 秒）〔院內小卡〕',
+      '絕對不要從筆抽藥到空針：有嚴重低血糖風險〔Mott 2026〕',
+      '排氣每次 3 U 要算進用量：劑量小時一支筆常常是被 42 天期限用不完，下面試算會顯示'],false)}
+    ${S_('⑤ 控制不好時',[
+      '每日一次加到頂仍控制不好或有症狀 → 拆成 q12h 再往上調〔Mott 2026〕',
+      '殘留餐後高血糖：沒症狀就接受；有症狀 → 乾飼料換罐頭 → 吃飯時加 NPH 或 lente 0.25 U/kg bolus（之後只調 bolus）→ SGLT2i（仿單外）〔Mott 2026〕',
+      cat?'貓胰島素需求高或控制差：驗 IGF-1 排除肢端肥大症〔Mott 2026〕':'未絕育母犬：黃體期造成胰島素阻抗，盡快絕育〔Kooistra〕',
+      '其他阻抗原因：感染（UTI、牙科）、胰臟炎、庫欣、甲亢（貓）、類固醇等藥物'],false)}
+    <p class="sub" style="margin-top:10px">調整試算 ${cat?'（貓：AAHA 2026）':'（狗：Tardo 2024 流程）'}</p>
+    <div class="pgrid">${f('nadir','CGM 低點 (mg/dL)','例 180')}${f('mean','平均 (mg/dL)','例 260')}${f('h300','一天 >300 的時數','例 6')}${f('days','目前劑量已用幾天','例 3')}</div>
+    <label class="chk"><input type="checkbox" data-dmtjhypo="1"${t.hypo?' checked':''}> 這段期間有臨床低血糖（虛弱、發抖、抽搐）</label>
+    <div class="calout" id="dm-tjout">${dmTjOut()}</div>
+    <p class="hint" style="margin:4px 0 0">試算只依目前填的數字套流程，請一定搭配臨床症狀判斷；劑量以「治療方案」裡的每次劑量為準。</p></div>`}
 /* CGM 使用注意事項（給飼主；出處：Texas 2026 Mott 照護光譜場次與 Panel Q&A 筆記） */
 const DM_CGM=[
  ['貼片與配戴',['感測器由醫院剃毛、清潔後貼上；剛貼上的頭 24 小時讀值比較不穩定',
@@ -4182,6 +4243,7 @@ function renderDM(){const st=S.dm,p=st.p,el=$('#ed-dm'),cat=p.sp===CAT,I=dmIns()
     ${cat?`<div class="pgrid" style="margin-top:8px"><div class="fld" style="grid-column:span 2"><label for="t-dm-sglt">SGLT2 抑制劑（貓）</label><select id="t-dm-sglt" data-k="dm" data-f="sglt">${DM_SGLT.map(x=>`<option value="${x.id}"${st.sglt===x.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
       ${st.sglt?fIn('sgltDose','劑量',(DM_SGLT.find(x=>x.id===st.sglt)||{dose:()=>''}).dose(dmKg()||0)):''}</div>
       ${st.sglt?`<p class="hint" style="margin:4px 0 0">${st.ins?'<b style="color:var(--warn)">與胰島素併用屬仿單外：胰島素先減 25–50%，要戴 CGM。</b>':''}適合新診斷、未用過胰島素、精神食慾好的貓；開始前測血酮（BHB）〔SGLT2i 課程〕</p>`:''}`:''}</div>`;
+  if(st.ins==='toujeo')h+=dmToujeoCard();
   h+=`<div class="card"><h2>監測與回診</h2><p class="sub">監測方式</p>${chips('mon',DM_MON,true)}
     <div class="pgrid">${fIn('next','下次回診','','type="date"')}${fIn('nextIn','幾天／週後','例：7 天後')}</div></div>`;
   h+=`<div class="airow"><button type="button" class="btn" data-dmfill="1">依目前選擇帶入全部建議</button><span class="hint">會把下面各段的建議句加進去（不會刪除已寫的內容）</span></div>`;
@@ -4220,7 +4282,8 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#
   if(e.target.closest('[data-dmpull]')){dmPull();return}
   if(e.target.closest('[data-dmnut]')){const n=S.nut;for(const f of ['name','chart','owner','wt','sp','breed','sex','age','att','bcs','mcs'])if(st.p[f]&&!String(n.p[f]||'').trim())n.p[f]=st.p[f];
     if(nutNum(st.ideal)>0&&!n.cal.ideal)n.cal.ideal=st.ideal;if(!n.dz.includes('dm'))n.dz.push('dm');changed('nut');setKind('nut');toast('已帶到營養建議分頁，並勾選糖尿病');return}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k==='dm'&&t.tagName!=='TEXTAREA')setTimeout(()=>{const o=document.getElementById('dm-dietout');if(o){const h=dmDietOut();if(o.innerHTML!==h)o.innerHTML=h}},0)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k==='dm'&&t.tagName!=='TEXTAREA')setTimeout(()=>{const o=document.getElementById('dm-dietout');if(o){const h=dmDietOut();if(o.innerHTML!==h)o.innerHTML=h}const q=document.getElementById('dm-tjout');if(q){const h=dmTjOut();if(q.innerHTML!==h)q.innerHTML=h}},0)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.dmtjhypo){(S.dm.tj||(S.dm.tj={})).hypo=t.checked;const q=document.getElementById('dm-tjout');if(q)q.innerHTML=dmTjOut();changed('dm')}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.dmb){S.dm[t.dataset.dmb]=t.checked;changed('dm')}
   if(t.dataset.dmlib){const f=NUT_LIB.find(x=>x.id===t.value);t.value='';if(f){const A=dmFoods(),food={...nutBlankFood(),...nutLibClean(f),share:'',ash:''},bi=A.findIndex(dmEmpty);if(bi>=0)Object.assign(A[bi],food);else A.push(food);renderDM();changed('dm');toast('已加入：'+f.name)}}
