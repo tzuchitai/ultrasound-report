@@ -2072,7 +2072,7 @@ function patchItemRows(ids){for(const id of ids){const it=S.hc.items[id]||{};
   const tag=document.getElementById(`auto-${id}`);if(tag)tag.hidden=!it.auto}}
 function blankHC(){return {p:blankP(),temp:'',plan:'',fast:'',doctor:'',hr:'',rr:'',bp:'',
   ecto:{reg:'',prod:'',last:''},endo:{reg:'',prod:'',last:''},vac:{reg:'',last:'',content:''},
-  items:{},blood:[],bloodNote:'',bloodAbnOnly:false,wts:[],rec:'',diet:'',cal:{},ctx:'',incAbd:true,incCard:true,incBlood:true}}
+  items:{},blood:[],bloodNote:'',bloodAbnOnly:false,wts:[],rec:'',diet:'',cal:{},ctx:'',incAbd:true,incCard:true,incBlood:true,paras:[],months:6,start:'',packs:null}}
 
 /* ---- editor ---- */
 const BFILES=[];
@@ -2122,6 +2122,7 @@ function renderHc(){
     <label class="chk"><input type="checkbox" data-hcb="incAbd"${st.incAbd?' checked':''}> 附上腹部超音波摘要：${stat('abd')}</label>
     <label class="chk"><input type="checkbox" data-hcb="incCard"${st.incCard?' checked':''}> 附上心臟超音波摘要：${stat('card')}</label></div>`;
   h+=calCard('hc')+dietCard('hc');
+  h+=paraCard('hc');
   h+=`<div class="card"><h2>建議及注意事項</h2>${ta('hc','rec','每行一點',4)}${aiDraftRow('hc')}</div>`;
   h+=`<div class="card"><h2>指引證據引用 <small>AAHA 2021 營養與體重管理、高齡照護、IRIS 2026 腎臟指引，貓另有 AAHA/AAFP 2021 貓生命階段與 AAFP/ISFM 2013 貓環境需求指引；點選後加入「建議及注意事項」，句尾自動標註出處，報告附參考文獻</small></h2>${evidenceHTML('hc')}</div>`;
   setTimeout(()=>refreshTchips(el),0);
@@ -2159,6 +2160,7 @@ function blocksHc(){
     B.push({h:h+'</table>'})});
   const rec=lines(st.rec),diet=lines(st.diet||'');
   if(diet.length){B.push({h:`<div class="hsec rec">飲食建議</div>`,keep:1});diet.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:diet">${esc(l)}</li></ul>`}))}
+  B.push(...paraBlocks('hc'));
   B.push({h:`<div class="hsec rec">建議及注意事項</div>`,keep:1});
   if(rec.length)rec.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:rec">${esc(l)}</li></ul>`}));else B.push({h:'<div style="height:40px"></div>'});
   B.push({h:'<div class="hend"></div>'});
@@ -2203,6 +2205,7 @@ function hcText(){const st=S.hc,p=st.p,o=['健康檢查報告書',`日期：${fm
   HCI.forEach(c=>{o.push(`【${c.cat}】`);c.items.forEach(([id,l])=>{const it=st.items[id]||{};o.push(`${l}：${it.st==='n'?'無明顯異常':it.st==='a'?'異常：'+(it.note||''):'—'}`)})});
   const rows=(st.blood||[]).filter(r=>r.name);if(rows.length){o.push('','【血液檢查結果】');rows.forEach(r=>o.push(`${r.name} ${r.val} ${r.unit}（${r.ref}）${flagTxt(bflag(r))}`))}
   const diet=lines(st.diet||'');if(diet.length){o.push('','【飲食建議】');diet.forEach(l=>o.push('・'+l))}
+  o.push(...paraTextLines('hc'));
   const rec=lines(st.rec);if(rec.length){o.push('','【建議及注意事項】');rec.forEach(l=>o.push('・'+l))}
   const hr_=Object.values(REFS).filter(r=>[...diet,...rec].some(l=>l.includes(r.short)));if(hr_.length){o.push('','【參考文獻】');hr_.forEach(r=>o.push(r.full))}
   return o.join('\n')}
@@ -2510,6 +2513,35 @@ function paraWarn(st,pr){const w=[],aw=ageWeeks(st),kg=parseFloat(st.p.wt);
   if(isFinite(kg)&&pr.wt&&kg<pr.wt)w.push(`未達體重限制（需 >${pr.wt} kg）`);return w}
 function paraDates(st,pr){const n=paraCalc(st,pr).doses,out=[];for(let i=0;i<Math.min(n,12);i++)out.push(addDays(st.start||today(),i*pr.days));return out}
 
+function paraCard(k){const st=S[k];paraInit(st);const sp_=st.p.sp,list=PARA[sp_]||[];
+  const cov=new Set(st.paras.flatMap(id=>(list.find(x=>x.id===id)||{cov:[]}).cov)),gap=NEED[sp_].filter(c=>!cov.has(c));
+  return `<div class="card"><h2>驅蟲藥建議 <small>依「${sp_==='犬'?'犬':'貓'}用驅蟲藥品比一比（2026/5）」；點選產品，選擇預防期間，自動換算購買盒數</small></h2>
+    <div class="grp">${list.map(pr=>`<button type="button" class="chip${st.paras.includes(pr.id)?' on':''}" data-para="${pr.id}" data-pk="${k}">${esc(pr.name)} <span class="hint">${pr.type}・${pr.days>=365?'1 年':pr.days===84?'12 週':'30 天'}</span></button>`).join('')}</div>
+    <div class="airow"><span class="sub" style="margin:0">預防期間</span>${[1,3,6,12].map(m=>`<button type="button" class="chip${+st.months===m?' on':''}" data-months="${m}" data-pk="${k}">${m} 個月</button>`).join('')}
+      <input id="t-${k}-months" data-k="${k}" data-f="months" value="${esc(st.months)}" inputmode="numeric" style="width:5em;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--bg)" aria-label="自訂月數"> 個月
+      <label class="hint" for="t-${k}-start" style="margin-left:8px">第一次用藥日</label><input type="date" id="t-${k}-start" data-k="${k}" data-f="start" value="${esc(st.start)}" style="border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--bg)"></div>
+    ${st.paras.map(id=>{const pr=list.find(x=>x.id===id);if(!pr)return '';const c=paraCalc(st,pr),w=paraWarn(st,pr);
+      return `<div class="pcalc"><b>${esc(pr.name)}</b>：${st.months} 個月需 <b>${c.doses}</b> ${pr.days>=365?'劑':'次'}，約 <b>${c.boxes}</b> ${c.unit}
+        <label class="hint">（每${c.unit} <input data-pack="${pr.id}" data-pk="${k}" value="${c.pack}" inputmode="numeric" style="width:3em;border:1px solid var(--line);border-radius:6px;padding:1px 4px;background:var(--bg)" aria-label="每盒劑數"> 劑）</label>
+        <span class="hint">防護：${pr.cov.join('、')}${pr.note?`；${esc(pr.note)}`:''}；洗澡：${pr.bath}</span>
+        ${w.length?`<span class="pwarn">${w.join('；')}</span>`:''}</div>`}).join('')}
+    ${st.paras.length?(gap.length?`<p class="pwarn">目前組合尚未涵蓋：${gap.join('、')}</p>`:'<p class="hint">目前組合已涵蓋：'+NEED[sp_].join('、')+'</p>'):''}
+    <p class="hint">每盒劑數為預設值，請依實際包裝修改（會記住在這台電腦）。</p></div>`;}
+function paraInit(st){if(!Array.isArray(st.paras))st.paras=[];if(st.months==null||st.months==='')st.months=6;if(!st.start)st.start=today();if(!st.packs)st.packs=loadPacks()}
+function paraBlocks(k){const st=S[k],B=[];paraInit(st);const sp_=st.p.sp;
+  const list=PARA[sp_]||[],sel=st.paras.map(id=>list.find(x=>x.id===id)).filter(Boolean);
+  if(sel.length){
+    let q=`<div class="hsec">驅蟲藥建議（預防 ${st.months} 個月）</div><table class="ex pt2"><colgroup><col style="width:19%"><col style="width:9%"><col style="width:11%"><col style="width:33%"><col style="width:16%"><col style="width:12%"></colgroup>
+      <tr><th>產品</th><th>劑型</th><th>使用間隔</th><th>防護範圍</th><th>建議用量</th><th>洗澡間隔</th></tr>`;
+    sel.forEach(pr=>{const c=paraCalc(st,pr);q+=`<tr><td class="it" style="font-weight:700">${esc(pr.name)}</td><td class="it">${pr.type}</td><td class="it">${pr.days>=365?'1 年':pr.days===84?'12 週':'30 天'}</td><td>${pr.cov.join('、')}${pr.note?`<br><span class="pnote">${esc(pr.note)}</span>`:''}</td><td class="it"><b>${c.doses}</b> ${pr.days>=365?'劑':'次'}／約 <b>${c.boxes}</b> ${c.unit}</td><td class="it">${pr.bath}</td></tr>`});
+    B.push({h:q+'</table>'});
+    const dl=sel.filter(pr=>pr.days<365).map(pr=>`<b>${esc(pr.name)}</b>：${paraDates(st,pr).map(d=>`${d.getMonth()+1}/${d.getDate()}`).join('、')}`);
+    if(dl.length)B.push({h:`<p class="hnote" style="font-size:12px">用藥日期提醒　${dl.join('　｜　')}</p>`});
+  }
+  return B}
+function paraTextLines(k){const st=S[k];paraInit(st);const sel=st.paras.map(id=>(PARA[st.p.sp]||[]).find(x=>x.id===id)).filter(Boolean),o=[];
+  if(sel.length){o.push('',`【驅蟲藥建議（${st.months} 個月）】`);sel.forEach(pr=>{const c=paraCalc(st,pr);o.push(`${pr.name}：${c.doses} ${pr.days>=365?'劑':'次'}，約 ${c.boxes} ${c.unit}（${pr.cov.join('、')}）`)})}return o}
+
 function renderPup(){
   const st=S.pup,p=st.p,el=$('#ed-pup'),sp_=p.sp,list=PARA[sp_];
   const pIn=(f,l,x='')=>`<div class="fld"><label for="p-pup-${f}">${l}</label><input id="p-pup-${f}" data-k="pup" data-p="${f}" value="${esc(p[f]||'')}" ${x}></div>`;
@@ -2533,19 +2565,7 @@ function renderPup(){
     <div class="grp">${x.opts.map(([k,l])=>`<button type="button" class="chip${v.st===k?' on':''}${k==='a'?' ab':''}" data-puptest="${x.id}" data-v="${k}">${l}</button>`).join('')}</div>
     <input type="date" id="t-pup-tests.${x.id}.date" data-k="pup" data-f="tests.${x.id}.date" value="${esc(v.date||'')}" aria-label="${x.label}日期">
     <input id="t-pup-tests.${x.id}.note" data-k="pup" data-f="tests.${x.id}.note" value="${esc(v.note||'')}" placeholder="${x.id==='fecal'?'例：發現蛔蟲卵':'例：FIV 陰性、FeLV 陰性'}"></div>`}).join('')}</div>`;
-  const cov=new Set(st.paras.flatMap(id=>(list.find(x=>x.id===id)||{cov:[]}).cov)),gap=NEED[sp_].filter(c=>!cov.has(c));
-  h+=`<div class="card"><h2>驅蟲藥建議 <small>依「${sp_==='犬'?'犬':'貓'}用驅蟲藥品比一比（2026/5）」；點選產品，選擇預防期間，自動換算購買盒數</small></h2>
-    <div class="grp">${list.map(pr=>`<button type="button" class="chip${st.paras.includes(pr.id)?' on':''}" data-para="${pr.id}">${esc(pr.name)} <span class="hint">${pr.type}・${pr.days>=365?'1 年':pr.days===84?'12 週':'30 天'}</span></button>`).join('')}</div>
-    <div class="airow"><span class="sub" style="margin:0">預防期間</span>${[1,3,6,12].map(m=>`<button type="button" class="chip${+st.months===m?' on':''}" data-months="${m}">${m} 個月</button>`).join('')}
-      <input id="t-pup-months" data-k="pup" data-f="months" value="${esc(st.months)}" inputmode="numeric" style="width:5em;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--bg)" aria-label="自訂月數"> 個月
-      <label class="hint" for="t-pup-start" style="margin-left:8px">第一次用藥日</label><input type="date" id="t-pup-start" data-k="pup" data-f="start" value="${esc(st.start)}" style="border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--bg)"></div>
-    ${st.paras.map(id=>{const pr=list.find(x=>x.id===id);if(!pr)return '';const c=paraCalc(st,pr),w=paraWarn(st,pr);
-      return `<div class="pcalc"><b>${esc(pr.name)}</b>：${st.months} 個月需 <b>${c.doses}</b> ${pr.days>=365?'劑':'次'}，約 <b>${c.boxes}</b> ${c.unit}
-        <label class="hint">（每${c.unit} <input data-pack="${pr.id}" value="${c.pack}" inputmode="numeric" style="width:3em;border:1px solid var(--line);border-radius:6px;padding:1px 4px;background:var(--bg)" aria-label="每盒劑數"> 劑）</label>
-        <span class="hint">防護：${pr.cov.join('、')}${pr.note?`；${esc(pr.note)}`:''}；洗澡：${pr.bath}</span>
-        ${w.length?`<span class="pwarn">${w.join('；')}</span>`:''}</div>`}).join('')}
-    ${st.paras.length?(gap.length?`<p class="pwarn">目前組合尚未涵蓋：${gap.join('、')}</p>`:'<p class="hint">目前組合已涵蓋：'+NEED[sp_].join('、')+'</p>'):''}
-    <p class="hint">每盒劑數為預設值，請依實際包裝修改（會記住在這台電腦）。</p></div>`;
+  h+=paraCard('pup');
   const stg=advStage(st);
   h+=calCard('pup')+dietCard('pup');
   h+=neutCard();
@@ -2575,15 +2595,7 @@ function blocksPup(){
   const tr=PUP_TESTS.filter(x=>!x.s||x.s===sp_).map(x=>{const v=st.tests[x.id]||{},o=x.opts.find(q=>q[0]===v.st);
     return `<tr><td class="it" style="font-weight:700">${x.label}</td><td class="${v.st==='a'?'abn on':v.st==='n'?'ok on':''}" data-src="f:tests.${x.id}.note">${o?o[1]:'＿＿＿＿'}${v.date?`（${fmtDate(v.date)}）`:''}${v.note?`<span class="pnote">${esc(v.note)}</span>`:''}</td></tr>`}).join('');
   B.push({h:`<div class="hsec">篩檢紀錄</div><table class="ex pt2"><colgroup><col style="width:34%"><col style="width:66%"></colgroup>${tr}</table>`});
-  const list=PARA[sp_],sel=st.paras.map(id=>list.find(x=>x.id===id)).filter(Boolean);
-  if(sel.length){
-    let q=`<div class="hsec">驅蟲藥建議（預防 ${st.months} 個月）</div><table class="ex pt2"><colgroup><col style="width:19%"><col style="width:9%"><col style="width:11%"><col style="width:33%"><col style="width:16%"><col style="width:12%"></colgroup>
-      <tr><th>產品</th><th>劑型</th><th>使用間隔</th><th>防護範圍</th><th>建議用量</th><th>洗澡間隔</th></tr>`;
-    sel.forEach(pr=>{const c=paraCalc(st,pr);q+=`<tr><td class="it" style="font-weight:700">${esc(pr.name)}</td><td class="it">${pr.type}</td><td class="it">${pr.days>=365?'1 年':pr.days===84?'12 週':'30 天'}</td><td>${pr.cov.join('、')}${pr.note?`<br><span class="pnote">${esc(pr.note)}</span>`:''}</td><td class="it"><b>${c.doses}</b> ${pr.days>=365?'劑':'次'}／約 <b>${c.boxes}</b> ${c.unit}</td><td class="it">${pr.bath}</td></tr>`});
-    B.push({h:q+'</table>'});
-    const dl=sel.filter(pr=>pr.days<365).map(pr=>`<b>${esc(pr.name)}</b>：${paraDates(st,pr).map(d=>`${d.getMonth()+1}/${d.getDate()}`).join('、')}`);
-    if(dl.length)B.push({h:`<p class="hnote" style="font-size:12px">用藥日期提醒　${dl.join('　｜　')}</p>`});
-  }
+  B.push(...paraBlocks('pup'));
   const diet=lines(st.diet||''),adv=lines(st.adv);
   if(diet.length){B.push({h:'<div class="hsec">飲食建議</div>',keep:1});diet.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:diet">${esc(l)}</li></ul>`}))}
   if(adv.length){B.push({h:'<div class="hsec">照顧建議</div>',keep:1});adv.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:adv">${esc(l)}</li></ul>`}))}
@@ -2596,8 +2608,7 @@ function blocksPup(){
 function pupText(){const st=S.pup,p=st.p,o=[`${p.sp==='貓'?'幼貓':'幼犬'}疫苗與照護手冊`,`日期：${fmtDate(p.date)}　飼主：${p.owner}　寵物：${p.name}（${p.chart}）`,`${p.sp}　${p.breed}　${p.sex}　出生 ${fmtDate(st.dob)}　體重 ${p.wt?p.wt+' kg':''}`,'','【預防時程】'];
   PUP_SCHED[p.sp].forEach((r,i)=>{const rr=st.rows[i]||{};o.push(`${r.age}${schedDate(st,r)?'（'+schedDate(st,r)+'）':''}：${vacLines(st,r,i).join('、')}${rr.done?(rowSt(st,rr)==='plan'?'　預計 ':'　✓ 完成 ')+fmtDate(rr.done):''}${rr.note?'　'+rr.note:''}`)});
   o.push('','【篩檢紀錄】');PUP_TESTS.filter(x=>!x.s||x.s===p.sp).forEach(x=>{const v=st.tests[x.id]||{},q=x.opts.find(z=>z[0]===v.st);o.push(`${x.label}：${q?q[1]:'—'}${v.date?'（'+fmtDate(v.date)+'）':''}${v.note?'　'+v.note:''}`)});
-  const sel=st.paras.map(id=>PARA[p.sp].find(x=>x.id===id)).filter(Boolean);
-  if(sel.length){o.push('',`【驅蟲藥建議（${st.months} 個月）】`);sel.forEach(pr=>{const c=paraCalc(st,pr);o.push(`${pr.name}：${c.doses} 次，約 ${c.boxes} ${c.unit}（${pr.cov.join('、')}）`)})}
+  o.push(...paraTextLines('pup'));
   const diet=lines(st.diet||'');if(diet.length){o.push('','【飲食建議】');diet.forEach(l=>o.push('・'+l))}
   const adv=lines(st.adv);if(adv.length){o.push('','【照顧建議】');adv.forEach(l=>o.push('・'+l))}
   const rf=Object.values(REFS).filter(r=>[...diet,...adv].some(l=>l.includes(r.short)));if(rf.length){o.push('','【參考文獻】');rf.forEach(r=>o.push(r.full))}
@@ -2955,8 +2966,8 @@ document.addEventListener('click',e=>{
     pt.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===t.st));changed('pup');return}
   const ps=e.target.closest('[data-pupst]');if(ps){const i=+ps.dataset.pupst,rr=S.pup.rows[i]=S.pup.rows[i]||{};rr.st=rowSt(S.pup,rr)===ps.dataset.v&&rr.st?'':ps.dataset.v;
     ps.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.v===rowSt(S.pup,rr)));changed('pup');return}
-  const pa=e.target.closest('[data-para]');if(pa){const id=pa.dataset.para,a=S.pup.paras,i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);renderPup();changed('pup');return}
-  const mo=e.target.closest('[data-months]');if(mo){S.pup.months=+mo.dataset.months;renderPup();changed('pup');return}
+  const pa=e.target.closest('[data-para]');if(pa){const k=pa.dataset.pk||'pup';paraInit(S[k]);const id=pa.dataset.para,a=S[k].paras,i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);renderEditor(k);changed(k);return}
+  const mo=e.target.closest('[data-months]');if(mo){const k=mo.dataset.pk||'pup';S[k].months=+mo.dataset.months;renderEditor(k);changed(k);return}
   const aa=e.target.closest('[data-advall]');if(aa){const g=aa.dataset.advall,cur=lines(S.pup.adv);PUP_ADV.filter(a=>(!a[2]||a[2]===S.pup.p.sp)&&(g==='1'||a[0]===g||a[0]==='all')).forEach(a=>{if(!cur.includes(a[1]))cur.push(a[1])});S.pup.adv=cur.join('\n');renderPup();changed('pup');return}
   if(e.target.closest('[data-neutadd]')){const x=neutInfo(S.pup);if(!x.line){toast('請先填入預估成犬體重');return}const cur=lines(S.pup.adv).filter(l=>!l.startsWith('絕育時機：'));cur.unshift(x.line);S.pup.adv=cur.join('\n');renderPup();changed('pup');return}
   const ca=e.target.closest('[data-caladd]');if(ca){const k=ca.dataset.caladd,x=calc(S[k],k);if(!x){toast('請先填入體重');return}const cur=lines(S[k].diet||'').filter(l=>!l.startsWith('每日熱量需求約'));cur.unshift(calLine(x));S[k].diet=cur.join('\n');k==='hc'?renderHc():k==='pup'?renderPup():renderEditor(k);changed(k);return}
@@ -2969,7 +2980,8 @@ document.addEventListener('input',e=>{const t=e.target;
   const rm=t.dataset.k==='pup'&&/^rows\.(\d+)\.done$/.exec(t.dataset.f||'');if(rm){const rr=S.pup.rows[+rm[1]]||{};setTimeout(()=>document.querySelectorAll(`[data-pupst="${rm[1]}"]`).forEach(b=>b.classList.toggle('on',b.dataset.v===rowSt(S.pup,rr))),0)}
   if(t.dataset.k==='pup'&&(/^neut\./.test(t.dataset.f||'')||/^(breed|sex)$/.test(t.dataset.p||''))){setTimeout(()=>{const o=document.getElementById('pup-neutout');if(o)o.innerHTML=neutInfo(S.pup).html},0)}
   if((t.dataset.k==='pup'||t.dataset.k==='hc'||t.dataset.k==='card')&&(/^cal\./.test(t.dataset.f||'')||/^(wt|bcs|sex)$/.test(t.dataset.p||''))){const k=t.dataset.k;setTimeout(()=>calRefresh(k),0)}
-  if(t.dataset.pack){S.pup.packs[t.dataset.pack]=t.value;try{const pk=JSON.parse(localStorage.getItem(PACKKEY)||'{}');pk[t.dataset.pack]=t.value;localStorage.setItem(PACKKEY,JSON.stringify(pk))}catch(_){}changed('pup')}
+  if(t.dataset.pack){const k_=t.dataset.pk||'pup';paraInit(S[k_]);S[k_].packs[t.dataset.pack]=t.value;try{const pk=JSON.parse(localStorage.getItem(PACKKEY)||'{}');pk[t.dataset.pack]=t.value;localStorage.setItem(PACKKEY,JSON.stringify(pk))}catch(_){}changed(k_)}
+  if(t.dataset.k==='hc'&&(t.dataset.f==='months'||t.dataset.f==='start'||t.dataset.p==='wt')){clearTimeout(renderHc.t);renderHc.t=setTimeout(()=>{const a=document.activeElement,id=a&&a.id;renderHc();if(id){const n=document.getElementById(id);if(n){n.focus();try{const v=n.value;n.setSelectionRange&&n.type==='text'&&n.setSelectionRange(v.length,v.length)}catch(_){}}}},500)}
   if(t.dataset.k==='pup'&&(t.dataset.f==='months'||t.dataset.f==='start'||t.dataset.f==='dob'||t.dataset.p==='wt'||t.dataset.p==='date')){clearTimeout(renderPup.t);renderPup.t=setTimeout(()=>{const a=document.activeElement,id=a&&a.id;renderPup();if(id){const n=document.getElementById(id);if(n){n.focus();try{const v=n.value;n.setSelectionRange&&n.type==='text'&&n.setSelectionRange(v.length,v.length)}catch(_){}}}},500)}});
 
 /* ================= 與前次檢查比較 (abdominal + cardiac) ================= */
