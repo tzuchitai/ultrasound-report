@@ -36,8 +36,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand{display:flex;flex-direction:column;line-height:1.2;margin-right:auto}
 .brand b{font-weight:900;font-size:16px;letter-spacing:.04em}
 .brand span{font-size:12px;color:var(--muted)}
-.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
-.tab{border:0;background:transparent;padding:6px 14px;border-radius:7px;cursor:pointer;font-weight:700;color:var(--muted)}
+.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.tab{border:0;background:transparent;padding:6px 14px;border-radius:7px;cursor:pointer;font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
 .actions{display:flex;flex-wrap:wrap;gap:6px}
 .btn{border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:500;white-space:nowrap}
@@ -439,7 +439,8 @@ details summary{cursor:pointer;font-weight:700}
 .rpt-eye table.bt{border-collapse:collapse;border-spacing:0;width:100%;table-layout:fixed;margin-top:8px}
 .rpt-nut .bt tr.fH td:last-child{color:#B42318;font-weight:700}
 .rpt-nut .bt td{padding:3px 6px;font-size:11px}
-.rpt-dm .hsec.dmwarn{color:#B42318}.dmdoc{margin:4px 0 8px 18px;padding:0;font-size:13px;line-height:1.6}.dmdoc li{margin:2px 0}
+.rpt-dm .hsec.dmwarn{color:#B42318}.dmtip{background:#FFF8E6;border:1px solid #F3D9A4;border-radius:10px;padding:6px 12px;margin:2px 0 10px;font-size:13px;line-height:1.6;color:#5A4410}.dmtip summary{cursor:pointer;font-weight:700;color:#8A5A00}.dmtip ul{margin:4px 0 2px 18px;padding:0}.dmtip li{margin:2px 0}
+.dmdoc{margin:4px 0 8px 18px;padding:0;font-size:13px;line-height:1.6}.dmdoc li{margin:2px 0}
 .rpt-hc .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
 .rpt-pup .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
 .rpt-eye .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
@@ -3885,19 +3886,19 @@ const DM_INS=[
    store:['未開封：2–8°C 冷藏，不可冷凍、不要靠近冷凍庫','開封使用中：30°C 以下室溫避光，不用放冰箱，42 天內用完','藥液混濁、變色或質地改變就換新筆']},
   {id:'glar100',n:'Glargine U100（Lantus／Basaglar）',short:'Glargine U100',kind:'basal',dev:'pen100',
    start:{[CAT]:{u:kg=>kg*0.25<1?1:Math.round(kg*0.25),q:'q12h',txt:'0.25–0.5 U/kg（理想體重）q12h，約 1–2 U/貓',r:'aahaC'}},
-   store:['未開封：2–8°C 冷藏，不可冷凍','開封使用中：室溫避光，約 28 天內用完','藥液混濁、變色就換新的']},
+   store:['未開封：2–8°C 冷藏，不可冷凍','使用中的筆：30°C 以下室溫避光，不用放冰箱，28 天內用完','使用中的瓶裝：室溫或冷藏皆可，28 天內用完','藥液應清澈透明；混濁、變色就換新的']},
   {id:'degludec',n:'Degludec（Tresiba，U100／U200）',short:'Degludec',kind:'basal',dev:'pen100',
    start:{[DOG]:{u:kg=>Math.floor(0.5*kg),q:'q24h',txt:'0.5 U/kg q24h',r:'mott'}},
-   store:['未開封：2–8°C 冷藏，不可冷凍','開封使用中：室溫避光，約 8 週內用完']},
+   store:['未開封：2–8°C 冷藏，不可冷凍','使用中的筆：30°C 以下室溫或冷藏皆可，8 週（56 天）內用完','藥液應清澈透明；混濁、變色就換新的']},
   {id:'lente',n:'Vetsulin／Caninsulin（豬 lente，U40）',short:'Vetsulin（lente U40）',kind:'susp',dev:'u40',
    start:{[DOG]:{u:kg=>Math.max(1,Math.round(kg*0.25)),q:'q12h',txt:'0.25 U/kg q12h',r:'aahaD'},[CAT]:{u:()=>1,q:'q12h',txt:'1–2 U/貓 q12h',r:'aahaC'}},
-   store:['2–8°C 冷藏直立保存，不可冷凍','開封後依仿單期限使用；藥液結塊或無法混勻就換新瓶']},
+   store:['2–8°C 冷藏直立保存，不可冷凍、避光','開瓶後依仿單期限使用（瓶上寫開瓶日期）','使用前充分搖勻到均勻乳白色；搖不散的結塊就換新瓶']},
   {id:'pzi',n:'ProZinc（PZI，U40）',short:'ProZinc（PZI U40）',kind:'susp',dev:'u40',
    start:{[CAT]:{u:()=>1,q:'q12h',txt:'1–2 U/貓 q12h',r:'aahaC'}},
-   store:['2–8°C 冷藏直立保存，不可冷凍','藥液結塊或無法混勻就換新瓶']},
+   store:['2–8°C 冷藏直立保存，不可冷凍、避光','開瓶後依仿單期限使用（瓶上寫開瓶日期）','使用前輕輕滾動混勻，不要用力搖；結塊或無法混勻就換新瓶']},
   {id:'nph',n:'NPH（Humulin N，U100）',short:'NPH（U100）',kind:'susp',dev:'u100',
    start:{[DOG]:{u:kg=>Math.max(1,Math.round(kg*0.25)),q:'q12h',txt:'0.25 U/kg q12h（貓作用時間太短，不建議）',r:'aahaD'}},
-   store:['未開封：2–8°C 冷藏，不可冷凍','開封使用中：室溫或冷藏，約 4–6 週內用完']},
+   store:['未開封：2–8°C 冷藏，不可冷凍','開封使用中：室溫或冷藏皆可，依仿單期限（瓶裝約 1 個月）','使用前輕輕滾動混勻，不要用力搖']},
   {id:'other',n:'其他（自行填寫）',short:'',kind:'other',dev:'',start:{},store:[]}];
 const DM_SGLT=[{id:'',n:'不使用'},{id:'senvelgo',n:'Senvelgo（velagliflozin 口服液 15 mg/mL）',dose:kg=>`${r1d(kg)} mg（1 mg/kg，約 ${Math.round(kg/15*100)/100} mL）`},
   {id:'bexacat',n:'Bexacat（bexagliflozin 15 mg 錠）',dose:()=>'15 mg（1 錠；體重需 ≥3 kg）'}];
@@ -3931,7 +3932,7 @@ function dmSuggest(){const st=S.dm,I=dmIns(),sp=st.p.sp,cat=sp===CAT,dev=dmDevic
     if(dev==='pen300')care.push('確認是一般 SoloStar 筆（每格 1 U），不是 Max 版（每格 2 U）；冷藏的新筆先回溫約 1 小時');
     if(dev==='u40')care.push('U40 胰島素只能用 U40 空針；換成 U100 空針會打錯劑量');
     if(dev==='u100')care.push('U100 胰島素只能用 U100 空針');
-    if(susp)care.push('懸浮型胰島素使用前輕輕滾動混勻，不要用力搖');
+    if(I.id==='lente')care.push('Vetsulin／Caninsulin 使用前要充分搖勻到均勻乳白色（仿單）');else if(susp)care.push('使用前輕輕滾動混勻，不要用力搖');
     hypo.push('低血糖徵兆：步態不穩、發抖、精神變差、嘔吐、抽搐');
     hypo.push('在家：用葡萄糖漿或蜂蜜塗在牙齦，同時立刻聯絡醫院，不要灌食');
     hypo.push('發生過低血糖，下一針先不要打，請先和醫師討論劑量');
@@ -3973,12 +3974,53 @@ function dmDocRules(){const I=dmIns(),sp=S.dm.p.sp,cat=sp===CAT,o=[];
   o.push('果糖胺、HbA1c 要固定同一種檢測；需要調劑量時以 CGM 為主〔Texas 2026〕');
   return o}
 
+
+/* 醫師小抄：各段的臨床提醒（只在編輯畫面顯示，不印在飼主版） */
+function dmTips(sec){const st=S.dm,I=dmIns(),cat=st.p.sp===CAT,basal=I&&I.kind==='basal',susp=I&&I.kind==='susp',T=[];
+  if(sec==='dx'){T.push('定義（ALIVE）：禁食、無緊迫下持續高血糖＋糖尿＋相符症狀；狗 >135、貓 >171 mg/dL，腎閾值狗約 180、貓約 250 mg/dL〔Kooistra〕');
+    if(cat)T.push('貓緊迫性高血糖很常見：用果糖胺或居家血糖協助區分','每 4 隻糖尿病貓至少 1 隻有肢端肥大症（HS）：胰島素需求高或控制差時驗 IGF-1〔Mott 2026〕','75–80% 屬類第二型：盡快降血糖解除葡萄糖毒性，β 細胞才有機會恢復、緩解〔Mott 2026〕');
+    else T.push('未絕育母犬：黃體期（黃體素 → 乳腺 GH）造成阻抗，盡快絕育可能緩解〔Kooistra〕','狗多為類第一型（絕對缺乏），終身需要胰島素');
+    T.push('找誘發因子：類固醇、黃體素、肥胖、尿路感染、胰臟炎、皮質醇增多','happy diabetic（有吃有喝、會互動、沒吐沒拉、沒脫水）才在門診起始；unhappy 先排除 DKA（測血酮 BHB）〔Kooistra〕')}
+  if(sec==='tx'){T.push('沒有最好的胰島素：依飼主作息、預算、打針能力與食慾選擇；花時間和飼主討論所有選項〔Mott 2026〕');
+    if(susp)T.push('懸浮型（lente／PZI／NPH）每次吸收不同、日間變異大，需要多天資料才調劑量；GV 越高低血糖風險越高〔Mott 2026〕');
+    if(basal)T.push('基礎胰島素（glargine U300、degludec）約 60–85% 一天一次就夠、約 2 週達到控制，不必配合吃飯〔Mott 2026〕');
+    T.push('筆比空針精準：空針在 <4 U 容易過量，筆在 <2 U 時最準〔Mott 2026〕','絕對不要從筆抽藥到空針；glargine U100 與 U300 不能等量互換；degludec U100 與 U200 可等單位互換〔Mott 2026〕');
+    if(cat)T.push('SGLT2i 降糖不依賴胰島素，最適合新診斷、沒打過胰島素、吃得好的貓；用過胰島素的貓 DKA 約高 3–4 倍〔SGLT2i 課程〕','SGLT2i 真正的價值常在飼主限制（無法打針、一天只能給一次），讓貓不必安樂死〔SGLT2i 課程〕');
+    else T.push('狗永遠需要胰島素；SGLT2i 只能當輔助（仿單外），併用主要風險是低血糖，要戴 CGM〔SGLT2i 課程〕');
+    T.push('開類固醇前要告知可能誘發或惡化糖尿病〔Mott 2026〕')}
+  if(sec==='care'){T.push('現場示範施打，請飼主當場做一次給你看；確認他會轉劑量、排氣、捏皮');
+    if(basal)T.push('基礎胰島素不必配合吃飯，食慾不穩的病患也較安全〔院內小卡〕');if(susp)T.push('懸浮型要先吃再打；吃不到一半時減量或不打，請飼主先來電');
+    T.push('漏打、不確定有沒有打進去都「不補打」：多一針比少一針危險');
+    if(I&&I.id==='toujeo')T.push('停針時間：台灣衛教單數到 5、AAHA 約 10 秒，本院採 10 秒；排氣仿單每次 3 U、iCatCare 1–3 U〔院內小卡〕');
+    T.push('飼主紀錄（食慾、喝水、尿量、精神、體重）是判斷控制好壞的第一線資料')}
+  if(sec==='store'){if(I&&I.id==='toujeo')T.push('開封期限：台灣衛教單 42 天；紐西蘭舊版仿單 28 天〔院內小卡〕','冷藏新筆先回溫約 1 小時再用；每次排氣 3 U，算筆的用量時要扣掉〔院內小卡〕');
+    if(I&&I.id==='lente')T.push('Vetsulin／Caninsulin 仿單要求充分搖勻到均勻乳白；ProZinc、NPH 則是輕輕滾動，不要搞混');else if(susp)T.push('ProZinc、NPH 輕輕滾動混勻、不要用力搖（會起泡、劑量不準）；Vetsulin 則要充分搖勻');
+    T.push('清澈型（glargine、degludec）不需混勻；懸浮型（lente、PZI、NPH）要混勻，外觀判斷標準不同');
+    T.push('提醒飼主出門、旅行時的保存方式；藥液外觀改變就換新的')}
+  if(sec==='hypo'){T.push('發生過一次臨床低血糖，就是該降劑量的訊號〔院內小卡〕');if(I&&I.id==='toujeo'&&!cat)T.push('Tardo 2024：6% 的狗出現臨床低血糖（2 隻抽搐）〔Tardo 2024〕');
+    if(cat)T.push('CGM 未針對貓校正：低讀值要用獸醫血糖機與症狀確認；控制良好的貓 CGM <65 很常見，不一定是低血糖〔AAHA 2026〕','貓可能突然緩解，胰島素需求驟降：這是低血糖的高風險期〔Mott 2026〕');
+    if(st.sglt&&st.ins)T.push('SGLT2i 單獨用不會低血糖，但併用胰島素時可能嚴重低血糖：胰島素先減 25–50%〔SGLT2i 課程〕');
+    T.push('教飼主準備葡萄糖漿或蜂蜜放在家裡和外出包')}
+  if(sec==='er'){T.push('DKA 三要素：高血糖＋酮血症／酮尿＋代謝性酸中毒；要測血中 3βHB，尿酮試紙只測得到 AcAc〔Texas 2026〕','血糖正常 ≠ 沒有 DKA：SGLT2i、厭食、剛打過胰島素都可能〔Texas 2026〕');
+    if(st.sglt)T.push('SGLT2i 的 DKA 約 8 成是 eDKA，多在前 2–4 週；體重 14 天掉 >5%、1 個月掉 >8% 風險上升〔SGLT2i 課程〕','精神好、吃得好＝酮症，可觀察；不舒服＋酮 → 停藥、照 DKA 流程〔SGLT2i 課程〕');
+    T.push('到院 DKA：先輸液、KCl 直接進袋，再給胰島素；不必等完全補足水分，約 3–4 小時內開始（心、腎病 6–8 小時）〔Texas 2026〕')}
+  if(sec==='diet'){T.push('胰島素劑量假設「正常熱量攝取」：吃越多需要越多胰島素；餵太多會讓胰島素看起來無效〔Texas 2026〕','先問完整飲食史：吃什麼、吃多少、零食、家裡每個人都會餵嗎〔Texas 2026〕','需求衝突時先處理最先會要命的病（例：狗胰臟炎低脂優先；貓蛋白尿 CKD 調整蛋白）〔Texas 2026〕');
+    if(cat)T.push('貓：碳水 <3–4 g/100 kcal、蛋白 >10–15 g/100 kcal；乾飼料換罐頭可大幅降低胰島素需求 → 換飲食時要配 CGM、預先降劑量〔Texas 2026〕','肥胖貓限制熱量 → 緩解機率高約 4 倍〔Texas 2026〕');
+    else T.push('狗不要迷信高纖：瘦的狗先用高熱量密度、中等脂肪、高蛋白飲食增重，纖維可另外加〔Texas 2026〕','基礎胰島素壓不住大餐：先少量多餐或調整熱量分配，再考慮加 bolus〔Texas 2026〕');
+    T.push('看升糖負荷（GL），不只看升糖指數（GI）〔Texas 2026〕')}
+  if(sec==='moni'){T.push('CGM（FreeStyle Libre）是調劑量的第一選擇；果糖胺仍有用（農場犬、外出貓、無法戴 CGM），要固定同一種檢測〔Texas 2026〕','HbA1c 要用經犬貓驗證的檢驗（貓約反映 60–70 天、狗約 120 天）〔Texas 2026〕');
+    if(st.sglt)T.push('SGLT2i 用藥中尿糖、PU/PD、USG 都失準；改用單次血糖、果糖胺、血酮、CGM、creatinine、SDMA〔SGLT2i 課程〕','停 SGLT2i 前先戴 CGM；尿糖可能持續 10 天到數週〔Texas 2026〕');
+    if(cat)T.push('貓的目標是生活品質與預防併發症，不是特定血糖範圍〔Mott 2026〕');else T.push('狗 glargine U300 目標：7 天平均超過一半時間在 70–250 mg/dL〔Tardo 2024〕');
+    T.push('CGM 皮膚照顧：Cavilon 屏障膜、讓它自然脫落、用去光水或眼部卸妝液幫忙撕；長期可能讓毛色改變，事先告知〔Texas 2026〕','CGM 判讀要收費：設糖尿病專用診療費，用 email 溝通並設好規則〔Texas 2026〕')}
+  return T}
+const dmTipBox=sec=>{const T=dmTips(sec);return T.length?`<details class="dmtip" open><summary>💡 醫師小抄</summary><ul>${T.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>`:''};
+
 /* ---- editor ---- */
 function renderDM(){const st=S.dm,p=st.p,el=$('#ed-dm'),cat=p.sp===CAT,I=dmIns(),s0=dmStart(),SG=dmSuggest();
   const pIn=(f,l,x='')=>`<div class="fld"><label for="p-dm-${f}">${l}</label><input id="p-dm-${f}" data-k="dm" data-p="${f}" value="${esc(p[f]||'')}" ${x}></div>`;
   const fIn=(f,l,ph='',x='')=>`<div class="fld"><label for="t-dm-${f}">${l}</label><input id="t-dm-${f}" data-k="dm" data-f="${f}" value="${esc(st[f]||'')}" placeholder="${esc(ph)}" ${x}></div>`;
   const chips=(f,arr,multi)=>`<div class="grp">${arr.map(a=>{const [v,l]=Array.isArray(a)?a:[a,a],on=multi?(st[f]||[]).includes(v):st[f]===v;return `<button type="button" class="chip${on?' on':''}" data-dmc="${f}" data-v="${esc(v)}"${multi?' data-multi="1"':''}>${esc(l)}</button>`}).join('')}</div>`;
-  const sec=(f,title,sub,arr)=>`<div class="card"><h2>${title} <small>${sub}</small></h2>${arr.length?tchips('dm',f,arr):''}${ta('dm',f,'每行一點，可自行修改',3)}</div>`;
+  const sec=(f,title,sub,arr)=>`<div class="card"><h2>${title} <small>${sub}</small></h2>${dmTipBox(f)}${arr.length?tchips('dm',f,arr):''}${ta('dm',f,'每行一點，可自行修改',3)}</div>`;
   let h=`<div class="card"><h2>基本資料<button class="btn" data-dmpull="1">從其他報告帶入</button></h2><div class="pgrid">
     ${pIn('name','寵物姓名')}${pIn('chart','病歷號碼')}${pIn('owner','飼主姓名')}
     <div class="fld"><label for="p-dm-sp">種類</label><select id="p-dm-sp" data-k="dm" data-p="sp"><option${p.sp===DOG?' selected':''}>${DOG}</option><option${cat?' selected':''}>${CAT}</option></select></div>
@@ -3991,8 +4033,8 @@ function renderDM(){const st=S.dm,p=st.p,el=$('#ed-dm'),cat=p.sp===CAT,I=dmIns()
     <p class="sub">類型／可能原因</p>${chips('type',DM_TYPE[p.sp])}
     <p class="sub">精神與食慾 <span class="hint">happy diabetic：有吃有喝、會互動、沒吐沒拉、沒脫水</span></p>${chips('happy',[['happy','精神食慾好'],['unhappy','不吃、嘔吐、脫水或嗜睡（先排除 DKA）']])}
     <p class="sub">共病</p>${chips('comor',DM_COMOR.filter(c=>cat?!/母犬/.test(c):!/（貓）/.test(c)),true)}
-    ${st.happy==='unhappy'?'<p class="hint" style="color:var(--warn)">精神食慾差：先評估 DKA／HHS（血酮 BHB、電解質、血氣），不適合開始 SGLT2i〔Texas 2026〕</p>':''}</div>`;
-  h+=`<div class="card"><h2>治療方案 <small>起始劑量依指引自動帶出，醫師可改；劑量以理想／瘦體重計算</small></h2>
+    ${st.happy==='unhappy'?'<p class="hint" style="color:var(--warn)">精神食慾差：先評估 DKA／HHS（血酮 BHB、電解質、血氣），不適合開始 SGLT2i〔Texas 2026〕</p>':''}${dmTipBox('dx')}</div>`;
+  h+=`<div class="card"><h2>治療方案 <small>起始劑量依指引自動帶出，醫師可改；劑量以理想／瘦體重計算</small></h2>${dmTipBox('tx')}
     <div class="pgrid"><div class="fld" style="grid-column:span 2"><label for="t-dm-ins">胰島素</label><select id="t-dm-ins" data-k="dm" data-f="ins"><option value="">不使用胰島素</option>${DM_INS.map(x=>`<option value="${x.id}"${st.ins===x.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
     ${st.ins==='other'?fIn('insOther','胰島素名稱','例：Humalog 70/30'):''}
     ${st.ins?fIn('dose','每次劑量 (U)',s0&&s0.dose!=null?'建議 '+s0.dose:'','inputmode="decimal"')+`<div class="fld"><label for="t-dm-freq">頻率</label><select id="t-dm-freq" data-k="dm" data-f="freq"><option value="">${s0&&s0.q?'自動（'+dmFreqTxt(s0.q)+'）':'請選擇'}</option><option value="q24h"${st.freq==='q24h'?' selected':''}>一天一次（q24h）</option><option value="q12h"${st.freq==='q12h'?' selected':''}>一天兩次（q12h）</option></select></div>`+fIn('time1','施打時間 1','08:00','type="time"')+((st.freq||(s0&&s0.q))==='q12h'?fIn('time2','施打時間 2','20:00','type="time"'):''):''}</div>
@@ -4005,10 +4047,15 @@ function renderDM(){const st=S.dm,p=st.p,el=$('#ed-dm'),cat=p.sp===CAT,I=dmIns()
     <div class="pgrid">${fIn('next','下次回診','','type="date"')}${fIn('nextIn','幾天／週後','例：7 天後')}</div></div>`;
   h+=`<div class="airow"><button type="button" class="btn" data-dmfill="1">依目前選擇帶入全部建議</button><span class="hint">會把下面各段的建議句加進去（不會刪除已寫的內容）</span></div>`;
   h+=sec('care','每日照護與施打','依胰島素與物種列出；點選加入或取消',SG.care);
-  h+=sec('store','保存方式','',SG.store);
+  {const gen=['不要放在冷凍庫附近、車內或陽光直射處','外出或旅行：放保冷袋，不要直接接觸冰塊或冰寶','每次開新筆或新瓶，在外盒寫上開封日期'],cur=I&&I.store.length?I:null,others=DM_INS.filter(x=>x.store.length&&x!==cur);
+   h+=`<div class="card"><h2>保存方式 <small>每種胰島素各一組，點選加入；目前選用的放最上面</small></h2>${dmTipBox('store')}
+    ${cur?`<p class="sub">${esc(cur.short)}（目前選用）<button type="button" class="btn" data-dmstore="${cur.id}" style="margin-left:6px">全部加入</button></p>${tchips('dm','store',cur.store)}`:'<p class="hint">選了胰島素後，這裡會先列出它的保存方式；也可以直接從下面挑。</p>'}
+    <p class="sub">通用提醒</p>${tchips('dm','store',gen)}
+    <details${cur?'':' open'}><summary class="sub" style="cursor:pointer">其他胰島素的保存方式</summary>${others.map(x=>`<p class="sub">${esc(x.short)} <button type="button" class="btn" data-dmstore="${x.id}" style="margin-left:6px">全部加入</button></p>${tchips('dm','store',x.store)}`).join('')}</details>
+    ${ta('dm','store','每行一點，可自行修改',3)}</div>`}
   h+=sec('hypo','低血糖：徵兆與處理','',SG.hypo);
   h+=sec('er','需要立即就醫','',SG.er);
-  h+=`<div class="card"><h2>飲食 <small>可到「營養建議」分頁算熱量與比對飼料</small><button class="btn" data-dmnut="1">到營養建議分頁</button></h2>${tchips('dm','diet',SG.diet)}${ta('dm','diet','每行一點',3)}</div>`;
+  h+=`<div class="card"><h2>飲食 <small>可到「營養建議」分頁算熱量與比對飼料</small><button class="btn" data-dmnut="1">到營養建議分頁</button></h2>${dmTipBox('diet')}${tchips('dm','diet',SG.diet)}${ta('dm','diet','每行一點',3)}</div>`;
   h+=sec('moni','監測與回診時程','',SG.moni);
   const doc=dmDocRules();
   h+=`<div class="card"><h2>醫師端：調整原則 <small>依目前的胰島素與物種；預設不印在飼主版</small></h2><ul class="dmdoc">${doc.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
@@ -4024,6 +4071,7 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#
   const c=e.target.closest('[data-dmc]');if(c){const f=c.dataset.dmc,v=c.dataset.v;if(c.dataset.multi){const a=st[f]=st[f]||[],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else st[f]=st[f]===v?'':v;renderDM();changed('dm');return}
   if(e.target.closest('[data-dmusedose]')){const s=dmStart();if(s&&s.dose!=null){st.dose=String(s.dose);if(!st.freq)st.freq=s.q;renderDM();changed('dm')}return}
   if(e.target.closest('[data-dmfill]')){dmFill();return}
+  const sb=e.target.closest('[data-dmstore]');if(sb){const X=DM_INS.find(x=>x.id===sb.dataset.dmstore);if(X){const cur=lines(st.store);X.store.forEach(l=>{if(!cur.includes(l))cur.push(l)});st.store=cur.join('\n');renderDM();changed('dm')}return}
   if(e.target.closest('[data-dmpull]')){dmPull();return}
   if(e.target.closest('[data-dmnut]')){const n=S.nut;for(const f of ['name','chart','owner','wt','sp','breed','sex','age','att','bcs','mcs'])if(st.p[f]&&!String(n.p[f]||'').trim())n.p[f]=st.p[f];
     if(nutNum(st.ideal)>0&&!n.cal.ideal)n.cal.ideal=st.ideal;if(!n.dz.includes('dm'))n.dz.push('dm');changed('nut');setKind('nut');toast('已帶到營養建議分頁，並勾選糖尿病');return}});
