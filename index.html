@@ -529,6 +529,18 @@ details summary{cursor:pointer;font-weight:700}
 .rpt-dent .lat td.miss{box-shadow:inset 0 0 0 1.5px #B4410C;color:#B4410C}
 .rpt-dent .lat td.ab{background:#FDE6D7}
 .rpt-dent .lat td.ext{background:#F8E9BD}
+.guide{position:relative}
+.gmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;min-width:230px}
+.gmenu button{display:flex;justify-content:space-between;gap:14px;width:100%;border:0;background:none;padding:7px 10px;border-radius:7px;cursor:pointer;text-align:left;font:inherit}
+.gmenu button:hover{background:#FBF1D6}
+.gmenu button small{color:#8d8680}
+.gmenu .gh{font-size:12px;color:#8d8680;padding:4px 10px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.gvid{position:fixed;inset:0;z-index:200;background:rgba(20,20,20,.72);display:flex;align-items:center;justify-content:center;padding:24px}
+.gvid[hidden]{display:none}
+.gvid .box{background:#111;border-radius:12px;overflow:hidden;width:min(1100px,100%);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.gvid video{display:block;width:100%;max-height:80vh;background:#000}
+.gvid .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#eee;font-size:13px;background:#1c1c1c}
+.gvid .bar button{background:none;border:1px solid #555;color:#eee;border-radius:7px;padding:4px 12px;cursor:pointer}
 </style>
 
 
@@ -550,6 +562,7 @@ details summary{cursor:pointer;font-weight:700}
     <button class="btn primary" id="btn-pdf" hidden>下載 PDF</button>
     <button class="btn" id="btn-docx" hidden>下載 Word</button>
     <button class="btn" id="btn-html" hidden>下載 HTML</button>
+    <div class="guide" id="guide"><button class="btn" id="btn-guide" aria-haspopup="true" aria-expanded="false">▶ 使用說明 ▾</button><div class="gmenu" id="gmenu" hidden><div class="gh">3 分鐘影片，點章節從那裡開始播</div><button data-gt="0"><span>完整影片</span><small>0:00</small></button><button data-gt="8"><span>畫面介紹</span><small>0:08</small></button><button data-gt="17"><span>健康檢查</span><small>0:17</small></button><button data-gt="42.5"><span>腹部超音波</span><small>0:42</small></button><button data-gt="63.5"><span>心臟超音波</span><small>1:03</small></button><button data-gt="83.5"><span>眼科檢查</span><small>1:23</small></button><button data-gt="96.5"><span>牙科報告</span><small>1:36</small></button><button data-gt="112"><span>營養建議</span><small>1:52</small></button><button data-gt="137"><span>糖尿病照顧</span><small>2:17</small></button><button data-gt="162.5"><span>幼犬貓手冊</span><small>2:42</small></button><button data-gt="175.5"><span>下載與複製</span><small>2:55</small></button></div></div>
     <button class="btn" id="btn-copy">複製內容（含格式）</button>
     <button class="btn" id="btn-text">複製純文字</button>
     <button class="btn danger" id="btn-new">新報告</button>
@@ -559,6 +572,8 @@ details summary{cursor:pointer;font-weight:700}
     <button class="tab" id="v-prev" aria-selected="false">預覽</button>
   </div>
 </header>
+
+<div class="gvid" id="gvid" hidden><div class="box"><video id="gvideo" controls playsinline preload="none"></video><div class="bar"><span>報告產生器使用說明（示範資料皆為虛構）</span><button id="gclose">關閉</button></div></div></div>
 
 <main class="wrap">
   <div class="ed">
@@ -2748,6 +2763,18 @@ function renderEye(){
 }
 /* ---- 匯入眼科資料：.json 資料檔（完整還原）、紙本檢查表照片／舊報告 PDF／病歷截圖（AI 讀取） ---- */
 const EYE_ONLY=!!window.US_EYE_ONLY;
+(function(){const g=document.getElementById('guide');if(!g)return;if(window.US_EYE_ONLY){g.remove();return}
+const b=document.getElementById('btn-guide'),m=document.getElementById('gmenu'),ov=document.getElementById('gvid'),v=document.getElementById('gvideo');
+const tog=o=>{m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')};
+b.addEventListener('click',e=>{e.stopPropagation();tog(m.hidden)});
+document.addEventListener('click',e=>{if(!g.contains(e.target))tog(false)});
+const close=()=>{v.pause();ov.hidden=true};
+m.addEventListener('click',e=>{const x=e.target.closest('[data-gt]');if(!x)return;tog(false);
+  if(!v.src)v.src='guide.mp4';ov.hidden=false;const go=()=>{try{v.currentTime=+x.dataset.gt}catch(_){}v.play().catch(()=>{})};
+  if(v.readyState>=1)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.load()}});
+document.getElementById('gclose').addEventListener('click',close);
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});})();
 let EYE_FILES=[];
 function eyeImpCard(){
   const th=EYE_FILES.map((f,i)=>`<div class="thumb">${f.url?`<img src="${f.url}" alt="">`:esc(f.file.name)}<button type="button" data-eyeimp-rm="${i}" aria-label="移除">×</button></div>`).join('');
