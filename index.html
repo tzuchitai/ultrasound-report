@@ -3890,8 +3890,9 @@ const DM_REFS={
   mott:'Mott J. Evolving Beyond NPH Insulin in Canine Diabetes；Feline Diabetes: It\'s a Whole New World! VET-KU × Texas A&M IM Conference, 2026-10-05（聯盟教育中心課程筆記）。',
   nutr:'Diabetic nutrition；DKA/HHS；Panel Q&A. VET-KU × Texas A&M IM Conference, 2026-10-06（聯盟教育中心課程筆記）。',
   sglt:'SGLT2 inhibitors off-label use. VET-KU × Texas A&M IM Conference, 2026；Kooistra HS. Diabetes mellitus & SGLT2 inhibitors（聯盟教育中心課程筆記）。',
+  cgmsoc:'Mott J. Establishing Spectrum of Care Options in Canine Diabetes Mellitus. VET-KU × Texas A&M IM Conference, 2026-10-06；Del Baldo F, et al. J Vet Intern Med. 2021;35:1279–1287；Re M, et al. Vet Sci. 2023;10:203（聯盟教育中心課程筆記）。',
   card:'聯盟動物醫院 Toujeo（insulin glargine U300）犬貓用藥小卡，2026-12-20。'};
-const DM_RLAB={aahaD:'AAHA 2026',aahaC:'AAHA 2026',icat:'iCatCare 2025',tardo:'Tardo 2024',mott:'Mott 2026',nutr:'Texas 2026',sglt:'SGLT2i 課程',card:'院內小卡'};
+const DM_RLAB={aahaD:'AAHA 2026',aahaC:'AAHA 2026',icat:'iCatCare 2025',tardo:'Tardo 2024',mott:'Mott 2026',nutr:'Texas 2026',sglt:'SGLT2i 課程',cgmsoc:'Texas CGM 2026',card:'院內小卡'};
 
 // 胰島素：起始劑量（kg 為理想／瘦體重）、儲存、給藥方式
 const DM_INS=[
@@ -3925,13 +3926,56 @@ const DM_MON=['CGM（FreeStyle Libre）','院內血糖曲線','居家血糖機',
 
 function blankDM(){return {p:{...blankP(),bcs:'',mcs:''},ideal:'',type:'',stage:'new',comor:[],happy:'',
   ins:'',insOther:'',dose:'',freq:'',time1:'08:00',time2:'20:00',dev:'',sglt:'',sgltDose:'',
-  mon:[],next:'',nextIn:'',dfac:'',dcf:'',meals:'',foods:[],care:'',store:'',hypo:'',er:'',diet:'',moni:'',note:'',incDoc:false}}
+  mon:[],next:'',nextIn:'',dfac:'',dcf:'',meals:'',foods:[],care:'',teach:'',cgm:'',store:'',hypo:'',er:'',diet:'',moni:'',note:'',incDoc:false}}
 const dmIns=()=>DM_INS.find(x=>x.id===S.dm.ins)||null;
 const dmKg=()=>{const st=S.dm,i=nutNum(st.ideal),w=nutNum(st.p.wt);return i>0?i:w};
 function dmStart(){const I=dmIns(),sp=S.dm.p.sp;if(!I)return null;const s=I.start[sp];if(!s)return {txt:I.id==='other'?'':'這個物種沒有指引起始劑量，請醫師依病患設定',none:true};
   const kg=dmKg();return {...s,dose:kg>0?s.u(kg):null}}
 const dmFreqTxt=f=>f==='q24h'?'一天一次（每 24 小時）':f==='q12h'?'一天兩次（每 12 小時）':f||'';
 const dmUsesInsulin=()=>!!S.dm.ins;
+/* CGM 使用注意事項（給飼主；出處：Texas 2026 Mott 照護光譜場次與 Panel Q&A 筆記） */
+const DM_CGM=[
+ ['貼片與配戴',['感測器由醫院剃毛、清潔後貼上；剛貼上的頭 24 小時讀值比較不穩定',
+   '狗的感測器平均只撐 5–10 天，不一定撐滿盒上寫的 14–15 天；提早掉了不用緊張，已經記錄的資料仍然很有用〔Texas CGM 2026〕',
+   '避免寵物抓、咬、舔或摩擦貼片：可以穿衣服或用彈性繃帶保護',
+   '感測器失效或要拆時，用去光水或卸妝液邊潤濕邊慢慢撕，不要硬扯；下一片換位置貼〔Texas CGM 2026〕',
+   '貼片處皮膚發紅、破皮或流湯，拍照傳給醫院，那個位置先不要再貼，等皮膚恢復〔Texas CGM 2026〕',
+   '很瘦的寵物：貼上後如果出現呼吸變快、呼吸費力，請立刻回診〔Texas CGM 2026〕']],
+ ['讀取資料',['Libre 2：感測器只存最近 8 小時的資料，至少每 8 小時用手機掃描一次（睡前、起床、出門前都掃），否則會漏掉資料〔Texas CGM 2026〕',
+   'Libre 3：不用掃描，手機放在寵物附近就會自動上傳；手機帶出門也沒關係，回來後會自動補傳〔Texas CGM 2026〕',
+   '先確認 app 的單位是 mg/dL 還是 mmol/L（mmol/L × 18 ＝ mg/dL）',
+   '在 app 裡記錄餵食、打針時間和特殊狀況（嘔吐、沒吃、運動），醫師判讀會更準確',
+   '請在醫院約定的時間把資料分享給醫院（例如 LibreView），不需要每個數字都回報']],
+ ['看懂數字',['CGM 量的是皮下組織液的糖，比血糖慢約 5–15 分鐘；剛吃飯或剛打針時差距較大，和血糖機數字不同是正常的，不代表感測器壞了〔Texas CGM 2026〕',
+   '請看一整天的曲線和趨勢，不要只看單一數字〔Texas CGM 2026〕',
+   '寵物睡覺壓到感測器時，可能出現假性的低數值〔Texas CGM 2026〕',
+   '健康動物也偶爾會有短暫的低讀值；沒有症狀時先不要驚慌〔Texas CGM 2026〕',
+   '感測器的量測範圍約 40–500 mg/dL；顯示 LO 或 HI 代表超出範圍〔Texas CGM 2026〕']],
+ ['安全與調藥',['讀值偏低時，先看寵物有沒有低血糖症狀（虛弱、發抖、走路不穩、抽搐）；有症狀照低血糖處理並立刻聯絡醫院',
+   '沒有症狀但讀值偏低或持續下降：可以用血糖機再量一次，並告訴醫院〔Texas CGM 2026〕',
+   '不要依照 CGM 的數字自己調整胰島素劑量；劑量由醫師看完整的資料後調整',
+   '警報只是提醒；看到警報先觀察寵物狀況，不要因為單次警報就停打或加打']]];
+function dmCgmCard(){const st=S.dm,on=(st.mon||[]).some(m=>/CGM/.test(m));
+  return `<div class="card"><h2>CGM 使用注意事項 <small>${on?'已選 CGM 監測；':'在「監測方式」選 CGM 時使用；'}點選加入，可再修改；標〔Texas CGM 2026〕的句子報告會附出處</small></h2>${dmTipBox('cgm')}
+    ${DM_CGM.map(([t,a],i)=>`<p class="sub">${t} <button type="button" class="btn" data-dmcgm="${i}" style="margin-left:6px">全部加入</button></p>${tchips('dm','cgm',a)}`).join('')}
+    ${ta('dm','cgm','每行一點，可自行修改',3)}</div>`}
+/* 施打教學（給飼主）：依注射工具分組，點選加入 */
+function dmTeach(){const I=dmIns(),dev=dmDevice(),pen=dev==='pen300'||dev==='pen100',syr=dev==='u40'||dev==='u100',susp=I&&I.kind==='susp',G=[];
+  const prep=['施打前先洗手，準備好胰島素、針具、獎勵零食，在光線好的地方進行','每次確認藥名與劑量；家中有兩種以上胰島素時，分開放並貼標籤'];
+  if(susp)prep.push(I.id==='lente'?'Vetsulin／Caninsulin：充分搖勻到整瓶均勻乳白色再抽':'混懸型胰島素：雙手掌心輕輕滾動瓶子混勻，不要用力搖出泡泡');
+  if(pen)prep.push('冷藏的新筆先放室溫回溫約 1 小時，冰的藥打起來比較痛');
+  G.push(['準備',prep]);
+  if(syr||!pen)G.push(['抽藥（空針）',[`${dev==='u100'?'U100':dev==='u40'?'U40':'與胰島素濃度相同'}空針才對得上刻度；空針不要換別種`,'瓶口用酒精棉擦拭，等酒精乾','先把活塞拉到劑量刻度，把等量空氣打進瓶內，再把瓶子倒過來抽藥','抽到比劑量多一點，輕彈針筒讓氣泡上浮、推掉氣泡，再對準刻度','刻度看不清楚時，請醫院用奇異筆在針筒上做記號或拍照確認','針頭一次性使用，不可重複使用']]);
+  if(pen)G.push(['使用胰島素筆',['每次裝新針頭：撕開封膜、旋緊，拔掉外針蓋與內針蓋',`排氣：轉 ${dev==='pen300'?'3':'2'} U、針頭朝上輕彈，按到底，看到藥液流出才算完成（沒流出就再排一次）`,'轉到醫師指示的劑量，確認視窗數字','打完把針頭轉下丟掉，筆不要帶著針頭保存']]);
+  G.push(['施打步驟',['趁吃飯時或吃完後，請家人幫忙安撫或用零食分散注意','用手指捏起頸背到腰側的皮膚，拉成一個小帳篷','針頭朝帳篷底部、和皮膚約 45 度刺入（不要穿到另一邊）','穩定把藥推完'+(pen?'，數字歸零後停約 10 秒再拔針':''),'拔針後輕壓一下即可，不需要按摩','打完給獎勵，讓牠把打針和好事連在一起','施打部位每次輪流換（左右頸背、胸側、腹側），同一點反覆打會變硬、吸收變差']]);
+  G.push(['打完檢查與記錄',['摸一下施打處的毛：毛是濕的或聞到藥味，可能沒打進去；這一針不要補打，下一針照常','記錄每天施打時間、劑量、食量、喝水量與精神，回診時帶來','連續兩次打不進去、寵物抗拒很強，請聯絡醫院調整方式']]);
+  G.push(['針頭與廢棄物',['用過的針頭不要回套，直接丟進有蓋的硬質容器（寶特瓶、空罐）','容器裝到七、八分滿就蓋緊，帶回醫院處理，不要丟一般垃圾']]);
+  G.push(['學習與求助',['第一次施打請在醫院由醫護人員示範，並在醫師面前自己練習一次','有疑問可以拍下施打過程的影片，回診時給醫師看']]);
+  return G}
+function dmTeachCard(){const G=dmTeach();
+  return `<div class="card"><h2>施打教學 <small>給飼主的步驟說明，依目前的胰島素與注射工具列出；點選加入，可再修改</small></h2>${dmTipBox('teach')}
+    ${G.map(([t,a],i)=>`<p class="sub">${t} <button type="button" class="btn" data-dmteach="${i}" style="margin-left:6px">全部加入</button></p>${tchips('dm','teach',a)}`).join('')}
+    ${ta('dm','teach','每行一點，可自行修改',3)}</div>`}
 function dmDevice(){const I=dmIns();const d=S.dm.dev||(I&&I.dev)||'';return d}
 
 /* 依目前選擇產生建議句（點選加入，可改） */
@@ -4079,6 +4123,15 @@ function dmTips(sec){const st=S.dm,I=dmIns(),cat=st.p.sp===CAT,basal=I&&I.kind==
     T.push('漏打、不確定有沒有打進去都「不補打」：多一針比少一針危險');
     if(I&&I.id==='toujeo')T.push('停針時間：台灣衛教單數到 5、AAHA 約 10 秒，本院採 10 秒；排氣仿單每次 3 U、iCatCare 1–3 U〔院內小卡〕');
     T.push('飼主紀錄（食慾、喝水、尿量、精神、體重）是判斷控制好壞的第一線資料')}
+  if(sec==='cgm'){T.push('何時用：新診斷一定貼；控制良好卻症狀復發；DKA／HHS 住院；長期追蹤用 1–2 片找到劑量，之後每 3–4 個月貼一片即可，不必終身配戴〔Texas CGM 2026〕',
+    'IG 落後 BG：狗約 5–12 分鐘、貓約 5–15 分鐘；血糖快速變動時更久（貓靜脈給糖後約 30 分鐘才平衡）〔Texas CGM 2026〕',
+    '脫水會讓 IG 與 BG 差距變大（重度脫水約 28%）；DKA 早期決策用血糖機，補足水分後再貼〔Texas 2026〕',
+    '低讀值先看症狀並用血糖機確認：健康貓 83% 出現過低 IG（最低 39 mg/dL）卻無症狀；單一低值不需減量，持續數小時或每天固定時段出現才有意義〔Texas CGM 2026〕',
+    'LibreView 判讀：TIR（70–250 mg/dL）、TAR（>250）、平均血糖與 CV%；有低血糖讀值的狗 CV% 較高（44% vs 28%）〔Texas CGM 2026〕',
+    '很瘦（BCS ≤3/9）不要貼胸側：感測絲約 5 mm，曾有犬貓氣胸病例；可先用超音波量組織深度，改貼頸部或髖部上方〔Texas CGM 2026〕',
+    '皮膚脆弱：剃毛 → 清潔乾燥 → 擦 Cavilon 屏障膜並風乾 → 貼片；拆除時潤濕再撕〔Texas 2026〕',
+    '先和飼主說好：狗平均只撐 5–10 天；約 12% 飼主用了 CGM 反而更焦慮，要先講清楚低讀值的意義〔Texas CGM 2026〕');
+    if(S.dm.sglt)T.push('併用 SGLT2i：每天看 CGM 最低點，讀值偏低用血糖機確認〔SGLT2i 課程〕')}
   if(sec==='store'){if(I&&I.id==='toujeo')T.push('開封期限：台灣衛教單 42 天；紐西蘭舊版仿單 28 天〔院內小卡〕','冷藏新筆先回溫約 1 小時再用；每次排氣 3 U，算筆的用量時要扣掉〔院內小卡〕');
     if(I&&I.id==='lente')T.push('Vetsulin／Caninsulin 仿單要求充分搖勻到均勻乳白；ProZinc、NPH 則是輕輕滾動，不要搞混');else if(susp)T.push('ProZinc、NPH 輕輕滾動混勻、不要用力搖（會起泡、劑量不準）；Vetsulin 則要充分搖勻');
     T.push('清澈型（glargine、degludec）不需混勻；懸浮型（lente、PZI、NPH）要混勻，外觀判斷標準不同');
@@ -4133,6 +4186,7 @@ function renderDM(){const st=S.dm,p=st.p,el=$('#ed-dm'),cat=p.sp===CAT,I=dmIns()
     <div class="pgrid">${fIn('next','下次回診','','type="date"')}${fIn('nextIn','幾天／週後','例：7 天後')}</div></div>`;
   h+=`<div class="airow"><button type="button" class="btn" data-dmfill="1">依目前選擇帶入全部建議</button><span class="hint">會把下面各段的建議句加進去（不會刪除已寫的內容）</span></div>`;
   h+=sec('care','每日照護與施打','依胰島素與物種列出；點選加入或取消',SG.care);
+  if(st.ins)h+=dmTeachCard();
   {const gen=['不要放在冷凍庫附近、車內或陽光直射處','外出或旅行：放保冷袋，不要直接接觸冰塊或冰寶','每次開新筆或新瓶，在外盒寫上開封日期'],cur=I&&I.store.length?I:null,others=DM_INS.filter(x=>x.store.length&&x!==cur);
    h+=`<div class="card"><h2>保存方式 <small>每種胰島素各一組，點選加入；目前選用的放最上面</small></h2>${dmTipBox('store')}
     ${cur?`<p class="sub">${esc(cur.short)}（目前選用）<button type="button" class="btn" data-dmstore="${cur.id}" style="margin-left:6px">全部加入</button></p>${tchips('dm','store',cur.store)}`:'<p class="hint">選了胰島素後，這裡會先列出它的保存方式；也可以直接從下面挑。</p>'}
@@ -4143,6 +4197,7 @@ function renderDM(){const st=S.dm,p=st.p,el=$('#ed-dm'),cat=p.sp===CAT,I=dmIns()
   h+=sec('er','需要立即就醫','',SG.er);
   h+=dmDietCard(SG.diet);
   h+=sec('moni','監測與回診時程','',SG.moni);
+  h+=dmCgmCard();
   const doc=dmDocRules();
   h+=`<div class="card"><h2>醫師端：調整原則 <small>依目前的胰島素與物種；預設不印在飼主版</small></h2><ul class="dmdoc">${doc.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
     <label class="chk"><input type="checkbox" data-dmb="incDoc"${st.incDoc?' checked':''}> 報告附上醫師端調整原則（院內交班用）</label>
@@ -4159,6 +4214,8 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#
   if(e.target.closest('[data-dmfill]')){dmFill();return}
   if(e.target.closest('[data-dmfadd]')){dmFoods().push({...nutBlankFood(),share:'',ash:''});renderDM();changed('dm');return}
   const fd=e.target.closest('[data-dmfdel]');if(fd){const A=dmFoods();A.splice(+fd.dataset.dmfdel,1);if(!A.length)A.push({...nutBlankFood(),share:'',ash:''});renderDM();changed('dm');return}
+  const cb=e.target.closest('[data-dmcgm]');if(cb){const g=DM_CGM[+cb.dataset.dmcgm];if(g){const cur=lines(st.cgm);g[1].forEach(l=>{if(!cur.includes(l))cur.push(l)});st.cgm=cur.join('\n');renderDM();changed('dm')}return}
+  const tb=e.target.closest('[data-dmteach]');if(tb){const g=dmTeach()[+tb.dataset.dmteach];if(g){const cur=lines(st.teach);g[1].forEach(l=>{if(!cur.includes(l))cur.push(l)});st.teach=cur.join('\n');renderDM();changed('dm')}return}
   const sb=e.target.closest('[data-dmstore]');if(sb){const X=DM_INS.find(x=>x.id===sb.dataset.dmstore);if(X){const cur=lines(st.store);X.store.forEach(l=>{if(!cur.includes(l))cur.push(l)});st.store=cur.join('\n');renderDM();changed('dm')}return}
   if(e.target.closest('[data-dmpull]')){dmPull();return}
   if(e.target.closest('[data-dmnut]')){const n=S.nut;for(const f of ['name','chart','owner','wt','sp','breed','sex','age','att','bcs','mcs'])if(st.p[f]&&!String(n.p[f]||'').trim())n.p[f]=st.p[f];
@@ -4191,7 +4248,7 @@ function blocksDM(){const st=S.dm,p=st.p,B=[],sx=sexSplit(p.sex);
       R.map(r=>`<tr><td><b>${esc(r.drug)}</b></td><td><b>${esc(r.dose)}</b></td><td>${esc(r.freq)}</td><td>${esc(r.time)}</td><td>${esc(r.how)}</td></tr>`).join('')+'</table>'});
     B.push({h:'<p class="hnote">劑量只能依醫師指示調整，請勿自行增減。</p>'})}
   const sect=(f,title,cls='')=>{const L=lines(st[f]);if(!L.length)return;B.push({h:`<div class="hsec${cls}">${title}</div>`,keep:1});L.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:${f}">${esc(l)}</li></ul>`}))};
-  sect('care','每日照護與施打');sect('store','保存方式');
+  sect('care','每日照護與施打');sect('teach','施打教學');sect('store','保存方式');
   {const x=dmDiet(),DL=dmDietLines(x),C=dmChecks(x).filter(c=>isFinite(c.v)),AL=lines(st.diet);
    if(DL.length||AL.length){B.push({h:'<div class="hsec">飲食</div>',keep:1});
     DL.forEach(l=>B.push({h:`<ul class="hrec"><li>${esc(l)}</li></ul>`}));
@@ -4201,22 +4258,24 @@ function blocksDM(){const st=S.dm,p=st.p,B=[],sx=sexSplit(p.sex);
   const mon=st.mon.length?[`監測方式：${st.mon.join('、')}`]:[];const nx=st.next||st.nextIn?[`下次回診：${st.next?fmtDate(st.next):''}${st.nextIn?`（${st.nextIn}）`:''}`]:[];
   const ML=[...nx,...mon,...lines(st.moni)];
   if(ML.length){B.push({h:'<div class="hsec rec">監測與回診</div>',keep:1});ML.forEach((l,i)=>B.push({h:`<ul class="hrec"><li${i>=nx.length+mon.length?' data-src="f:moni"':''}>${esc(l)}</li></ul>`}))}
+  sect('cgm','CGM 使用注意事項');
   if(st.incDoc){const D=dmDocRules();B.push({h:'<div class="hsec">醫師端：調整原則（院內參考）</div>',keep:1});D.forEach(l=>B.push({h:`<p class="hnote" style="color:#333">・${esc(l)}</p>`}))}
   const nt=lines(st.note);if(nt.length){B.push({h:'<div class="hsec">醫師備註</div>',keep:1});nt.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:note">${esc(l)}</li></ul>`}))}
   B.push({h:'<div class="hend"></div>'});
   B.push({h:'<div class="hsec">參考文獻</div>',keep:1});dmRefKeys().forEach(k=>B.push({h:`<p class="hnote">${esc(DM_REFS[k])}</p>`}));
   return B}
 function dmRefKeys(){const st=S.dm,cat=st.p.sp===CAT,k=new Set([cat?'aahaC':'aahaD','alive']);if(cat)k.add('icat');
-  const all=['care','store','hypo','er','diet','moni','note'].map(f=>st[f]).join('\n')+(st.incDoc?dmDocRules().join('\n'):'');
+  const all=['care','teach','cgm','store','hypo','er','diet','moni','note'].map(f=>st[f]).join('\n')+(st.incDoc?dmDocRules().join('\n'):'');
   Object.entries(DM_RLAB).forEach(([r,l])=>{if(all.includes('〔'+l))k.add(r)});if(st.ins==='toujeo')k.add('card');if(st.ins==='toujeo'&&!cat)k.add('tardo');if(st.sglt)k.add('sglt');
   return Object.keys(DM_REFS).filter(r=>k.has(r))}
 function dmText(){const st=S.dm,p=st.p,o=['糖尿病照顧指引',`日期：${fmtDate(p.date)}　飼主：${p.owner}　寵物：${p.name}（${p.chart}）　主治醫師：${p.att||SET.doctor||''}`,`${p.sp}　${p.breed}　${p.sex}　${p.age}　體重 ${p.wt?p.wt+' kg':''}　BCS ${p.bcs}`,''];
   const stg=(DM_STAGE.find(x=>x[0]===st.stage)||[])[1];if(stg||st.type||st.comor.length){o.push('【診斷與目前狀況】');if(stg)o.push('目前階段：'+stg);if(st.type)o.push('類型：'+st.type);if(st.comor.length)o.push('共病：'+st.comor.join('、'));o.push('')}
   const R=dmTreatRows();if(R.length){o.push('【治療方案】');R.forEach(r=>o.push(`${r.drug}：每次 ${r.dose}，${r.freq}${r.time?`（${r.time}）`:''}，${r.how}`));o.push('劑量只能依醫師指示調整，請勿自行增減。','')}
   {const x=dmDiet(),DL=dmDietLines(x),C=dmChecks(x).filter(c=>isFinite(c.v)),AL=lines(st.diet);if(DL.length||AL.length){o.push('【飲食】');DL.forEach(l=>o.push('・'+l));C.forEach(c=>o.push(`・${c.l}：目標 ${c.txt}；目前 ${Math.round(c.v*10)/10} g/100 kcal ${c.res}〔${c.src}〕`));AL.forEach(l=>o.push('・'+l));o.push('')}}
-  for(const [f,t] of [['care','每日照護與施打'],['store','保存方式'],['hypo','低血糖：徵兆與處理'],['er','需要立即就醫']]){const L=lines(st[f]);if(L.length){o.push(`【${t}】`);L.forEach(l=>o.push('・'+l));o.push('')}}
+  for(const [f,t] of [['care','每日照護與施打'],['teach','施打教學'],['store','保存方式'],['hypo','低血糖：徵兆與處理'],['er','需要立即就醫']]){const L=lines(st[f]);if(L.length){o.push(`【${t}】`);L.forEach(l=>o.push('・'+l));o.push('')}}
   const ML=[...(st.next||st.nextIn?[`下次回診：${st.next?fmtDate(st.next):''}${st.nextIn?`（${st.nextIn}）`:''}`]:[]),...(st.mon.length?['監測方式：'+st.mon.join('、')]:[]),...lines(st.moni)];
   if(ML.length){o.push('【監測與回診】');ML.forEach(l=>o.push('・'+l));o.push('')}
+  {const L=lines(st.cgm);if(L.length){o.push('【CGM 使用注意事項】');L.forEach(l=>o.push('・'+l));o.push('')}}
   if(st.incDoc){o.push('【醫師端：調整原則】');dmDocRules().forEach(l=>o.push('・'+l));o.push('')}
   if(lines(st.note).length){o.push('【醫師備註】');lines(st.note).forEach(l=>o.push('・'+l));o.push('')}
   o.push('【參考文獻】');dmRefKeys().forEach(k=>o.push(DM_REFS[k]));return o.join('\n')}
