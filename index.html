@@ -440,6 +440,7 @@ details summary{cursor:pointer;font-weight:700}
 .rpt-nut .bt tr.fH td:last-child{color:#B42318;font-weight:700}
 .rpt-nut .bt td{padding:3px 6px;font-size:11px}
 .rpt-dm .hsec.dmwarn{color:#B42318}.dmtip{background:#FFF8E6;border:1px solid #F3D9A4;border-radius:10px;padding:6px 12px;margin:2px 0 10px;font-size:13px;line-height:1.6;color:#5A4410}.dmtip summary{cursor:pointer;font-weight:700;color:#8A5A00}.dmtip ul{margin:4px 0 2px 18px;padding:0}.dmtip li{margin:2px 0}
+.dmchk{margin:4px 0 6px 18px;padding:0;font-size:13px;line-height:1.6}.dmchk li.bad{color:var(--warn)}
 .dmdoc{margin:4px 0 8px 18px;padding:0;font-size:13px;line-height:1.6}.dmdoc li{margin:2px 0}
 .rpt-hc .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
 .rpt-pup .bt th{background:#FFF0CC;color:#8C6425;text-align:left;padding:5px 10px;font-weight:700}
@@ -1018,7 +1019,7 @@ let S,SET;
 try{S=JSON.parse((localStorage.getItem(KEY)||'null').split('AAHA 2010 營養評估指引').join('AAHA 2021 營養與體重管理指引'))}catch(e){}
 const PUBLIC=!!window.US_PUBLIC;
 if(!S||!S.abd||!S.card) S=PUBLIC?{abd:blankK('abd'),card:blankK('card'),ex:{abd:false,card:false}}:{abd:exAbd(),card:exCard(),ex:{abd:true,card:true}};
-['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.eye={...blankEYE(),...(S.eye||{})};S.eye.od=S.eye.od||{};S.eye.os=S.eye.os||{};S.ex.eye=false;S.nut={...blankNUT(),...(S.nut||{})};S.nut.p={...blankP(),...(S.nut.p||{})};['cal','food','assist','hist'].forEach(x=>{S.nut[x]={...blankNUT()[x],...(S.nut[x]||{})}});S.ex.nut=false;S.dm={...blankDM(),...(S.dm||{})};S.dm.p={...blankP(),bcs:'',mcs:'',...(S.dm.p||{})};['comor','mon'].forEach(x=>{if(!Array.isArray(S.dm[x]))S.dm[x]=[]});if(S.ex)S.ex.dm=false;S.dent={...blankDent(),...(S.dent||{})};S.dent.p={...blankP(),...(S.dent.p||{})};S.dent.exam=S.dent.exam||{};S.dent.examNote=S.dent.examNote||{};S.dent.teeth=S.dent.teeth||{};S.dent.blocks={ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false,...(S.dent.blocks||{})};S.dent.est={...blankEst(),...(S.dent.est||{})};S.dent.nb={...blankNb(),...(S.dent.nb||{})};S.ex.dent=false;S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
+['abd','card'].forEach(k=>{if(!S[k].prev)S[k].prev=blankPrev();if(!S[k].ovr)S[k].ovr={}});S.hc={...blankHC(),...(S.hc||{})};S.ex.hc=false;S.pup={...blankPUP(),...(S.pup||{})};S.pup.tests=S.pup.tests||{fecal:{},fivfelv:{}};S.eye={...blankEYE(),...(S.eye||{})};S.eye.od=S.eye.od||{};S.eye.os=S.eye.os||{};S.ex.eye=false;S.nut={...blankNUT(),...(S.nut||{})};S.nut.p={...blankP(),...(S.nut.p||{})};['cal','food','assist','hist'].forEach(x=>{S.nut[x]={...blankNUT()[x],...(S.nut[x]||{})}});S.ex.nut=false;S.dm={...blankDM(),...(S.dm||{})};if(!Array.isArray(S.dm.foods))S.dm.foods=[];S.dm.p={...blankP(),bcs:'',mcs:'',...(S.dm.p||{})};['comor','mon'].forEach(x=>{if(!Array.isArray(S.dm[x]))S.dm[x]=[]});if(S.ex)S.ex.dm=false;S.dent={...blankDent(),...(S.dent||{})};S.dent.p={...blankP(),...(S.dent.p||{})};S.dent.exam=S.dent.exam||{};S.dent.examNote=S.dent.examNote||{};S.dent.teeth=S.dent.teeth||{};S.dent.blocks={ioL:false,ioR:false,cmL:false,cmR:false,mmL:false,mmR:false,iaL:false,iaR:false,...(S.dent.blocks||{})};S.dent.est={...blankEst(),...(S.dent.est||{})};S.dent.nb={...blankNb(),...(S.dent.nb||{})};S.ex.dent=false;S.pup.cal=S.pup.cal||{};S.card.cal=S.card.cal||{};S.card.diet=S.card.diet||'';S.pup.neut=S.pup.neut||{};S.pup.diet=S.pup.diet||'';S.ex.pup=false;
 try{SET={...DEFSET,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){SET={...DEFSET}}
 let KIND='abd';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -3910,7 +3911,7 @@ const DM_MON=['CGM（FreeStyle Libre）','院內血糖曲線','居家血糖機',
 
 function blankDM(){return {p:{...blankP(),bcs:'',mcs:''},ideal:'',type:'',stage:'new',comor:[],happy:'',
   ins:'',insOther:'',dose:'',freq:'',time1:'08:00',time2:'20:00',dev:'',sglt:'',sgltDose:'',
-  mon:[],next:'',nextIn:'',care:'',store:'',hypo:'',er:'',diet:'',moni:'',note:'',incDoc:false}}
+  mon:[],next:'',nextIn:'',dfac:'',dcf:'',meals:'',foods:[],care:'',store:'',hypo:'',er:'',diet:'',moni:'',note:'',incDoc:false}}
 const dmIns=()=>DM_INS.find(x=>x.id===S.dm.ins)||null;
 const dmKg=()=>{const st=S.dm,i=nutNum(st.ideal),w=nutNum(st.p.wt);return i>0?i:w};
 function dmStart(){const I=dmIns(),sp=S.dm.p.sp;if(!I)return null;const s=I.start[sp];if(!s)return {txt:I.id==='other'?'':'這個物種沒有指引起始劑量，請醫師依病患設定',none:true};
@@ -3947,15 +3948,18 @@ function dmSuggest(){const st=S.dm,I=dmIns(),sp=st.p.sp,cat=sp===CAT,dev=dmDevic
   er.push('抽搐、站不起來：先塗葡萄糖漿或蜂蜜在牙齦，立刻送醫');
   er.push('看其他醫師或要用類固醇、黃體素等藥物前，先告知有糖尿病');
   care.push('每天記錄：食慾、喝水量、尿量、精神、打針時間與劑量；每週量一次體重');
-  if(cat){diet.push('以罐頭為主：低碳水（<3–4 g/100 kcal）、高蛋白（>10 g/100 kcal）；光換罐頭就能降低胰島素需求〔Texas 2026〕');
-    diet.push('過胖的貓逐步減重，緩解機會較高（約 4 倍）〔Texas 2026〕');
-    diet.push('換飲食時血糖可能明顯下降，換之前先和醫師討論，最好配合 CGM 監測');
-    diet.push('可少量多餐或任食，但每天總量固定')}
-  else{diet.push('每天固定時間、固定份量餵食；零食計入每日熱量，不超過 10%');
+  if(cat){diet.push('高蛋白（≥40% 熱量）、低碳水化合物飲食，搭配胰島素有機會緩解〔AAHA 2018〕');
+    diet.push('以罐頭為主：水分多、碳水少；光從乾飼料換成罐頭就能降低胰島素需求〔Texas 2026〕');
+    diet.push('換成低碳水飲食後胰島素需求可能下降：換飼料前先和醫師討論，換的期間密切監測血糖，避免低血糖〔AAHA 2018〕');
+    if(bcs9(st.p)>=6||(nutNum(st.ideal)>0&&nutNum(st.ideal)<nutNum(st.p.wt)))diet.push('過胖的貓要逐步減重（每週 0.5–2%），緩解機會約高 4 倍〔AAHA 2021；Texas 2026〕');
+    diet.push('不常規建議高纖飲食；有蛋白尿的腎病時，高蛋白要與醫師討論〔AAHA 2026〕')}
+  else{diet.push('每天固定餐數、固定份量〔AAHA 2018〕');
     if((st.comor||[]).includes('胰臟炎'))diet.push('有胰臟炎病史：低脂飲食優先於低碳水〔Texas 2026〕');
-    else diet.push('沒有胰臟炎時，可選中等脂肪、較高纖維、低碳水的飲食；罐頭優先〔Texas 2026〕');
-    if(bcs9(st.p)>0&&bcs9(st.p)<=4)diet.push('偏瘦的狗不要用高纖減重處方，先用熱量密度較高的飲食把體重養回來〔Texas 2026〕');
-    if(susp)diet.push('每天兩餐，配合兩次打針時間')}
+    else diet.push('避免高脂飲食（增加胰臟炎風險）；可考慮含可溶／不可溶纖維的飲食〔AAHA 2018〕');
+    if(bcs9(st.p)>0&&bcs9(st.p)<=4)diet.push('偏瘦的狗不要用高纖減重處方，先用熱量密度較高、中等脂肪、高蛋白的飲食把體重養回來，纖維可另外加〔Texas 2026〕');
+    else if(bcs9(st.p)>=6)diet.push('過重時控制熱量、逐步減重（每週 1–2%）〔AAHA 2021〕');
+    diet.push('罐頭優先：水分多、碳水少、份量大〔Texas 2026〕')}
+  diet.push('不要給人類食物、甜食或含糖零食；家裡每個人都要知道每天的份量');
   if(I&&st.stage!=='stable'){moni.push(I.id==='toujeo'?'開始或調整劑量時建議配戴 CGM，每 1–3 天依數據調整':'開始或調整劑量後 7–14 天回診評估（有 CGM 可每 1–3 天調整）')}
   if(I)moni.push('控制穩定後，每 3–4 個月回診一次（理學檢查、體重、血糖監測）');
   if(sp===DOG)moni.push('狗容易發生白內障：視力變差、眼睛變白或發紅請回診');
@@ -3974,6 +3978,74 @@ function dmDocRules(){const I=dmIns(),sp=S.dm.p.sp,cat=sp===CAT,o=[];
   o.push('果糖胺、HbA1c 要固定同一種檢測；需要調劑量時以 CGM 為主〔Texas 2026〕');
   return o}
 
+
+/* ---- 糖尿病飲食：熱量、餵食時間、飼料份量與糖尿病營養目標比對 ---- */
+const DM_DN=[['prot','蛋白質','g'],['fat','脂肪','g'],['carb','碳水化合物','g'],['fib','粗纖維','g']];
+function dmFoods(){const st=S.dm;if(!Array.isArray(st.foods)||!st.foods.length)st.foods=[{...nutBlankFood(),share:'',ash:''}];return st.foods}
+// 包裝沒寫碳水時，以 NFE 估算：100 − 蛋白 − 脂肪 − 纖維 − 水分 − 灰分（灰分未填：乾糧 7%、濕食 2%）
+function dmCarb(f){if(String(f.carb||'').trim())return {v:f.carb,est:false};if(f.basis!=='asfed'&&f.basis!=='dm')return {v:'',est:false};
+  const p=nutNum(f.prot),fa=nutNum(f.fat),fi=nutNum(f.fib)||0,m=f.basis==='dm'?0:nutNum(f.moist);if(!isFinite(p)||!isFinite(fa)||!isFinite(m))return {v:'',est:false};
+  const ashIn=nutNum(f.ash),ash=isFinite(ashIn)?ashIn:(m>=20?2:7),v=100-p-fa-fi-m-ash;return v>=0?{v:String(Math.round(v*10)/10),est:true,ash}:{v:'',est:false}}
+const dmEff=f=>{const c=dmCarb(f);return {...f,carb:c.v}};
+const dmEmpty=f=>nutFoodEmpty(f);
+function dmShares(){const it=dmFoods(),use=it.map(r=>!dmEmpty(r)),s=it.map((r,i)=>use[i]?nutNum(r.share):NaN);
+  const given=s.filter(v=>v>0).reduce((a,b)=>a+b,0),blank=s.filter((v,i)=>use[i]&&!(v>0)).length,rest=blank?Math.max(0,100-given)/blank:0;
+  const out=s.map((v,i)=>!use[i]?0:v>0?v:rest),tot=out.reduce((a,b)=>a+b,0);return out.map(v=>tot>0?v/tot*100:0)}
+function dmFacDef(){const st=S.dm,cat=st.p.sp===CAT,b=bcs9(st.p),w=nutNum(st.p.wt),i=nutNum(st.ideal);
+  if((b>=6)||(i>0&&w>0&&i<w))return cat?'0.8':'1';return /結紮|絕育/.test(st.p.sex||'')?(cat?'1.2':'1.6'):(cat?'1.4':'1.8')}
+function dmFacOpts(){const sp=S.dm.p.sp;return [...CALF[sp],['custom','自訂係數']]}
+function dmDiet(){const st=S.dm,w=nutNum(st.p.wt),i=nutNum(st.ideal),kg=i>0?i:w;if(!(kg>0))return null;
+  const fac=st.dfac||dmFacDef(),f=fac==='custom'?(nutNum(st.dcf)||1):nutNum(fac),rer=70*Math.pow(kg,0.75),der=Math.round(rer*f),meals=+st.meals||2;
+  const it=dmFoods(),sh=dmShares(),plan=it.map((r,j)=>{if(!(sh[j]>0))return null;const kc=der*sh[j]/100,kd=nutNum(r.kcal),u=nutNum(r.unit),g=kd>0?kc/kd*1000:NaN;
+    return {j,name:String(r.name||'').trim()||`飼料 ${j+1}`,share:Math.round(sh[j]),kc:Math.round(kc),g:isFinite(g)?Math.round(g):null,meal:isFinite(g)?Math.round(g/meals):null,units:u>0?nutU(kc/u):null,un:r.un||'份'}}).filter(Boolean);
+  const dens={};DM_DN.forEach(([n])=>{let s=0,wt=0,ok=true;it.forEach((r,j)=>{if(!(sh[j]>0))return;const v=nutPer100(dmEff(r),n);if(!isFinite(v))ok=false;else{s+=v*sh[j];wt+=sh[j]}});dens[n]=ok&&wt>0?s/wt:NaN});
+  return {kg,ideal:i>0,wt:w,fac,f,rer:Math.round(rer),der,treat:Math.round(der*0.1),meals,plan,dens,estCarb:it.some((r,j)=>sh[j]>0&&dmCarb(r).est)}}
+// 依指引的糖尿病營養目標（每 100 kcal）
+function dmTargets(){const st=S.dm,cat=st.p.sp===CAT,T=[];
+  if(cat){T.push({n:'prot',lo:11.4,txt:'≥11.4 g（≥40% 熱量）',src:'AAHA 2018'});T.push({n:'carb',hi:3.4,txt:'≤3.4 g（約 12% 熱量，參考值）',src:'AAHA 2026'})}
+  else if((st.comor||[]).includes('胰臟炎')){const pz=NDZ.find(d=>d.id==='panc'&&d.sp===DOG),hi=pz&&pz.t.fat?pz.t.fat[1]:2;T.push({n:'fat',hi,txt:`≤${hi} g（胰臟炎低脂）`,src:'院內講義'})}
+  return T}
+function dmChecks(x){if(!x)return [];return dmTargets().map(t=>{const v=x.dens[t.n],l=(DM_DN.find(a=>a[0]===t.n)||[])[1];
+  const res=!isFinite(v)?'':(t.lo!=null&&v<t.lo*0.98)?'低於目標':(t.hi!=null&&v>t.hi*1.02)?'高於目標':'符合';return {...t,l,v,res}})}
+function dmTiming(){const st=S.dm,I=dmIns(),cat=st.p.sp===CAT,f=st.freq||((dmStart()||{}).q)||'',L=[];
+  if(I&&I.kind==='susp')L.push(`每天兩餐、份量相同，間隔約 12 小時；每餐先吃，吃完再打胰島素${cat?'（貓也可以在兩次打針時給主餐，其餘少量多餐，但每天總量固定）':''}〔AAHA 2018〕`);
+  else if(I&&I.kind==='basal')L.push(f==='q12h'?'每天兩餐，在兩次打針前後餵；基礎胰島素不必嚴格配合吃飯時間，每天總量固定〔Mott 2026〕':`餵食不必配合打針時間；每天固定 ${cat?'少量多餐或任食':'2–3 餐'}、總量固定〔Mott 2026〕`);
+  else if(I)L.push('每天固定餐數與份量，配合胰島素時間餵食〔AAHA 2018〕');
+  if(st.sglt)L.push('照常餵食；食慾下降或不吃是警訊（可能酮酸中毒），要立刻回診〔SGLT2i 課程〕');
+  L.push('零食計入每日熱量，不超過 10%，並固定在同一時間給〔AAHA 2018〕');return L}
+function dmDietLines(x){if(!x)return [];const L=[`每日熱量約 ${x.der} kcal（${x.ideal?'以理想體重':'體重'} ${x.kg} kg，RER ${x.rer} kcal ×${x.f}）`];
+  x.plan.forEach(p=>L.push(p.g!=null?`${p.name}：每天約 ${p.g} 公克${p.units!=null?`（約 ${p.units} ${p.un}）`:''}，分 ${x.meals} 餐，每餐約 ${p.meal} 公克${x.plan.length>1?`（占熱量 ${p.share}%）`:''}`:p.units!=null?`${p.name}：每天約 ${p.units} ${p.un}${x.plan.length>1?`（占熱量 ${p.share}%）`:''}`:`${p.name}：每天 ${p.kc} kcal（填熱量即可換算份量）`));
+  L.push(`零食上限約 ${x.treat} kcal／天`);
+  if(x.ideal&&x.wt>x.kg){const cat=S.dm.p.sp===CAT,lo=cat?0.5:1;L.push(`減重目標：${x.wt} kg → ${x.kg} kg；每週減 ${lo}–2%（約 ${Math.round(x.wt*lo*10)}–${Math.round(x.wt*20)} g／週），每次回診依體重與血糖調整熱量與胰島素〔AAHA 2021〕`)}
+  return L}
+function dmDietOut(){const x=dmDiet();if(!x)return '<p class="hint">填入體重（或理想體重）即可計算熱量與份量。</p>';const C=dmChecks(x);
+  let h=dmDietLines(x).map(l=>esc(l)).join('<br>');
+  const fmt=(n,v)=>isFinite(v)?(Math.round(v*10)/10)+' g':'—';
+  h+=`<div class="btwrap" style="margin-top:6px"><table class="btable"><thead><tr><th>每 100 kcal</th>${DM_DN.map(a=>`<th>${a[1]}</th>`).join('')}</tr></thead><tbody><tr><td>目前飲食${x.plan.length>1?'（合併）':''}</td>${DM_DN.map(([n])=>`<td>${fmt(n,x.dens[n])}${n==='carb'&&x.estCarb&&isFinite(x.dens[n])?'＊':''}</td>`).join('')}</tr></tbody></table></div>`;
+  if(C.length)h+=`<p class="sub">糖尿病營養目標</p><ul class="dmchk">${C.map(c=>`<li class="${/低於|高於/.test(c.res)?'bad':''}">${esc(c.l)} 目標 ${esc(c.txt)}：目前 ${isFinite(c.v)?Math.round(c.v*10)/10+' g':'未填'}　<b>${esc(c.res||'—')}</b>〔${esc(c.src)}〕</li>`).join('')}</ul>`;
+  else h+=`<p class="hint">${S.dm.p.sp===DOG?'狗的糖尿病飲食沒有固定營養數值目標：避免高脂、可考慮含纖維飲食；有胰臟炎時勾選共病即會比對低脂目標〔AAHA 2018〕':''}</p>`;
+  if(x.estCarb)h+='<p class="hint">＊包裝未標碳水，以 NFE 估算（100 − 蛋白 − 脂肪 − 纖維 − 水分 − 灰分；灰分未填時乾糧以 7%、濕食以 2% 計）。</p>';
+  return h}
+function dmFoodRows(){const it=dmFoods(),base='foods';
+  const inp=(i,k,l,ph='',im='decimal',w='')=>`<div class="fld"${w?` style="${w}"`:''}><label for="t-dm-${base}.${i}.${k}">${l}</label><input id="t-dm-${base}.${i}.${k}" data-k="dm" data-f="${base}.${i}.${k}" value="${esc(it[i][k]||'')}" placeholder="${esc(ph)}" inputmode="${im}"></div>`;
+  return it.map((r,i)=>{const b=r.basis||'asfed',u=b==='100kcal'?'g/100 kcal':'%',c=dmCarb(r);
+    return `<div class="nfrow"><div class="nfhead"><b class="nfno">${i+1}</b>${inp(i,'name','飼料名稱','例：低碳水處方罐頭','text','flex:2.2')}${inp(i,'kcal','熱量 (kcal/kg)','例 1000')}${inp(i,'unit','每單位熱量 (kcal)','罐／杯')}${inp(i,'un','單位','罐','text','max-width:64px;min-width:56px')}${inp(i,'share','熱量占比 (%)',it.length>1?'未填平均分配':'100')}</div>
+     <div class="nfhead" style="margin-top:4px"><div class="fld" style="max-width:150px"><label for="t-dm-foods.${i}.basis">成分標示</label><select id="t-dm-foods.${i}.basis" data-k="dm" data-f="foods.${i}.basis"><option value="asfed"${b==='asfed'?' selected':''}>% 包裝標示</option><option value="dm"${b==='dm'?' selected':''}>% 乾物重</option><option value="100kcal"${b==='100kcal'?' selected':''}>每 100 kcal</option></select></div>
+      ${b==='asfed'?inp(i,'moist','水分 (%)','例 78'):''}${inp(i,'prot',`蛋白質 (${u})`)}${inp(i,'fat',`脂肪 (${u})`)}${inp(i,'carb',`碳水 (${u})`,c.est?'估 '+c.v:'可不填')}${inp(i,'fib',`粗纖維 (${u})`)}${b!=='100kcal'?inp(i,'ash','灰分 (%)','可不填'):''}
+      <button type="button" class="btn danger" data-dmfdel="${i}" aria-label="刪除第 ${i+1} 種飼料" style="align-self:flex-end">✕</button></div></div>`}).join('')}
+function dmDietCard(SGdiet){const st=S.dm,x=dmDiet(),cat=st.p.sp===CAT,fo=dmFacOpts();
+  return `<div class="card"><h2>飲食建議 <small>依糖尿病指引：熱量以理想體重計算、配合胰島素的餵食時間、飼料份量與營養目標比對</small></h2>${dmTipBox('diet')}
+    <div class="pgrid"><div class="fld" style="grid-column:span 2"><label for="t-dm-dfac">熱量係數</label><select id="t-dm-dfac" data-k="dm" data-f="dfac"><option value="">自動（${esc((fo.find(o=>o[0]===dmFacDef())||['',dmFacDef()])[1])}）</option>${fo.map(([v,l])=>`<option value="${v}"${st.dfac===v?' selected':''}>${esc(l)}</option>`).join('')}</select></div>
+     ${st.dfac==='custom'?`<div class="fld"><label for="t-dm-dcf">自訂係數</label><input id="t-dm-dcf" data-k="dm" data-f="dcf" value="${esc(st.dcf||'')}" inputmode="decimal" placeholder="例 1.1"></div>`:''}
+     <div class="fld"><label for="t-dm-meals">每天餐數</label><input id="t-dm-meals" data-k="dm" data-f="meals" value="${esc(st.meals||'')}" inputmode="numeric" placeholder="未填以 2 餐計"></div></div>
+    <p class="sub">飼料 <span class="hint">一種一行；${cat?'貓建議以低碳水、高蛋白罐頭為主':'可乾糧＋罐頭'}，多種時填熱量占比</span></p>
+    ${dmFoodRows()}
+    <div class="airow"><button type="button" class="btn" data-dmfadd="1">＋ 新增一種飼料</button><select data-dmlib="1" aria-label="從飼料庫加入"><option value="">從飼料庫加入…（${(window.NUT_LIB||NUT_LIB).length} 種）</option>${NUT_LIB.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><span class="hint">飼料庫在「營養建議」分頁管理</span></div>
+    <div class="calout" id="dm-dietout">${dmDietOut()}</div>
+    <p class="sub">餵食時間（依目前用藥）</p>${tchips('dm','diet',dmTiming())}
+    <p class="sub">飲食重點</p>${tchips('dm','diet',SGdiet)}
+    ${ta('dm','diet','每行一點，可自行修改',3)}
+    <div class="airow"><button class="btn" data-dmnut="1">到營養建議分頁做完整評估</button></div></div>`}
 
 /* 醫師小抄：各段的臨床提醒（只在編輯畫面顯示，不印在飼主版） */
 function dmTips(sec){const st=S.dm,I=dmIns(),cat=st.p.sp===CAT,basal=I&&I.kind==='basal',susp=I&&I.kind==='susp',T=[];
@@ -4055,7 +4127,7 @@ function renderDM(){const st=S.dm,p=st.p,el=$('#ed-dm'),cat=p.sp===CAT,I=dmIns()
     ${ta('dm','store','每行一點，可自行修改',3)}</div>`}
   h+=sec('hypo','低血糖：徵兆與處理','',SG.hypo);
   h+=sec('er','需要立即就醫','',SG.er);
-  h+=`<div class="card"><h2>飲食 <small>可到「營養建議」分頁算熱量與比對飼料</small><button class="btn" data-dmnut="1">到營養建議分頁</button></h2>${dmTipBox('diet')}${tchips('dm','diet',SG.diet)}${ta('dm','diet','每行一點',3)}</div>`;
+  h+=dmDietCard(SG.diet);
   h+=sec('moni','監測與回診時程','',SG.moni);
   const doc=dmDocRules();
   h+=`<div class="card"><h2>醫師端：調整原則 <small>依目前的胰島素與物種；預設不印在飼主版</small></h2><ul class="dmdoc">${doc.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
@@ -4071,12 +4143,17 @@ document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#
   const c=e.target.closest('[data-dmc]');if(c){const f=c.dataset.dmc,v=c.dataset.v;if(c.dataset.multi){const a=st[f]=st[f]||[],i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else st[f]=st[f]===v?'':v;renderDM();changed('dm');return}
   if(e.target.closest('[data-dmusedose]')){const s=dmStart();if(s&&s.dose!=null){st.dose=String(s.dose);if(!st.freq)st.freq=s.q;renderDM();changed('dm')}return}
   if(e.target.closest('[data-dmfill]')){dmFill();return}
+  if(e.target.closest('[data-dmfadd]')){dmFoods().push({...nutBlankFood(),share:'',ash:''});renderDM();changed('dm');return}
+  const fd=e.target.closest('[data-dmfdel]');if(fd){const A=dmFoods();A.splice(+fd.dataset.dmfdel,1);if(!A.length)A.push({...nutBlankFood(),share:'',ash:''});renderDM();changed('dm');return}
   const sb=e.target.closest('[data-dmstore]');if(sb){const X=DM_INS.find(x=>x.id===sb.dataset.dmstore);if(X){const cur=lines(st.store);X.store.forEach(l=>{if(!cur.includes(l))cur.push(l)});st.store=cur.join('\n');renderDM();changed('dm')}return}
   if(e.target.closest('[data-dmpull]')){dmPull();return}
   if(e.target.closest('[data-dmnut]')){const n=S.nut;for(const f of ['name','chart','owner','wt','sp','breed','sex','age','att','bcs','mcs'])if(st.p[f]&&!String(n.p[f]||'').trim())n.p[f]=st.p[f];
     if(nutNum(st.ideal)>0&&!n.cal.ideal)n.cal.ideal=st.ideal;if(!n.dz.includes('dm'))n.dz.push('dm');changed('nut');setKind('nut');toast('已帶到營養建議分頁，並勾選糖尿病');return}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k==='dm'&&t.tagName!=='TEXTAREA')setTimeout(()=>{const o=document.getElementById('dm-dietout');if(o){const h=dmDietOut();if(o.innerHTML!==h)o.innerHTML=h}},0)});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.dmb){S.dm[t.dataset.dmb]=t.checked;changed('dm')}
+  if(t.dataset.dmlib){const f=NUT_LIB.find(x=>x.id===t.value);t.value='';if(f){const A=dmFoods(),food={...nutBlankFood(),...nutLibClean(f),share:'',ash:''},bi=A.findIndex(dmEmpty);if(bi>=0)Object.assign(A[bi],food);else A.push(food);renderDM();changed('dm');toast('已加入：'+f.name)}}
+  if(t.dataset.k==='dm'&&(t.dataset.f==='dfac'||/^foods\.\d+\.basis$/.test(t.dataset.f||'')))setTimeout(renderDM,0);
   if(t.dataset.k==='dm'&&(['ins','sglt','freq'].includes(t.dataset.f)||t.dataset.p==='sp')){if(t.dataset.f==='ins'){S.dm.dose='';S.dm.freq='';S.dm.dev=''}if(t.dataset.f==='sglt')S.dm.sgltDose='';if(t.dataset.p==='sp'){S.dm.comor=S.dm.comor.filter(c=>S.dm.p.sp===CAT?!/母犬/.test(c):!/（貓）/.test(c));S.dm.type='';S.dm.sglt=S.dm.p.sp===CAT?S.dm.sglt:''}setTimeout(renderDM,0)}});
 
 /* ---- report ---- */
@@ -4100,7 +4177,12 @@ function blocksDM(){const st=S.dm,p=st.p,B=[],sx=sexSplit(p.sex);
       R.map(r=>`<tr><td><b>${esc(r.drug)}</b></td><td><b>${esc(r.dose)}</b></td><td>${esc(r.freq)}</td><td>${esc(r.time)}</td><td>${esc(r.how)}</td></tr>`).join('')+'</table>'});
     B.push({h:'<p class="hnote">劑量只能依醫師指示調整，請勿自行增減。</p>'})}
   const sect=(f,title,cls='')=>{const L=lines(st[f]);if(!L.length)return;B.push({h:`<div class="hsec${cls}">${title}</div>`,keep:1});L.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:${f}">${esc(l)}</li></ul>`}))};
-  sect('care','每日照護與施打');sect('store','保存方式');sect('diet','飲食');
+  sect('care','每日照護與施打');sect('store','保存方式');
+  {const x=dmDiet(),DL=dmDietLines(x),C=dmChecks(x).filter(c=>isFinite(c.v)),AL=lines(st.diet);
+   if(DL.length||AL.length){B.push({h:'<div class="hsec">飲食</div>',keep:1});
+    DL.forEach(l=>B.push({h:`<ul class="hrec"><li>${esc(l)}</li></ul>`}));
+    if(C.length)B.push({h:`<table class="bt"><colgroup><col style="width:22%"><col style="width:34%"><col style="width:22%"><col style="width:22%"></colgroup><tr class="hd"><td>營養素（每 100 kcal）</td><td>糖尿病目標</td><td>目前飲食</td><td>比對</td></tr>`+C.map(c=>`<tr class="${/低於|高於/.test(c.res)?'fH':''}"><td>${esc(c.l)}</td><td>${esc(c.txt)}〔${esc(c.src)}〕</td><td>${Math.round(c.v*10)/10} g${c.n==='carb'&&x.estCarb?'（估）':''}</td><td>${esc(c.res)}</td></tr>`).join('')+'</table>'});
+    AL.forEach(l=>B.push({h:`<ul class="hrec"><li data-src="f:diet">${esc(l)}</li></ul>`}))}}
   sect('hypo','低血糖：徵兆與處理',' dmwarn');sect('er','需要立即就醫',' dmwarn');
   const mon=st.mon.length?[`監測方式：${st.mon.join('、')}`]:[];const nx=st.next||st.nextIn?[`下次回診：${st.next?fmtDate(st.next):''}${st.nextIn?`（${st.nextIn}）`:''}`]:[];
   const ML=[...nx,...mon,...lines(st.moni)];
@@ -4117,7 +4199,8 @@ function dmRefKeys(){const st=S.dm,cat=st.p.sp===CAT,k=new Set([cat?'aahaC':'aah
 function dmText(){const st=S.dm,p=st.p,o=['糖尿病照顧指引',`日期：${fmtDate(p.date)}　飼主：${p.owner}　寵物：${p.name}（${p.chart}）　主治醫師：${p.att||SET.doctor||''}`,`${p.sp}　${p.breed}　${p.sex}　${p.age}　體重 ${p.wt?p.wt+' kg':''}　BCS ${p.bcs}`,''];
   const stg=(DM_STAGE.find(x=>x[0]===st.stage)||[])[1];if(stg||st.type||st.comor.length){o.push('【診斷與目前狀況】');if(stg)o.push('目前階段：'+stg);if(st.type)o.push('類型：'+st.type);if(st.comor.length)o.push('共病：'+st.comor.join('、'));o.push('')}
   const R=dmTreatRows();if(R.length){o.push('【治療方案】');R.forEach(r=>o.push(`${r.drug}：每次 ${r.dose}，${r.freq}${r.time?`（${r.time}）`:''}，${r.how}`));o.push('劑量只能依醫師指示調整，請勿自行增減。','')}
-  for(const [f,t] of [['care','每日照護與施打'],['store','保存方式'],['diet','飲食'],['hypo','低血糖：徵兆與處理'],['er','需要立即就醫']]){const L=lines(st[f]);if(L.length){o.push(`【${t}】`);L.forEach(l=>o.push('・'+l));o.push('')}}
+  {const x=dmDiet(),DL=dmDietLines(x),C=dmChecks(x).filter(c=>isFinite(c.v)),AL=lines(st.diet);if(DL.length||AL.length){o.push('【飲食】');DL.forEach(l=>o.push('・'+l));C.forEach(c=>o.push(`・${c.l}：目標 ${c.txt}；目前 ${Math.round(c.v*10)/10} g/100 kcal ${c.res}〔${c.src}〕`));AL.forEach(l=>o.push('・'+l));o.push('')}}
+  for(const [f,t] of [['care','每日照護與施打'],['store','保存方式'],['hypo','低血糖：徵兆與處理'],['er','需要立即就醫']]){const L=lines(st[f]);if(L.length){o.push(`【${t}】`);L.forEach(l=>o.push('・'+l));o.push('')}}
   const ML=[...(st.next||st.nextIn?[`下次回診：${st.next?fmtDate(st.next):''}${st.nextIn?`（${st.nextIn}）`:''}`]:[]),...(st.mon.length?['監測方式：'+st.mon.join('、')]:[]),...lines(st.moni)];
   if(ML.length){o.push('【監測與回診】');ML.forEach(l=>o.push('・'+l));o.push('')}
   if(st.incDoc){o.push('【醫師端：調整原則】');dmDocRules().forEach(l=>o.push('・'+l));o.push('')}
