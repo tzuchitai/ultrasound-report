@@ -125,7 +125,7 @@ details.calc{border-top:1px solid var(--line);padding:8px 0}details.calc summary
 <div class="chips" id="fvc"></div>
 <div class="box" id="rer"></div>
 <h3 style="margin:14px 0 6px;font-size:14px">給水 <small>和餵食分開算，住院表也分開記</small></h3>
-<div class="g"><label>怎麼給水<select id="wway" data-k="wway"><option value="">不另外給<option value="管子給水">管子給水<option value="自己喝">自己喝（量水碗）</select></label>
+<div class="g"><label>怎麼給水<select id="wway" data-k="wway"><option value="">不另外給<option value="管子給水">管子給水<option value="口服餵水">口服餵水<option value="自己喝">自己喝（量水碗）</select></label>
 <label>每次給水 mL<input id="wv" data-k="wv" inputmode="decimal"></label>
 <label>一天幾次<select id="wn" data-k="wn"><option value="same">跟餵食同時<option value="1">1 次<option value="2">2 次<option value="3">3 次<option value="4">4 次<option value="5">5 次<option value="6">6 次</select></label>
 <label>每次餵完沖管 mL<input id="ffl" data-k="ffl" inputmode="decimal" placeholder="例：5"></label>
@@ -173,13 +173,22 @@ details.calc{border-top:1px solid var(--line);padding:8px 0}details.calc summary
 <label>基準體重 kg（入院時）<input id="bw0" data-k="bw0" inputmode="decimal"></label>
 <label>水合後體重 kg（補足後才填）<input id="bw1" data-k="bw1" inputmode="decimal"></label>
 <label>脫水 %（補足後改 0）<input id="fdeh" data-k="deh" inputmode="decimal"></label>
-<label>給液方式<select id="pump" data-k="pump"><option value="">請選擇<option>幫浦<option>滴管</select></label>
 <label>時段<select id="span" data-k="span"><option value="day">09–21 點，每小時一格<option value="all">24 小時，每 2 小時一格</select></label></div>
+<details class="calc" id="d_deh"><summary>脫水評估小抄<small>看症狀估 %，點一下帶入</small></summary><div class="scroll"><table class="tip"><tr><th>脫水<th>看到什麼<th>這隻缺水<tr><th>&lt;5%<td>身體檢查看不出來<br><small>靠病史和體重變化判斷</small><td>—<tr><th>5–6%<td>皮膚彈性稍微變差<br><small>口腔黏膜可能有點乾</small><td><span class="dhm" data-p="5,6"></span><div class="chips"><button data-set="deh|5">5%</button><button data-set="deh|6">6%</button></div><tr><th>6–8%<td>皮膚回彈變慢，口腔黏膜乾<br><small>眼睛通常還濕潤</small><td><span class="dhm" data-p="6,8"></span><div class="chips"><button data-set="deh|7">7%</button><button data-set="deh|8">8%</button></div><tr><th>8–10%<td>皮膚回彈明顯變慢，眼球凹陷<br><small>可能脈搏快而弱</small><td><span class="dhm" data-p="8,10"></span><div class="chips"><button data-set="deh|9">9%</button><button data-set="deh|10">10%</button></div><tr><th>10–12%<td>皮膚拉起不回彈，角膜無光澤，開始有低血容<br><small>先評估循環</small><td><span class="dhm" data-p="10,12"></span><div class="chips"><button data-set="deh|11">11%</button><button data-set="deh|12">12%</button></div><tr><th>&gt;12%<td>低血容休克，可能死亡<br><small>先急救，再算脫水</small><td>—</table></div>
+<div class="scroll"><table class="tip"><tr><th>容易看錯<td>很瘦、年老：皮膚本來就鬆、眼睛本來就凹，會高估<br>幼齡：皮膚彈性好，不容易看出來<br>噁心流口水：黏膜看起來是濕的，會低估<br>腎病：沒脫水，嘴巴也可能乾
+<tr><th>貓<td>皮膚彈性可以看肋骨上方，並對照體重趨勢、血鈉、吃喝紀錄 <small>經驗做法</small>
+<tr><th>一起看<td>體重變化、PCV/TP、BUN、尿比重（要在打點滴前採）
+<tr><th>缺水量<td>體重 kg × 脫水 % × 10 ＝ mL，12–24 小時補完，另外加維持量和持續流失
+<tr><th>有休克<td>先給等張液：貓 5–10、狗 15–20 mL/kg，15–30 分鐘，每次給完重新評估；循環穩定後再補脫水
+<tr><th>補到什麼時候<td>皮膚彈性、黏膜、尿比重改善，體重和尿量增加。還沒補足就重算，再補 12–24 小時
+<tr><th>這是估計值<td>151 隻狗、42 隻貓的 ICU 研究：醫師估的脫水程度，無法預測輸液後體重增加多少。所以要邊補邊量體重</table></div>
+<p class="src"><small>出處：<br>1. <a href="https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/" target="_blank" rel="noopener">Pardo M 等，2024 AAHA Fluid Therapy Guidelines for Dogs and Cats</a>（表 3、4、7、9）<br>2. <a href="https://www.merckvetmanual.com/therapeutics/fluid-therapy/the-fluid-resuscitation-plan-in-animals" target="_blank" rel="noopener">Merck Veterinary Manual：The Fluid Resuscitation Plan in Animals</a>（各程度的眼睛、黏膜、脈搏，以及容易看錯的情況）<br>3. <a href="https://onlinelibrary.wiley.com/doi/abs/10.1046/j.1435-6935.2002.t01-1-00050.x" target="_blank" rel="noopener">Hansen B, DeFrancesco T. J Vet Emerg Crit Care 2002;12(4):235–243</a>（只讀到摘要）</small></p></details>
+<h3>給液方式（可複選）</h3><div class="chips rk" id="giv"></div>
 <h3>過水高風險（有任何一項就算）</h3><div class="chips rk" id="rk"></div>
 </section><div id="fst2" role="status"></div></div>
 
 <div id="fluid" hidden>
-<section><h2>脫水與維持速率</h2><p>體重和物種從「交接內容」帶過來。這裡只幫忙算，最後速率由醫師決定。</p><div class="g">
+<section><h2>脫水與維持速率</h2><p>體重和物種從「交接內容」帶過來。這裡只幫忙算，最後速率由醫師決定。</p><div class="chips"><button data-dehtip>看脫水評估小抄</button></div><div class="g">
 <label>脫水 %<input id="deh" data-k="deh" inputmode="decimal"></label>
 <label>幾小時補完<input id="hrs" data-k="hrs" inputmode="decimal"></label>
 <label>持續流失 mL/天<input id="loss" data-k="loss" inputmode="decimal"></label>
@@ -234,7 +243,7 @@ const R=(n,d,r,f,t,x)=>({id:uid(),n,d,r,f,t,x:x||'',stop:false});
 const blank=()=>({id:uid(),k:{date:today(),shift:new Date().getHours()<15?'早班':'晚班',sp:'貓',fst:'進行中',hrs:'24',span:'day'},inj:[],po:[],mon:{},risk:[],flow:{},base:null});
 const demo=()=>{const s=blank();Object.assign(s.k,{shift:'晚班',doc:'王醫師',ast:'小林',name:'小虎（示範）',kg:'4.2',cage:'貓 2',sev:'🟡 需密切觀察',cpr:'要急救（CPR）',dx:'黃疸、貧血、低血鉀',now:'上午嘔吐一次，下午精神較好',ftype:'LR',frate:'9',fk:'28',iv:'右前肢，昨天放，順暢無腫',pct:'90',den:'1',fway:'鼻胃管',fn:'4',ffl:'5',wway:'管子給水',wv:'10',wn:'3',wtm:'11:00 15:00 19:00',food:'ICU 流質，灌完用濕紗布清潔嘴巴',alert:'再次嘔吐或作嘔\n呼吸數持續上升或變費力',tell:'值班醫師',tell2:'問在場醫師',todo:'胸腔 X-ray、驗血／明早 10 點／早班醫師',note:'屁股和嘴巴多清潔',ks:'3.2',deh:'5'});
 s.inj=[R('Baytril','0.4 mL（稀釋到 3 mL）','SC','SID','19:00'),R('Cefazolin','0.85 mL','IV','BID','10:00 20:00','需稀釋')];s.po=[R('胃乳','2 mL','PO','TID','10:00 15:00 20:00','飯前'),R('鉀寶','3 mL','PO','BID','10:00 19:00')];s.mon={體重:'BID',呼吸數:'Q4H',體溫:'BID',心跳:'BID',尿量:'BID',點滴量:'BID'};
-Object.assign(s.k,{bw0:'4.1',pump:'幫浦',fdoc:'王醫師'});s.risk=[RISK[0],RISK[4]];s.flow[s.k.date]={'09:00':{rate:'9',iv:'0',ur:'0',kg:'4.10',rr:'24',hr:'180'},'13:00':{rate:'9',iv:'36',po:'30',ur:'20',rr:'26',hr:'176'}};
+Object.assign(s.k,{bw0:'4.1',pump:'靜脈點滴、口服餵水',fdoc:'王醫師'});s.risk=[RISK[0],RISK[4]];s.flow[s.k.date]={'09:00':{rate:'9',iv:'0',ur:'0',kg:'4.10',rr:'24',hr:'180'},'13:00':{rate:'9',iv:'36',po:'30',ur:'20',rr:'26',hr:'176'}};
 s.base=cl({k:s.k,inj:s.inj,po:s.po,mon:s.mon});return s};
 let DB,S;const KEY='guishan-handover-v1';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
@@ -303,7 +312,7 @@ $('paper').innerHTML=`<div class="phd"><div class="lg"><img alt="聯盟動物醫
 <tr><td><b class="l">主治醫師：</b>${v(K('doc'))}<td><b class="l">照顧醫師：</b>${v(K('fdoc'))}<td><b class="l">狀態：</b>${v(K('sev'))}<td><b class="l">急救：</b>${v(K('cpr'))}
 <tr><td colspan="2"><b class="l">診斷：</b>${v(one('dx'))}<td colspan="2"><b class="l">點滴：</b>${bl?'':v(fluid())}
 <tr class="c"><td><b class="l">過水風險：</b>${ck('一般',false)}${ck('高',R0.length>0)}<td><b class="l">基準體重：</b>${sp}${v(K('bw0'))} kg<td><b class="l">水合後：</b>${sp}${v(K('bw1'))} kg<td><b class="l">脫水：</b>${sp}${v(K('deh'))} %
-<tr class="c"><td><b class="l">目標速率：</b>${sp}${v(K('fst')==='進行中'?K('frate'):'')} mL/hr<td><b class="l">給液：</b>${ck('幫浦',K('pump')==='幫浦')}${ck('滴管',K('pump')==='滴管')}<td><b class="l">今日總水量：</b>${sp}<span id="pg"></span> mL<td><b class="l">留置針：</b>${v(K('iv'))}
+<tr class="c"><td><b class="l">目標速率：</b>${sp}${v(K('fst')==='進行中'?K('frate'):'')} mL/hr<td><b class="l">給液：</b>${GIV.map(x=>ck(x.slice(0,2),!bl&&routes().includes(x))).join('')}<td><b class="l">今日總水量：</b>${sp}<span id="pg"></span> mL<td><b class="l">留置針：</b>${v(K('iv'))}
 <tr><td colspan="4"><b class="l">異常通知：</b>${v([one('alert'),K('tell')&&'通知：'+K('tell')].filter(Boolean).join('　'))}</table>
 <table class="m"><tr class="h"><th>項目${M.H.map(h=>`<th>${h}`).join('')}</tr>${M.L.map(q=>q.s?`<tr class="sec"><td colspan="${M.H.length+1}">${q.s}</td></tr>`:q.a?`<tr class="sum"><td>${q.n}</td>${M.H.map(h=>`<td id="c${q.a}${p2(h)}"></td>`).join('')}</tr>`:`<tr><td>${esc(q.n)}</td>${q.k?M.H.map((h,i)=>`<td><input id="f${p2(h)}${q.k}" data-f="${p2(h)}:00|${q.k}" value="${esc(D[p2(h)+':00']?.[q.k]||'')}" placeholder="${q.m[i]}" data-m0="${q.m[i]}" aria-label="${h} 點 ${esc(q.n)}"></td>`).join(''):q.c.map((x,i)=>`<td class="c">${x&&q.g?`<button class="gv" data-give="${p2(M.H[i])}:00|${q.g}|${q.gv[i]}" aria-pressed="${x.includes('✓')}" aria-label="${M.H[i]} 點 ${esc(q.n)}">${x}</button>`:x}</td>`).join('')}</tr>`).join('')}</table>
 <div class="hsec">今日總結與待辦</div><table class="i"><tr class="c"><td><b class="l">總入量：</b>${sp}<span id="p1"></span> mL<td><b class="l">總出量：</b>${sp}<span id="p2"></span> mL<td><b class="l">淨平衡：</b>${sp}<span id="p3"></span> mL<td><b class="l">扣 insensible 後：</b>${sp}<span id="p4"></span> mL
@@ -312,7 +321,7 @@ ${bl?'':`<tr class="c"><td colspan="4"><b class="l">入量明細（已記錄）�
 <div class="al"><b>過水警示，出現任一項就處理：</b>${['體重增加 10% 以上','呼吸變快或費力','新的心雜音或奔馬律','清鼻水','水腫（下巴、四肢、結膜）','PCV/TP 不成比例下降','總入量超過今日目標','影像：B-lines、胸水、後腔靜脈擴張'].map((x,j)=>`<span class="ck" id="w${j}">${x}</span>`).join(' ')}<br><b>怎麼做：</b>1 先停或降點滴，管路留著　2 通知醫師　3 超音波或 X 光　4 醫師決定停輸液、氧氣、利尿劑、抽胸水　5 記錄並交班<br>食物裡的水、給水、沖管、針劑和口服藥都算進總入量；insensible loss（呼吸、皮膚蒸發等量不到的水）以 22 mL/kg/天估；體重用同一台秤，一天至少 2 次；脫水補足就降回維持量。參考 2024 AAHA 輸液指引。</div>`;
 S=keep;fit()}
 function fit(){const p=$('paper'),pg=$('page'),pv=$('pv'),w=pv.clientWidth-(innerWidth>900?32:20);if(w<=0)return;pg.style.setProperty('--z',Math.min(1.35,Math.max(innerWidth>900?.6:1,w/794)).toFixed(3));p.style.setProperty('--rh','4.3mm');const b=p.getBoundingClientRect();if(!b.width)return;const h=194*b.height/b.width,n=p.querySelectorAll('.m tr:not(.sec)').length;p.style.setProperty('--rh',Math.min(8,Math.max(4.3,4.3+(273-h)/n)).toFixed(2)+'mm');pg.style.setProperty('--pz',h>272?(262/h).toFixed(3):1)}
-function fout(){const f=flow(),R=Math.round,T=(i,x)=>{if($(i))$(i).textContent=x};f.rows.forEach(q=>{T('ci'+q.t.slice(0,2),q.i);T('co'+q.t.slice(0,2),q.o)});T('pg',f.goal?R(f.goal):'＿＿');T('p1',f.any?R(f.i):'');T('p2',f.any?R(f.o):'');T('p3',f.any?R(f.net):'');T('p4',f.any&&f.hrs?R(f.net-f.ins):'');T('p5',pct(f.gain).replace('%',''));T('p6',f.fo===null?'':Math.max(0,f.fo).toFixed(1));{const w=wplan(),z=f.s;T('p7',wparts({iv:z.iv,sc:z.sc,fd:z.po,fl:0,wa:z.wa,inj:z.mi,mo:z.mp})||'還沒有記錄');T('p8',w.all?`${R(w.all)} mL（${wparts(w)}）${f.goal?`，目標 ${R(f.goal)}`:''}`:'');
+function fout(){document.querySelectorAll('.dhm').forEach(e=>{const w=N(K('kg')),q=e.dataset.p.split(',').map(x=>Math.round(w*x*10));e.textContent=w?`${q[0]}–${q[1]} mL`:'先填體重'});document.querySelectorAll('[data-set^="deh|"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set==='deh|'+K('deh')));$('giv').innerHTML=GIV.map(x=>`<button data-giv="${x}" aria-pressed="${routes().includes(x)}">${x}</button>`).join('');const f=flow(),R=Math.round,T=(i,x)=>{if($(i))$(i).textContent=x};f.rows.forEach(q=>{T('ci'+q.t.slice(0,2),q.i);T('co'+q.t.slice(0,2),q.o)});T('pg',f.goal?R(f.goal):'＿＿');T('p1',f.any?R(f.i):'');T('p2',f.any?R(f.o):'');T('p3',f.any?R(f.net):'');T('p4',f.any&&f.hrs?R(f.net-f.ins):'');T('p5',pct(f.gain).replace('%',''));T('p6',f.fo===null?'':Math.max(0,f.fo).toFixed(1));{const w=wplan(),z=f.s;T('p7',wparts({iv:z.iv,sc:z.sc,fd:z.po,fl:0,wa:z.wa,inj:z.mi,mo:z.mp})||'還沒有記錄');T('p8',w.all?`${R(w.all)} mL（${wparts(w)}）${f.goal?`，目標 ${R(f.goal)}`:''}`:'');
 document.querySelectorAll('#paper [data-f$="|iv"]').forEach(e=>{const q=f.est[e.dataset.f.slice(0,2)];e.placeholder=q?'≈'+R(q):e.dataset.m0})}
 if($('w0')){$('w0').classList.toggle('on',f.gain!==null&&f.gain>=10);$('w6').classList.toggle('on',f.any&&f.goal>0&&f.i>f.goal)}
 const e=$('fst2'),cd=S.risk?.includes('心臟病');e.className=f.red.length?'hit':f.yel.length?'hey':'';const left=f.goal-f.i;
@@ -355,6 +364,8 @@ if(K('fway')==='嘴巴灌食')W.push('AAHA 2021 不再建議用針筒從嘴巴�
 if(tube()&&u==='g')W.push('管灌請用 mL 計算：食物單位改成 mL，熱量填加水稀釋後的 kcal/mL');if(N(K('pct'))>100)W.push('超過 100% RER，住院期間先以 RER 為目標');if(N(K('fanx'))>=5)W.push('再餵食症候群風險：每天驗磷、鉀、鎂、血糖');else if(cat&&N(K('fanx'))>=3)W.push('貓超過 3 天沒吃好，有脂肪肝風險');const m=K('ftm').match(/\d{1,2}([:：]\d{2})?/g);if(m&&!fcri()&&m.length!==fnum())W.push(`時間寫了 ${m.length} 個，和一天 ${fnum()} 次不同，目前用 ${m.length} 次計算`);
 if(/胃管$/.test(K('fway')))h+=`<br>胃殘留：6 小時超過 ${R(3*kg)} mL，或 24 小時累積超過 ${R(12*kg)} mL，先暫停並通知醫師`;if(K('fgen')&&K('food').includes(K('fgen'))&&K('fgen')!==ftext())W.push('下面的餵食內容還是舊的數字，請再按一次「帶入餵食內容」');
 $('rer').innerHTML=h+W.map(x=>`<br><span class="warn">${esc(x)}</span>`).join('')}
+// routes: what was picked, or what the drip and water settings imply; older saves hold 幫浦／滴管 = IV
+const GIV=['靜脈點滴','皮下點滴','口服餵水'],routes=()=>{const v=K('pump');if(/幫浦|滴管/.test(v))return[GIV[0]];if(v)return GIV.filter(x=>v.includes(x));return[run()&&N(K('frate'))&&GIV[0],K('fst')==='皮下輸液'&&GIV[1],K('wway')&&GIV[2]].filter(Boolean)};
 const kload=()=>N(K('kg'))?N(K('frate'))*N(K('fk'))/1000/N(K('kg')):0,run=()=>K('fst')==='進行中';
 const U=/^(約)?\d[\d.\/]*\s*(ml|cc|#|顆|錠|粒|mg|mcg|μg|ug|g\b|iu|u\b|包|滴|cap|tab|kg)/i;
 function checks(){const c=[];for(const[k,t]of[['name','動物名'],['doc','主治醫師'],['ast','助理'],['kg','今日體重'],['sev','狀態'],['cpr','急救意願']])if(!K(k))c.push(t);
@@ -466,7 +477,9 @@ if(b.id==='use'){if(!K('kg'))return say('請先填體重');S.k.frate=calc.toFixe
 if(b.id==='tsv')copy(tsv());if(b.id==='tsv2')copy(tsv(true));if(d.view)return view(d.view);if('print'in d){if(innerWidth<=900)view('preview');if(d.print)paper(true);else fit();print()}
 if(d.kmx){const kg=N(K('kg')),ks=N(K('ks'));if(!kg)return say('請先填體重');if(!ks)return say('請先填今天的血鉀');if(ks>=3.5)return say('血鉀 3.5 以上，不適合用 K max');const x=Math.max(0,+d.kmx-kload()-(pumpK()-N(K('cr_k'))));S.k.cr_k=x?String(Math.floor(x*1000)/1000):'';$('cr_k').value=S.k.cr_k;S.k.cr_h=$('cr_h').value='6';$('d_cri').open=true;out();$('d_cri').scrollIntoView({behavior:'smooth',block:'center'});return say('已扣掉主點滴和 KPhos 的鉀，先配 6 小時份，請填瓶身濃度並核對')}
 if(d.give){const[h,k,v]=d.give.split('|'),o=day()[h]??={};if(o[k])delete o[k];else o[k]=v;return out()}
-if(d.set){const[k,v]=d.set.split('|');S.k[k]=v;$(k).value=v;return out()}
+if('dehtip'in d){go('sheet');$('d_deh').open=true;$('d_deh').scrollIntoView({behavior:'smooth',block:'center'});return}
+if(d.giv){const l=routes(),n=l.includes(d.giv)?l.filter(x=>x!==d.giv):GIV.filter(x=>l.includes(x)||x===d.giv);S.k.pump=n.join('、')||'無';return out()}
+if(d.set){const[k,v]=d.set.split('|');S.k[k]=v;document.querySelectorAll(`[data-k=${k}]`).forEach(e=>e.value=v);return out()}
 if(d.pct){S.k.pct=d.pct;$('pct').value=d.pct;return out()}
 if(d.food){const x=ftext();if(!x&&d.food==='put')return say('請先填體重、目標 % 和食物熱量');if(d.food==='ent'){if(!wplan().ent)return say('還沒有餵食或給水的量');S.k.ent=String(Math.round(wplan().ent));$('ent').value=S.k.ent;out();return say(`輸液計算已改成扣 ${S.k.ent} mL（餵食、給水、沖管、針劑、口服藥）`)}
 const o=K('fgen');S.k.food=o&&K('food').includes(o)?K('food').replace(o,()=>x):[x,K('food')].filter(Boolean).join('\n');S.k.fgen=x;$('food').value=S.k.food;out();return say('已帶入餵食內容，請核對')}
