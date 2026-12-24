@@ -57,6 +57,7 @@ details.calc{border-top:1px solid var(--line);padding:8px 0}details.calc summary
 @media(max-width:1100px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.pv{position:static;max-height:none;padding:10px}.mobileswitch{display:flex}body[data-view=edit] .pv,body[data-view=preview] .ed{display:none}.top{position:static}input,select,textarea,label>input,label>select,label>textarea{font-size:16px}.m input{font-size:10.5px}button:not(.tab),.tab{min-height:40px}}
 @media print{@page{size:A4 portrait;margin:8mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff}.top,.ed,.pvlabel,#msg{display:none!important}.wrap{display:block;padding:0;max-width:none}body .pv,body[data-view=edit] .pv{display:block!important;position:static;max-height:none;overflow:visible;padding:0;background:none}.page{zoom:var(--pz,1);width:auto;min-height:0;padding:0;box-shadow:none;margin:0}.paper *{position:static!important}tr{break-inside:avoid}}
+.chips button[aria-pressed=true]:not(.tab):not(.pri){background:#f5e8bf;border-color:#9f7628}
 </style></head><body>
 <header class="top">
 <div class="brand"><b>聯盟龜山萬壽　住院交接表</b><span>填交接、貼 LINE，右邊即時排出一天一張的住院表</span></div>
@@ -90,14 +91,15 @@ details.calc{border-top:1px solid var(--line);padding:8px 0}details.calc summary
 <label class="w2">今天的變化<textarea id="now" data-k="now" placeholder="例：上午嘔吐一次，下午精神較好、自己吃了一點"></textarea></label>
 </div></section>
 
-<section><h2>點滴</h2><div class="g">
+<section><h2>點滴</h2><div class="chips" id="flc" style="margin:0 0 10px"></div>
+<div class="g">
 <label>狀態<select id="fst" data-k="fst"><option>進行中<option>暫停<option>停止<option>皮下輸液</select></label>
-<label>種類<input id="ftype" data-k="ftype" list="fl"></label>
+<label>種類<input id="ftype" data-k="ftype" placeholder="點上面或自己打"></label>
 <label>速率 mL/hr（皮下填總量 mL）<input id="frate" data-k="frate" inputmode="decimal"></label>
 <label>加 KCl（mEq/L，總濃度）<input id="fk" data-k="fk" inputmode="decimal"></label>
 <label class="w2">留置針（位置／放置日期／狀況）<input id="iv" data-k="iv" placeholder="例：右前肢，12/23 放，順暢無腫"></label>
 <label class="w2">點滴補充<input id="fnote" data-k="fnote" placeholder="例：晚上 9 點關點滴、封管"></label>
-</div><datalist id="fl"><option>LRS<option>Plasma-Lyte A<option>0.9% NaCl<option>0.45% NaCl<option>D5W</datalist><p id="fmsg" style="margin-top:8px"></p></section>
+</div><p id="fmsg" style="margin-top:8px"></p></section>
 
 <section><h2>針劑</h2><p><small>劑量一定要寫單位（mL）。時間用 24 小時制，兩個以上用空格隔開。</small></p><div id="inj"></div><button data-add="inj">加一項針劑</button></section>
 <section><h2>口服藥</h2><div id="po"></div><button data-add="po">加一項口服藥</button></section>
@@ -227,7 +229,7 @@ const RT=['','SC','IV','IM','PO','CRI'],FQ=['','SID','BID','TID','QID','Q2D','Q3
 const CH=['呼吸數持續上升或變費力','精神變差、叫不太起來','再次嘔吐或作嘔','牙齦變白或變黃','體重比入院增加約 10%','沒有尿','留置針處腫脹或漏液','抽搐'];
 const R=(n,d,r,f,t,x)=>({id:uid(),n,d,r,f,t,x:x||'',stop:false});
 const blank=()=>({id:uid(),k:{date:today(),shift:new Date().getHours()<15?'早班':'晚班',sp:'貓',fst:'進行中',hrs:'24',span:'day'},inj:[],po:[],mon:{},risk:[],flow:{},base:null});
-const demo=()=>{const s=blank();Object.assign(s.k,{shift:'晚班',doc:'王醫師',ast:'小林',name:'小虎（示範）',kg:'4.2',cage:'貓 2',sev:'🟡 需密切觀察',cpr:'要急救（CPR）',dx:'黃疸、貧血、低血鉀',now:'上午嘔吐一次，下午精神較好',ftype:'LRS',frate:'9',fk:'28',iv:'右前肢，昨天放，順暢無腫',pct:'90',den:'1',fway:'鼻胃管',fn:'4',ffl:'5',wway:'管子給水',wv:'10',wn:'3',wtm:'11:00 15:00 19:00',food:'ICU 流質，灌完用濕紗布清潔嘴巴',alert:'再次嘔吐或作嘔\n呼吸數持續上升或變費力',tell:'值班醫師',tell2:'問在場醫師',todo:'胸腔 X-ray、驗血／明早 10 點／早班醫師',note:'屁股和嘴巴多清潔',ks:'3.2',deh:'5'});
+const demo=()=>{const s=blank();Object.assign(s.k,{shift:'晚班',doc:'王醫師',ast:'小林',name:'小虎（示範）',kg:'4.2',cage:'貓 2',sev:'🟡 需密切觀察',cpr:'要急救（CPR）',dx:'黃疸、貧血、低血鉀',now:'上午嘔吐一次，下午精神較好',ftype:'LR',frate:'9',fk:'28',iv:'右前肢，昨天放，順暢無腫',pct:'90',den:'1',fway:'鼻胃管',fn:'4',ffl:'5',wway:'管子給水',wv:'10',wn:'3',wtm:'11:00 15:00 19:00',food:'ICU 流質，灌完用濕紗布清潔嘴巴',alert:'再次嘔吐或作嘔\n呼吸數持續上升或變費力',tell:'值班醫師',tell2:'問在場醫師',todo:'胸腔 X-ray、驗血／明早 10 點／早班醫師',note:'屁股和嘴巴多清潔',ks:'3.2',deh:'5'});
 s.inj=[R('Baytril','0.4 mL（稀釋到 3 mL）','SC','SID','19:00'),R('Cefazolin','0.85 mL','IV','BID','10:00 20:00','需稀釋')];s.po=[R('胃乳','2 mL','PO','TID','10:00 15:00 20:00','飯前'),R('鉀寶','3 mL','PO','BID','10:00 19:00')];s.mon={體重:'BID',呼吸數:'Q4H',體溫:'BID',心跳:'BID',進食量:'TID',尿量:'BID',點滴量:'BID'};
 Object.assign(s.k,{bw0:'4.1',pump:'幫浦',fdoc:'王醫師'});s.risk=[RISK[0],RISK[4]];s.flow[s.k.date]={'09:00':{rate:'9',iv:'0',ur:'0',kg:'4.10',rr:'24',lung:'清',hr:'180',mm:'淡黃/1.5',pcv:'22/6.0',al:'N'},'13:00':{rate:'9',iv:'36',po:'30',ur:'20',rr:'26',lung:'清',hr:'176',al:'N'}};
 s.base=cl({k:s.k,inj:s.inj,po:s.po,mon:s.mon});return s};
@@ -323,7 +325,8 @@ if(!kg){$('wat').textContent='填體重後會算今日水量';return}const tot=R
 if(w.all>g*1.05)W.push('水量超過今日目標：請減少點滴或給水，由醫師決定');if(K('wway')&&!N(K('wv')))W.push('請填每次給水量');if(K('fu')==='g'&&K('fway'))W.push('食物用 g 計算，裡面的水分沒有算進來');
 if(K('wway')==='管子給水'&&!tube())W.push('怎麼吃沒有選餵食管，請確認給水方式');const f=feed(),ft=ftimes(),same=K('wway')==='管子給水'&&tube()&&wtimes().some(x=>ft.includes(x)),one=((K('fu')!=='g'&&ft.length?f.meal:0)+flush()+N(K('wv')))/kg;if(same&&one>10)W.push(`餵食、沖管和給水同時給，每次共 ${one.toFixed(1)} mL/kg，超過 10：請把給水錯開時間`);
 $('wat').innerHTML=h+W.map(x=>`<br><span class="warn">${esc(x)}</span>`).join('')}
-function fcard(kg,cat){const R=Math.round,st=N(K('fanx'))>=5?[25,50,75,100]:[33,67,100],u=K('fu')||'mL';$('fpc').innerHTML=st.map((p,i)=>`<button data-pct="${p}" aria-pressed="${N(K('pct'))===p}">第 ${i+1} 天 ${p}%</button>`).join('');$('ftm').placeholder=ftimes().join(' ')||'例：09:00 13:00 17:00 21:00';
+const FL=[['0.9% NaCl','0.9% NaCl'],['LR','LR（乳酸林格氏液）'],['0.45% NaCl','0.45% NaCl']];
+function fcard(kg,cat){$('flc').innerHTML=FL.map(([v,l])=>`<button data-set="ftype|${v}" aria-pressed="${K('ftype').trim().replace(/^LRS$/i,'LR')===v}">${l}</button>`).join('');const R=Math.round,st=N(K('fanx'))>=5?[25,50,75,100]:[33,67,100],u=K('fu')||'mL';$('fpc').innerHTML=st.map((p,i)=>`<button data-pct="${p}" aria-pressed="${N(K('pct'))===p}">第 ${i+1} 天 ${p}%</button>`).join('');$('ftm').placeholder=ftimes().join(' ')||'例：09:00 13:00 17:00 21:00';
 wcard(kg);const f=feed(),W=[];$('fvc').innerHTML=kg&&!fcri()&&K('fway')?[['','照目標自動算',f.auto],[Math.round(5*kg),'5 mL/kg',5*kg],[Math.round(10*kg),'10 mL/kg',10*kg]].filter(x=>x[2]).map(([v,l,m])=>`<button data-set="fpv|${v}" aria-pressed="${K('fpv')===String(v)}">${l}：每次 ${Math.round(m)} ${u}</button>`).join(''):'';if(!kg){$('rer').textContent='填體重後會算 RER';return}const own=N(K('fown'));let h=`RER <b>${rer()}</b> 大卡／天${N(K('fbw'))?'（用理想體重）':''}`;if(N(K('pct')))h+=`，目標 <b>${goal()}</b> 大卡${own?`，扣掉自己吃的還要 <b>${R(f.need)}</b>`:''}`;
 if(f.ok&&(f.need||f.ov)){h+=fcri()?`<div class="big">${f.hr.toFixed(1)} ${u}/hr</div>一天共 ${R(f.day)} ${u}`:`<div class="big">每次 ${R(f.meal)} ${u}</div>一天 ${f.n} 次，共 ${R(f.day)} ${u}；每次 ${f.mk.toFixed(1)} ${u}/kg`;if(!fcri()&&tube())h+=`<br>幫浦設定約 ${R(f.meal/(+K('fmin')||20)*60)} mL/hr，灌 ${K('fmin')||20} 分鐘`;if(f.ov&&N(K('den')))h+=`<br>這樣一天${own?'加上自己吃的':''}約 ${R(f.got)} 大卡，是 RER 的 <b>${R(f.got/rer()*100)}%</b>${f.auto?`（照目標要每次 ${R(f.auto)} ${u}）`:''}`;
 h+=`<table><tr><th>天數<th>% RER<th>大卡<th>${fcri()?u+'/hr':'每次 '+u}${fcri()?'':'<th>'+u+'/kg'}${st.map((p,i)=>{const q=feed(p,true);return`<tr><td>第 ${i+1} 天<td>${p}%<td>${R(q.kc)}<td>${fcri()?q.hr.toFixed(1):R(q.meal)}${fcri()?'':'<td>'+q.mk.toFixed(1)}`}).join('')}</table>`}else if(!f.ok)h+='<br><small>填目標 % 和食物熱量，就會算每次的量</small>';
@@ -374,7 +377,7 @@ if(!kg){for(const i of['bolus','kbag','cri','na','dex','uo','bt','hk','crx','ins
 put('bolus',cat?[`輕度：${rg(5,10)} mL`,`中度：${R(10*kg)} mL`,`重度：${rg(10,15)} mL`,'每次 15–30 分鐘給完，等張晶體液']:[`每次 ${rg(15,20)} mL，15–30 分鐘給完，等張晶體液`],S.risk?.length?['有過水高風險：量再少一點、給慢一點']:[]);
 {const v=n('kb_v'),k=n('kb_fk')||N(K('fk')),o=n('kb_o'),c=n('kb_c'),L=[],W=[];if(v&&k&&c){const e=(k-o)*v/1000;if(e<=0)W.push('袋中原有的鉀已經達到目標，不用再加');else L.push(`${v} mL 點滴袋加 KCl ${f(e/c)} mL（${f(e)} mEq），總濃度 ${k} mEq/L`,`這袋最快 ${f(500*kg/k)} mL/hr（鉀 0.5 mEq/kg/hr 上限）`);if(k>80)W.push('超過 80 mEq/L，請確認')}if(kload()>.5)W.push('目前速率已超過鉀 0.5 mEq/kg/hr 上限');put('kbag',L,W)}
 {const v=n('cr_v')||48,h=n('cr_h')||24,k=n('cr_k'),kc=n('cr_kc'),p=n('cr_p'),pc=n('cr_pc'),pk=n('cr_pk'),m=n('cr_m'),mc=n('cr_mc'),L=[],W=[];const miss=(k&&!kc)||(p&&!(pc&&pk))||(m&&!mc);if(k||p||m){if(miss)W.push('請照瓶身填入濃度，才會計算');else{const a=k?k*kg*h/kc:0,b=p?p*kg*h/pc:0,c=m?m*kg*h/24/mc:0,s=a+b+c,pK=p?b*pk/h/kg:0,tot=k+pK+kload();if(s>v)W.push(`藥物共 ${f(s)} mL，超過總體積 ${v} mL，請加大體積`);else{if(k)L.push(`KCl ${f(a,2)} mL`);if(p)L.push(`KPhos ${f(b,2)} mL`);if(m)L.push(`MgSO₄ ${f(c,2)} mL`);L.push(`0.9% NaCl 加到總量 ${v} mL（約 ${f(v-s,2)} mL），以 ${f(v/h,2)} mL/hr 跑 ${h} 小時`,`總鉀 ${f(tot,2)} mEq/kg/hr（含 KPhos ${f(pK,2)}、主點滴 ${f(kload(),2)}）`)}
-const cK=(k*kg*h+(p?b*pk:0))/v*1000;if(cK>80)W.push(`這支的鉀濃度約 ${R(cK)} mEq/L，很濃：不要單獨從周邊血管打，要和主點滴一起跑稀釋或用中央靜脈，由醫師決定`);if(tot>.5)W.push('總鉀超過 0.5 mEq/kg/hr 上限，不可以這樣給');if(p>.12)W.push('磷超過 0.12 mmol/kg/hr');if(m>1)W.push('鎂超過 1 mEq/kg/天');if(p&&/LRS|乳酸|hartmann/i.test(K('ftype')))W.push('主點滴是 LRS，KPhos 要走另一條管路')}}put('cri',L,W);if(W.some(x=>/不可以|超過總/.test(x)))CT.cri.length=0}
+const cK=(k*kg*h+(p?b*pk:0))/v*1000;if(cK>80)W.push(`這支的鉀濃度約 ${R(cK)} mEq/L，很濃：不要單獨從周邊血管打，要和主點滴一起跑稀釋或用中央靜脈，由醫師決定`);if(tot>.5)W.push('總鉀超過 0.5 mEq/kg/hr 上限，不可以這樣給');if(p>.12)W.push('磷超過 0.12 mmol/kg/hr');if(m>1)W.push('鎂超過 1 mEq/kg/天');if(p&&/\bLRS?\b|ringer|林格|乳酸|hartmann/i.test(K('ftype')))W.push('主點滴含鈣（'+K('ftype')+'），KPhos 要走另一條管路')}}put('cri',L,W);if(W.some(x=>/不可以|超過總/.test(x)))CT.cri.length=0}
 {const a=n('na_n'),g=n('na_g'),b=n('na_p'),h=n('na_h'),q=n('na_q'),L=[],W=[];if(a){if(g){const o=2*a+g/18;L.push(`有效滲透壓 ${R(o)} mOsm/kg（正常 280–300）`);if(g>100)L.push(`校正 Na ${f(a+1.6*(g-100)/100)} mEq/L`);if(o>320)W.push('滲透壓超過 320，要慢慢降');if(b&&h&&q){const d=(2*b+q/18-o)/h;L.push(`滲透壓每小時${d>=0?'下降':'上升'} ${f(Math.abs(d))} mOsm/kg（上限 3）`);if(d>3)W.push('滲透壓降太快')}}
 if(q&&g&&h){const d=(q-g)/h;L.push(`血糖每小時${d>=0?'下降':'上升'} ${R(Math.abs(d))} mg/dL（目標下降 50–75）`);if(d>100)W.push('血糖降太快')}
 if(b&&h){const d=(a-b)/h;L.push(`Na 每小時${d>=0?'上升':'下降'} ${f(Math.abs(d),2)} mEq/L（上限 0.5，一天 10–12）`);if(Math.abs(d)>.5||Math.abs(a-b)>12&&h<=24)W.push('血鈉變化太快，請重新評估點滴')}
