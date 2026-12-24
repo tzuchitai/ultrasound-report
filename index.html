@@ -2768,7 +2768,7 @@ const EYE_ONLY=!!window.US_EYE_ONLY;
 // 住院交接 (handover.html, source: ../guishan-handover/index.html): own page on the web, overlay inside a sandboxed viewer.
 (function(){for(const [id,url] of [['btn-handover','handover.html']]){const b=document.getElementById(id);if(!b)continue;if(EYE_ONLY){b.remove();continue}
 let sand=false;try{void window.top.location.href}catch(e){sand=true}
-b.addEventListener('click',()=>{if(!sand){location.href=url.replace('.html','.html?v=20261225c');return}
+b.addEventListener('click',()=>{if(!sand){location.href=url.replace('.html','.html?v=20261225d');return}
 const o=document.createElement('div');o.className='hand';o.innerHTML='<button class="btn" type="button">← 回報告產生器</button><iframe title="龜山院住院交接" allow="clipboard-write"></iframe>';o.lastChild.src=url;o.firstChild.onclick=()=>o.remove();document.body.append(o)})}})();
 (function(){const g=document.getElementById('guide');if(!g)return;if(window.US_EYE_ONLY){g.remove();return}
 const b=document.getElementById('btn-guide'),m=document.getElementById('gmenu'),ov=document.getElementById('gvid'),v=document.getElementById('gvideo');
