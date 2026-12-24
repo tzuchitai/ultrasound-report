@@ -234,7 +234,7 @@ const R=(n,d,r,f,t,x)=>({id:uid(),n,d,r,f,t,x:x||'',stop:false});
 const blank=()=>({id:uid(),k:{date:today(),shift:new Date().getHours()<15?'早班':'晚班',sp:'貓',fst:'進行中',hrs:'24',span:'day'},inj:[],po:[],mon:{},risk:[],flow:{},base:null});
 const demo=()=>{const s=blank();Object.assign(s.k,{shift:'晚班',doc:'王醫師',ast:'小林',name:'小虎（示範）',kg:'4.2',cage:'貓 2',sev:'🟡 需密切觀察',cpr:'要急救（CPR）',dx:'黃疸、貧血、低血鉀',now:'上午嘔吐一次，下午精神較好',ftype:'LR',frate:'9',fk:'28',iv:'右前肢，昨天放，順暢無腫',pct:'90',den:'1',fway:'鼻胃管',fn:'4',ffl:'5',wway:'管子給水',wv:'10',wn:'3',wtm:'11:00 15:00 19:00',food:'ICU 流質，灌完用濕紗布清潔嘴巴',alert:'再次嘔吐或作嘔\n呼吸數持續上升或變費力',tell:'值班醫師',tell2:'問在場醫師',todo:'胸腔 X-ray、驗血／明早 10 點／早班醫師',note:'屁股和嘴巴多清潔',ks:'3.2',deh:'5'});
 s.inj=[R('Baytril','0.4 mL（稀釋到 3 mL）','SC','SID','19:00'),R('Cefazolin','0.85 mL','IV','BID','10:00 20:00','需稀釋')];s.po=[R('胃乳','2 mL','PO','TID','10:00 15:00 20:00','飯前'),R('鉀寶','3 mL','PO','BID','10:00 19:00')];s.mon={體重:'BID',呼吸數:'Q4H',體溫:'BID',心跳:'BID',尿量:'BID',點滴量:'BID'};
-Object.assign(s.k,{bw0:'4.1',pump:'幫浦',fdoc:'王醫師'});s.risk=[RISK[0],RISK[4]];s.flow[s.k.date]={'09:00':{rate:'9',iv:'0',ur:'0',kg:'4.10',rr:'24',lung:'清',hr:'180'},'13:00':{rate:'9',iv:'36',po:'30',ur:'20',rr:'26',lung:'清',hr:'176'}};
+Object.assign(s.k,{bw0:'4.1',pump:'幫浦',fdoc:'王醫師'});s.risk=[RISK[0],RISK[4]];s.flow[s.k.date]={'09:00':{rate:'9',iv:'0',ur:'0',kg:'4.10',rr:'24',hr:'180'},'13:00':{rate:'9',iv:'36',po:'30',ur:'20',rr:'26',hr:'176'}};
 s.base=cl({k:s.k,inj:s.inj,po:s.po,mon:s.mon});return s};
 let DB,S;const KEY='guishan-handover-v1';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
@@ -283,7 +283,7 @@ if(any&&goal&&i>goal)yel.push(`總入量已超過今日目標 ${Math.round(goal)
 return{rows,s,i,o,net,any,m,goal,gain,fo,red,yel,lw,b,hrs,ins,est,miss:Object.keys(est).length>0}}
 const pct=x=>x===null?'':(x>=0?'+':'')+x.toFixed(1)+'%';
 const fline=()=>{const f=flow(),a=[S.risk?.length?'高風險（'+S.risk.join('、')+'）':'',K('bw0')&&'基準 '+K('bw0')+'kg',K('bw1')&&'水合後 '+K('bw1')+'kg',f.any&&`入 ${Math.round(f.i)}／出 ${Math.round(f.o)}／淨 ${Math.round(f.net)} mL`,f.gain!==null&&'體重 '+pct(f.gain),f.red.length+f.yel.length&&'警示：'+[...f.red,...f.yel].join('、')].filter(Boolean);return a.join('｜')};
-const ROWS=[['s','輸液與出入量'],['IV 速率 mL/hr','rate'],['IV 量 mL','iv','點滴量'],['皮下 SC mL','sc'],['餵食 mL','po'],['給水 mL','wa','喝水量'],['累積入量','','i'],['尿量 g（1 g≈1 mL）','ur','尿量'],['嘔吐、其他 mL','vo'],['累積出量','','o'],['s','監測'],['體重 kg','kg','體重'],['呼吸／費力','rr','呼吸數'],['肺音','lung'],['心跳','hr','心跳'],['體溫','tp','體溫'],['黏膜／CRT','mm','牙齦/CRT']],XM=['血壓','精神','疼痛','血糖','大便/嘔吐'];
+const ROWS=[['s','輸液與出入量'],['IV 速率 mL/hr','rate'],['IV 量 mL','iv','點滴量'],['皮下 SC mL','sc'],['餵食 mL','po'],['給水 mL','wa','喝水量'],['累積入量','','i'],['尿量 g（1 g≈1 mL）','ur','尿量'],['嘔吐、其他 mL','vo'],['累積出量','','o'],['s','監測'],['體重 kg','kg','體重'],['呼吸／費力','rr','呼吸數'],['心跳','hr','心跳'],['體溫','tp','體溫'],['黏膜／CRT','mm','牙齦/CRT']],XM=['血壓','精神','疼痛','血糖','大便/嘔吐'];
 const mhrs=f=>f==='SID'?[10]:f==='BID'?[10,19]:f==='TID'?[10,15,20]:f?Array.from({length:24},(_,i)=>i).filter(i=>(i-9+24)%({Q4H:4,Q2H:2,Q1H:1}[f])===0):[];
 function model(){const H=HH(),put=(hs,lab)=>{const c=H.map(()=>'');hs.forEach((h,j)=>{let i=H.indexOf(h);const x=i>=0;if(!x){if(!all())return;H.forEach((q,k)=>{if(ord(q)<=ord(h))i=k});if(i<0)i=0}const s=lab&&lab[j]?lab[j]:x?'○':'○'+h;if(!c[i].includes(s)||lab)c[i]=(c[i]+' '+s).trim()});return c};
 const G0=Object.values((S.flow??{})[K('date')||today()]||{});
