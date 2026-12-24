@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="favicon.png">
+<title>龜山院住院交接</title>
+<meta name="claude:search" content="動物醫院住院病例交接工具。填表或貼上上一班的 LINE 交接文字，修改處置後產生可貼回 LINE 的完整交接、更改處置訊息，以及按時間圈好的住院表。附輸液速率、鉀離子與 RER 計算。手機可用，金黃與深棕配色。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1412);--ink:light-dark(#2b1a16,#f6ece2);--mut:light-dark(#6f5a52,#bda99c);--line:light-dark(#e2d6cb,#46362f);--soft:light-dark(#fdf3da,#2c211a);--gold:#f0ae26;--brown:light-dark(#4a2420,#2e1613);--red:light-dark(#b3261e,#ff9a8f);--ok:light-dark(#22643b,#8fd6a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{background:var(--gold);color:#2b1a16;padding:18px max(4vw,16px) 0}
+header>div,main{max-width:1180px;margin:auto}
+h1{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1.1;margin:0 0 12px}
+h2{font-size:20px;font-weight:900;margin:0 0 10px}
+h3{font-size:16px;margin:16px 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+main{padding:20px max(0px,0px) 60px;width:min(1180px,100% - 32px)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+textarea{resize:vertical;min-height:84px;line-height:1.5}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--mut)}
+label>input,label>select,label>textarea{color:var(--ink);font-size:16px;margin-top:2px}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:500}
+.pri{background:var(--brown);color:#fff;border-color:var(--brown);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick{padding-bottom:14px}.pick select{width:auto;flex:1 1 200px;background:#fff;color:#2b1a16;border-color:#c98a10}.pick button{background:#fff;color:#2b1a16;border-color:#c98a10}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav button{border:0;border-radius:8px 8px 0 0;background:transparent;color:#2b1a16;padding:8px 2px;font-weight:700}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+section{border-bottom:1px solid var(--line);padding:18px 0}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.w2{grid-column:span 2}.w4{grid-column:1/-1}
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:32px;align-items:start}
+.side{position:sticky;top:12px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) 80px 92px minmax(0,1.5fr) minmax(0,1.6fr) auto;gap:6px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row.off input,.row.off select{text-decoration:line-through;opacity:.55}
+.row .bar{flex-wrap:nowrap;gap:4px}.row button{padding:6px 8px;font-size:14px}
+.tag{font-size:13px;font-weight:700;color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips button{min-height:36px;padding:4px 10px;font-size:14px;background:var(--soft)}
+.mon{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:16px;background:light-dark(#8cabd8,#24354d);border-radius:10px;font:inherit}
+pre>span{display:block;background:light-dark(#fff,#1b1412);color:var(--ink);padding:14px;border-radius:14px}
+.chk{list-style:none;margin:0;padding:0}.chk li{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.chk li::before{content:"待補　";color:var(--red);font-weight:700}
+.good{color:var(--ok);font-weight:700}.warn{color:var(--red);font-weight:700}
+.box{background:var(--soft);padding:14px;border-radius:8px;margin:10px 0}
+.big{font-size:28px;font-weight:900;line-height:1.2}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px;text-align:center}th{background:var(--soft)}
+td.name,th.name{text-align:left;min-width:150px;background:var(--bg);position:sticky;left:0}
+td.c{font-size:20px;line-height:1}td.t{font-size:13px;color:var(--mut)}
+tr.sec td{background:var(--brown);color:#fff;text-align:left;font-weight:700}
+small{color:var(--mut);font-size:13px}a{color:inherit}
+#back{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 18px;border-radius:8px;z-index:9}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.side{position:static}.g{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row>:nth-child(1),.row>:nth-child(6),.row>:nth-child(7){grid-column:1/-1}}
+@media print{@page{size:A4 landscape;margin:8mm}:root{color-scheme:light!important}header,.np,#msg{display:none!important}main{padding:0;width:100%}section{border:0;padding:0}table{font-size:10.5px}th,td{padding:3px;border-color:#777}td.c{font-size:15px}td.name{position:static}.scroll{overflow:visible}tr{break-inside:avoid}tr.sec td{background:#eee;color:#000}}
+</style></head><body>
+<header><div>
+<a id="back" href="./" hidden>← 回報告產生器</a>
+<h1>龜山院住院交接</h1>
+<div class="bar pick"><select id="who" aria-label="選擇病患"></select><button id="new">新病患</button><button id="del">刪除這隻</button></div>
+<nav role="tablist"><button data-tab="fill">填寫</button><button data-tab="line">LINE 訊息</button><button data-tab="sheet">住院表</button><button data-tab="fluid">輸液計算</button></nav>
+</div></header>
+<main>
+
+<div id="fill" class="cols"><div>
+<section><h2>接上一班？貼上 LINE 交接</h2>
+<p>把群組裡上一則交接整段複製，貼在這裡。讀進去之後只要改有變的地方，改過的會自動標「新／改／停」。</p>
+<textarea id="paste" aria-label="上一班的 LINE 交接文字" placeholder="在 LINE 長按上一則交接 → 複製 → 貼到這裡"></textarea>
+<div class="bar" style="margin-top:8px"><button class="pri" id="load">讀進表單</button><button id="setbase">把目前內容當作原處置</button><small id="basest"></small></div></section>
+
+<section><h2>誰、哪一隻</h2><div class="g">
+<label>日期<input id="date" data-k="date" type="date"></label>
+<label>班別<select id="shift" data-k="shift"><option>早班<option>晚班<option>關班前</select></label>
+<label>醫師<input id="doc" data-k="doc" placeholder="交班醫師"></label>
+<label>助理<input id="ast" data-k="ast" placeholder="交班助理"></label>
+<label>動物名<input id="name" data-k="name"></label>
+<label>病歷號<input id="chart" data-k="chart" inputmode="numeric"></label>
+<label>物種<select id="sp" data-k="sp"><option>貓<option>狗</select></label>
+<label>今日體重 kg<input id="kg" data-k="kg" inputmode="decimal"></label>
+<label>籠位<input id="cage" data-k="cage"></label>
+<label>狀態<select id="sev" data-k="sev"><option value="">請選擇<option>🟢 穩定<option>🟡 需密切觀察<option>🔴 不穩定</select></label>
+<label class="w2">急救意願（飼主確認過）<select id="cpr" data-k="cpr"><option value="">請選擇<option>要急救（CPR）<option>不急救（DNR，已簽署）<option>尚未確認，先急救並聯絡醫師</select></label>
+<label class="w2">診斷／問題<textarea id="dx" data-k="dx"></textarea></label>
+<label class="w2">今天的變化<textarea id="now" data-k="now" placeholder="例：上午嘔吐一次，下午精神較好、自己吃了一點"></textarea></label>
+</div></section>
+
+<section><h2>點滴</h2><div class="g">
+<label>狀態<select id="fst" data-k="fst"><option>進行中<option>暫停<option>停止<option>皮下輸液</select></label>
+<label>種類<input id="ftype" data-k="ftype" list="fl"></label>
+<label>速率 mL/hr（皮下填總量 mL）<input id="frate" data-k="frate" inputmode="decimal"></label>
+<label>加 KCl（mEq/L，總濃度）<input id="fk" data-k="fk" inputmode="decimal"></label>
+<label class="w2">留置針（位置／放置日期／狀況）<input id="iv" data-k="iv" placeholder="例：右前肢，12/23 放，順暢無腫"></label>
+<label class="w2">點滴補充<input id="fnote" data-k="fnote" placeholder="例：晚上 9 點關點滴、封管"></label>
+</div><datalist id="fl"><option>LRS<option>Plasma-Lyte A<option>0.9% NaCl<option>0.45% NaCl<option>D5W</datalist><p id="fmsg" style="margin-top:8px"></p></section>
+
+<section><h2>針劑</h2><p><small>劑量一定要寫單位（mL）。時間用 24 小時制，兩個以上用空格隔開。</small></p><div id="inj"></div><button data-add="inj">加一項針劑</button></section>
+<section><h2>口服藥</h2><div id="po"></div><button data-add="po">加一項口服藥</button></section>
+
+<section><h2>食物</h2><div class="g">
+<label>目標 % RER<input id="pct" data-k="pct" inputmode="numeric"></label>
+<label>食物熱量 kcal/mL 或 kcal/g<input id="den" data-k="den" inputmode="decimal"></label>
+<div class="w2 box" id="rer" style="margin:0"></div>
+<label class="w4">餵食內容<textarea id="food" data-k="food" placeholder="食物、每次的量、方式（自己吃／灌食／鼻胃管）、飼主有沒有準備"></textarea></label></div></section>
+
+<section><h2>監測</h2><p><small>選了頻率才會出現在交接和住院表。輸液過載高風險的病患，2024 AAHA 建議至少每 2 小時評估一次。</small></p><div class="mon" id="mon"></div></section>
+
+<section><h2>異常標準、通知誰</h2>
+<div class="chips" id="chips"></div>
+<label>出現什麼狀況要通知<textarea id="alert" data-k="alert"></textarea></label>
+<div class="g" style="margin-top:10px"><label class="w2">通知對象<input id="tell" data-k="tell" placeholder="例：先值班醫師，再主治"></label><label class="w2">聯絡不上時<input id="tell2" data-k="tell2" placeholder="例：問在場醫師"></label></div></section>
+
+<section><h2>待辦與叮嚀</h2><div class="g">
+<label class="w2">下一班要做的事（一行一項：事情／時間／負責人）<textarea id="todo" data-k="todo"></textarea></label>
+<label class="w2">注意事項<textarea id="note" data-k="note"></textarea></label>
+<label class="w4">飼主聯絡（說了什麼、下次何時聯絡）<input id="owner" data-k="owner"></label></div></section>
+</div>
+<aside class="side"><section><h2>送出前檢查</h2><ul class="chk" id="chk"></ul><button id="fillt" style="margin-top:12px;width:100%">沒寫時間的，補上預設時間</button><small>SID 19 點；BID 10、19 點；TID 10、15、20 點；QID 9、13、17、21 點。補完請核對。</small><button class="pri" data-go="line" style="margin-top:12px;width:100%">看 LINE 訊息</button></section>
+<section><small>資料只存在這台裝置的瀏覽器，不會上傳。要給下一班，請把 LINE 訊息貼到群組。</small></section></aside></div>
+
+<div id="line" hidden>
+<div class="cols"><div><section><h2>完整交接</h2><p>每天早、晚交班用。</p><pre><span id="full"></span></pre><button class="pri" data-copy="full" style="margin-top:10px">複製完整交接</button></section></div>
+<div><section><h2>更改處置</h2><label>更改原因<input id="why" data-k="why" placeholder="例：今天驗血鉀離子 2.9"></label><label style="margin:8px 0 10px">從什麼時候開始<input id="from" data-k="from" placeholder="例：今晚 7 點這次開始"></label><pre><span id="diff"></span></pre><button class="pri" data-copy="diff" style="margin-top:10px">複製更改處置</button></section>
+<section><h2>接手的人回覆</h2><pre><span id="ack"></span></pre><button data-copy="ack" style="margin-top:10px">複製覆述回覆</button></section></div></div></div>
+
+<div id="sheet" hidden><section>
+<div class="np"><h2>住院表</h2><p>○ 是該做的時間，做完打勾並簽名。數值直接寫在格子裡。</p>
+<div class="bar" style="margin-bottom:12px"><label style="width:180px">時段<select id="span" data-k="span"><option value="day">09–21 點<option value="all">24 小時</select></label><button class="pri" id="tsv">複製到 Google 試算表</button><button id="tsv2">複製成早晚欄格式</button><button id="print">列印 A4</button></div></div>
+<div id="shead"></div><div class="scroll"><table id="tb"></table></div></section></div>
+
+<div id="fluid" hidden><div class="cols"><div>
+<section><h2>脫水與維持速率</h2><p>體重和物種從「填寫」帶過來。這裡只幫忙算，最後速率由醫師決定。</p><div class="g">
+<label>脫水 %<input id="deh" data-k="deh" inputmode="decimal"></label>
+<label>幾小時補完<input id="hrs" data-k="hrs" inputmode="decimal"></label>
+<label>持續流失 mL/天<input id="loss" data-k="loss" inputmode="decimal"></label>
+<label>灌食、喝水、藥物 mL/天<input id="ent" data-k="ent" inputmode="decimal"></label></div>
+<div class="box" id="calc"></div><button id="use" class="pri">把速率帶入點滴</button></section>
+<section><h2>鉀離子</h2><div class="g"><label class="w2">今天血鉀 mEq/L<input id="ks" data-k="ks" inputmode="decimal"></label></div>
+<div class="scroll" style="margin-top:12px"><table id="ktb"></table></div><p style="margin-top:8px" id="kmsg"></p>
+<p><small>加了 KCl 的點滴不可以用來快速推注；加完要充分混勻。出處為 2013 AAHA/AAFP 工具表，2024 版的對應表格（Table 11）尚未核對。</small></p></section></div>
+<div><section><h2>休克先補循環</h2><table><tr><th>物種<th>每次推注<th>時間<tr><td>狗<td>15–20 mL/kg<td>15–30 分<tr><td>貓<td>5–10 mL/kg<td>15–30 分</table><p id="bol" style="margin-top:8px"></p><p><small>每次推完重新評估灌流再決定要不要重複。</small></p></section>
+<section><h2>輸液過載要看什麼</h2><p>體重比入院（或補足水分後）增加約 10%、呼吸變快或費力、周邊水腫：停下來通知醫師，不要等到下一班。</p><p>心臟病、少尿或腎衰竭、低白蛋白的病患，不要直接套用左邊算出來的速率。</p></section>
+<section><h2>出處</h2><p><small><a href="https://pubmed.ncbi.nlm.nih.gov/38885492/">2024 AAHA 犬貓輸液指引</a>：維持量狗 60、貓 40 mL/kg/天，扣掉腸道與藥物水分；缺水量 12–24 小時補足；推注量；過載監測。<br><a href="https://www.aaha.org/wp-content/uploads/globalassets/02-guidelines/fluid-therapy/fluidtherapy_tipsheet.pdf">2013 AAHA/AAFP 工具表</a>：KCl 添加量、上限 0.5 mEq/kg/hr。<br>RER = 70 × 體重<sup>0.75</sup>。交接欄位參考 I-PASS 與院內閉環溝通規定。</small></p></section></div></div></div>
+</main><div id="msg" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=v=>{const n=parseFloat(v);return isFinite(n)?n:0},uid=()=>Math.random().toString(36).slice(2,9),cl=o=>JSON.parse(JSON.stringify(o));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const MON=['體重','心跳','呼吸數','體溫','血壓','牙齦/CRT','精神','疼痛','血糖','尿量','大便/嘔吐','進食量','喝水量','點滴量'],MF=['','SID','BID','TID','Q4H','Q2H','Q1H'];
+const RT=['','SC','IV','IM','PO','CRI'],FQ=['','SID','BID','TID','QID','Q2D','Q3D','PRN','CRI','STAT'],DT={SID:'19:00',BID:'10:00 19:00',TID:'10:00 15:00 20:00',QID:'09:00 13:00 17:00 21:00'},CNT={SID:1,BID:2,TID:3,QID:4};
+const CH=['呼吸數持續上升或變費力','精神變差、叫不太起來','再次嘔吐或作嘔','牙齦變白或變黃','體重比入院增加約 10%','沒有尿','留置針處腫脹或漏液','抽搐'];
+const R=(n,d,r,f,t,x)=>({id:uid(),n,d,r,f,t,x:x||'',stop:false});
+const blank=()=>({id:uid(),k:{date:today(),shift:new Date().getHours()<15?'早班':'晚班',sp:'貓',fst:'進行中',hrs:'24',span:'day'},inj:[],po:[],mon:{},base:null});
+const demo=()=>{const s=blank();Object.assign(s.k,{shift:'晚班',doc:'王醫師',ast:'小林',name:'小虎（示範）',kg:'4.2',cage:'貓 2',sev:'🟡 需密切觀察',cpr:'要急救（CPR）',dx:'黃疸、貧血、低血鉀',now:'上午嘔吐一次，下午精神較好',ftype:'LRS',frate:'9',fk:'28',iv:'右前肢，昨天放，順暢無腫',pct:'90',den:'1',food:'ICU 流質分 4 次慢慢灌，灌完用濕紗布清潔嘴巴',alert:'再次嘔吐或作嘔\n呼吸數持續上升或變費力',tell:'值班醫師',tell2:'問在場醫師',todo:'胸腔 X-ray、驗血／明早 10 點／早班醫師',note:'屁股和嘴巴多清潔',ks:'3.2',deh:'5'});
+s.inj=[R('Baytril','0.4 mL（稀釋到 3 mL）','SC','SID','19:00'),R('Cefazolin','0.85 mL','IV','BID','10:00 20:00','需稀釋')];s.po=[R('胃乳','2 mL','PO','TID','10:00 15:00 20:00','飯前'),R('鉀寶','3 mL','PO','BID','10:00 19:00')];s.mon={體重:'BID',呼吸數:'Q4H',體溫:'BID',心跳:'BID',進食量:'TID',尿量:'BID',點滴量:'BID'};
+s.base=cl({k:s.k,inj:s.inj,po:s.po,mon:s.mon});return s};
+let DB,S;const KEY='guishan-handover-v1';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
+const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,2600)};
+const K=k=>String(S.k[k]??'').trim(),md=()=>{const [,m,d]=(K('date')||today()).split('-');return +m+'/'+ +d},times=r=>(r.t||'').split(/[\s,、，]+/).filter(Boolean);
+
+const sig=r=>[r.n,r.d,r.r,r.f,r.t,r.x].join('|'),old=(sec,r)=>S.base&&S.base[sec].find(o=>o.id===r.id);
+const tag=(sec,r)=>!S.base?(r.stop?'停':''):r.stop?'停':!old(sec,r)?'新':sig(old(sec,r))!==sig(r)?'改':'';
+const rt=r=>[r.n+(r.d?' '+r.d:''),'→',r.r,r.f,r.t?'('+times(r).join('、')+')':'',r.x?'※'+r.x:''].filter(Boolean).join(' ').replace(/→$/,'').trim();
+const fluid=(k=S.k)=>{const v=x=>String(k[x]??'').trim(),off=/暫停|停止/.test(k.fst);return off?k.fst+(v('fnote')?'，'+v('fnote'):''):[k.fst,v('ftype'),v('frate')&&v('frate')+(k.fst==='皮下輸液'?' mL':' mL/hr'),N(k.fk)&&'加 KCl '+v('fk')+' mEq/L',v('fnote')].filter(Boolean).join('，')};
+const monL=m=>{const g={};for(const n of MON)if(m[n])(g[m[n]]??=[]).push(n);return MF.filter(f=>g[f]).map(f=>'- '+g[f].join('、')+' '+f)};
+const li=t=>t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>/^[-–—•]/.test(x)?x:'- '+x).join('\n');
+function full(){const a=[],p=(l,k)=>K(k)&&a.push(l+'：'+K(k).replace(/\n+/g,'；')),sec=(t,b)=>b&&a.push('',t+'：',b);
+a.push('【住院交接】'+md()+' '+K('shift'));p('狀態','sev');p('醫師','doc');p('助理','ast');p('動物名','name');
+a.push('資料：'+[K('sp'),K('kg')&&K('kg')+'kg',K('chart')&&'病歷'+K('chart'),K('cage')&&'籠位'+K('cage')].filter(Boolean).join('｜'));p('急救','cpr');p('診斷','dx');p('今日變化','now');
+a.push('','點滴：'+fluid());p('留置針','iv');
+for(const [s,t] of [['inj','針劑'],['po','口服藥']])sec(t,S[s].filter(r=>r.n).map(r=>'- '+(tag(s,r)?'【'+tag(s,r)+'】':'')+rt(r)).join('\n'));
+sec('食物',[K('food'),N(K('kg'))&&K('pct')&&`RER 約 ${rer()} 大卡，目標 ${K('pct')}% 約 ${goal()} 大卡`].filter(Boolean).map(li).join('\n'));
+sec('監測',monL(S.mon).join('\n'));sec('異常要通知',li(K('alert')));p('通知對象','tell');p('聯絡不上','tell2');sec('待辦',li(K('todo')));sec('注意事項',li(K('note')));if(K('owner')){a.push('');p('飼主聯絡','owner')}
+a.push('','請接手同仁覆述後回覆「收到」');return a.join('\n')}
+const FN={sev:'狀態',cpr:'急救',dx:'診斷',iv:'留置針',food:'食物',pct:'目標 %RER',alert:'異常要通知',tell:'通知對象',todo:'待辦',note:'注意事項'};
+function diff(){if(!S.base)return'還沒有原處置可以比較。\n先貼上上一班的交接，或按「把目前內容當作原處置」。';const c=[],b=S.base;
+if(fluid(b.k)!==fluid())c.push('- 【改】點滴：'+fluid(b.k)+' ➜ '+fluid());
+for(const s of['inj','po']){for(const r of S[s]){const t=tag(s,r),o=old(s,r);if(!t||!r.n)continue;c.push(t==='改'?`- 【改】${rt(o)}\n   ➜ ${rt(r)}`:`- 【${t}】${rt(r)}`)}for(const o of b[s])if(!S[s].some(r=>r.id===o.id))c.push('- 【停】'+rt(o))}
+if(monL(b.mon).join()!==monL(S.mon).join())c.push('- 【改】監測：\n'+(monL(S.mon).join('\n')||'- 全部停止'));
+for(const k in FN){const o=String(b.k[k]??'').trim();if(o!==K(k))c.push(`- 【改】${FN[k]}：${(K(k)||'取消').replace(/\n+/g,'；')}`)}
+if(!c.length)return'目前和原處置一樣，沒有更改。';const h=new Date();
+return['【更改處置】'+(h.getMonth()+1)+'/'+h.getDate()+' '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0'),'動物名：'+K('name'),K('cage')?'籠位：'+K('cage'):null,'醫師：'+K('doc'),'',...c,'',K('why')?'原因：'+K('why'):null,'開始時間：'+(K('from')||'（請填寫）'),'其他處置不變。','','請接手同仁覆述後回覆「收到」，並更新住院表'].filter(x=>x!==false&&x!==null).filter((x,i,a)=>!(x===''&&a[i-1]==='')).join('\n')}
+const ack=()=>`【收到】${K('name')} ${md()} ${K('shift')}\n接手人：\n現在狀況：\n下一步要做：\n完成時間：\n有疑問的地方：`;
+
+const rer=()=>Math.round(70*N(K('kg'))**.75),goal=()=>Math.round(70*N(K('kg'))**.75*N(K('pct'))/100);
+const kload=()=>N(K('kg'))?N(K('frate'))*N(K('fk'))/1000/N(K('kg')):0,run=()=>K('fst')==='進行中';
+const U=/^(約)?\d[\d.\/]*\s*(ml|cc|#|顆|錠|粒|mg|mcg|μg|ug|g\b|iu|u\b|包|滴|cap|tab|kg)/i;
+function checks(){const c=[];for(const[k,t]of[['name','動物名'],['doc','醫師'],['ast','助理'],['kg','今日體重'],['sev','狀態'],['cpr','急救意願']])if(!K(k))c.push(t);
+if(run()&&(!K('ftype')||!N(K('frate'))))c.push('點滴種類或速率');if(kload()>.5)c.push(`KCl 輸注 ${kload().toFixed(2)} mEq/kg/hr，超過上限 0.5`);if(run()&&!K('iv'))c.push('留置針位置與狀況');
+for(const s of['inj','po'])for(const r of S[s]){if(r.stop)continue;const n=r.n||'未命名藥物';if(!r.n)c.push((s==='inj'?'針劑':'口服藥')+'有一列沒寫藥名');if(!r.d)c.push(n+'：劑量');else if(!U.test(r.d))c.push(n+'：劑量單位（目前寫「'+r.d+'」）');if(s==='inj'&&!r.r)c.push(n+'：給藥途徑');if(!r.f)c.push(n+'：頻率');else if(CNT[r.f]&&times(r).length!==CNT[r.f])c.push(`${n}：${r.f} 要 ${CNT[r.f]} 個時間，現在有 ${times(r).length} 個`);if(times(r).some(t=>!/^([01]?\d|2[0-3])(:[0-5]\d)?$/.test(t)))c.push(n+'：時間格式要像 19:00');if(/Q[23]D/.test(r.f)&&!r.x)c.push(n+'：下次給藥日期（寫在備註）');if(r.f==='PRN'&&!r.x)c.push(n+'：什麼情況給、一天最多幾次');if(r.n&&(K('note')+K('alert')).toLowerCase().includes(r.n.toLowerCase()))c.push(n+'：排定和需要時都有寫，請註明一天總量上限')}
+const ns=[...S.inj,...S.po].filter(r=>r.n&&!r.stop).map(r=>r.n.toLowerCase());for(const n of new Set(ns.filter((x,i)=>ns.indexOf(x)!==i)))c.push(n+' 重複開立，請確認');
+if(!K('alert'))c.push('異常標準');if(!K('tell'))c.push('通知對象');if(!Object.values(S.mon).some(Boolean))c.push('監測項目');return c}
+
+const hr=t=>parseInt(t,10);
+function grid(ap){const meds=[...S.inj,...S.po].filter(r=>r.n&&!r.stop);let H=[];if(!ap){const a=K('span')==='all'?0:9,b=K('span')==='all'?23:21;for(let i=a;i<=b;i++)H.push(i);meds.forEach(r=>times(r).forEach(t=>{const h=hr(t);if(h>=0&&h<24&&!H.includes(h))H.push(h)}));H.sort((x,y)=>x-y)}
+const at=(hs,txt)=>ap?[hs.some(h=>h<12)?'○':'',hs.some(h=>h>=12)?'○':'']:H.map(h=>hs.includes(h)?(txt?txt[hs.indexOf(h)]:'○'):''),mh=f=>f==='SID'?[10]:f==='BID'?[10,19]:f==='TID'?[10,15,20]:Array.from({length:24},(_,i)=>i).filter(i=>(i-9)%({Q4H:4,Q2H:2,Q1H:1}[f])===0&&(ap||H.includes(i)));
+const col=ap?[md()+' (AM)',md()+' (PM)']:H.map(String),rows=[];
+rows.push(['s','監測']);MON.filter(n=>S.mon[n]).forEach(n=>rows.push([n+' '+S.mon[n],...at(mh(S.mon[n]))]));
+rows.push(['s','點滴']);rows.push([fluid(),...col.map(()=>'')]);
+for(const[s,t]of[['inj','針劑'],['po','口服藥']]){const L=S[s].filter(r=>r.n&&!r.stop);if(!L.length)continue;rows.push(['s',t]);L.forEach(r=>{const v=times(r).filter(t=>/^\d/.test(t)),hs=v.map(hr),m=v.map(t=>/:[0-5]\d$/.test(t)&&!/:00$/.test(t)?'○'+t.slice(-3):'○');const c=at(hs,m);if(!v.length)c[0]=r.f||'時間未填';rows.push([[r.n,r.d,r.r,r.f,r.x&&'※'+r.x].filter(Boolean).join(' '),...c])})}
+rows.push(['s','食物與處置']);if(K('food'))rows.push([K('food').replace(/\n+/g,'；')+(goal()?`（目標 ${goal()} 大卡）`:''),...col.map(()=>'')]);K('todo').split('\n').filter(x=>x.trim()).forEach(x=>rows.push([x.trim(),...col.map(()=>'')]));rows.push(['執行者簽名',...col.map(()=>'')]);return{col,rows}}
+const tsv=ap=>{const g=grid(ap),q=x=>/^[=+\-@]/.test(x)?"'"+x:x;return[[`${K('name')} ${K('kg')}kg ${K('chart')} ${K('dx').replace(/\s+/g,' ')}`],['項目',...g.col],...g.rows.map(r=>r[0]==='s'?['■ '+r[1]]:r)].map(r=>r.map(x=>q(String(x).replace(/[\t\n]/g,' '))).join('\t')).join('\n')};
+
+function rows(sec){$(sec).innerHTML=S[sec].map(r=>{const o=(L,v)=>[...new Set([...L,v||''])].map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)||'—'}</option>`).join(''),i=(k,p)=>`<input id="${r.id}${k}" data-r="${k}" value="${esc(r[k])}" placeholder="${p}" aria-label="${p}">`;
+return`<div class="row${r.stop?' off':''}" data-sec="${sec}" data-id="${r.id}">${i('n','藥名')}${i('d','劑量＋單位')}<select id="${r.id}r" data-r="r" aria-label="途徑">${o(RT,r.r)}</select><select id="${r.id}f" data-r="f" aria-label="頻率">${o(FQ,r.f)}</select>${i('t','時間 10:00 19:00')}${i('x','備註')}<div class="bar"><button data-stop>${r.stop?'恢復':'停用'}</button><button data-rm aria-label="刪除這列">刪</button><span class="tag">${tag(sec,r)}</span></div></div>`}).join('')}
+function form(){document.querySelectorAll('[data-k]').forEach(e=>{e.value=S.k[e.dataset.k]??(e.tagName==='SELECT'?e.options[0].value:'')});rows('inj');rows('po');$('mon').innerHTML=MON.map((n,i)=>`<label>${n}<select id="mon${i}" data-m="${n}">${MF.map(f=>`<option value="${f}"${S.mon[n]===f?' selected':''}>${f||'不監測'}</option>`).join('')}</select></label>`).join('');out()}
+function out(){$('who').innerHTML=DB.list.map(p=>`<option value="${p.id}"${p.id===S.id?' selected':''}>${esc(p.k.name||'未命名')}${p.k.cage?'・'+esc(p.k.cage):''}</option>`).join('');
+const c=checks();$('chk').innerHTML=c.map(x=>`<li>${esc(x)}</li>`).join('')||'';$('chk').className=c.length?'chk':'chk good';if(!c.length)$('chk').textContent='都填好了，可以送出。';
+$('basest').textContent=S.base?'已有原處置，改過的會標記。':'目前沒有原處置可比較。';
+document.querySelectorAll('.row').forEach(e=>{const r=S[e.dataset.sec].find(x=>x.id===e.dataset.id);if(r)e.querySelector('.tag').textContent=tag(e.dataset.sec,r)});
+const kg=N(K('kg')),kl=kload();$('fmsg').innerHTML=run()&&kg&&N(K('frate'))?`約 ${(N(K('frate'))/kg).toFixed(1)} mL/kg/hr`+(kl?`，KCl <span class="${kl>.5?'warn':'good'}">${kl.toFixed(2)} mEq/kg/hr</span>（上限 0.5，口服鉀另計）`:''):'';
+$('rer').innerHTML=kg?`RER 約 <b>${rer()}</b> 大卡`+(N(K('pct'))?`，目標約 <b>${goal()}</b> 大卡`:'')+(N(K('pct'))&&N(K('den'))?`，約 <b>${Math.round(goal()/N(K('den')))}</b> mL 或 g／天`:''):'填體重後會算 RER';
+$('full').textContent=full();$('diff').textContent=diff();$('ack').textContent=ack();
+const g=grid();$('shead').innerHTML=`<h2>${esc(K('name')||'未命名')}　${esc(md())}　${esc(K('sp'))} ${esc(K('kg'))} kg</h2><p>${esc([K('chart')&&'病歷 '+K('chart'),K('cage')&&'籠位 '+K('cage'),'醫師 '+K('doc'),K('sev'),K('cpr')].filter(Boolean).join('　'))}<br>${esc('診斷：'+K('dx'))}<br><b>${esc('異常：'+K('alert').replace(/\n+/g,'；')+'　通知：'+K('tell'))}</b></p>`;
+$('tb').innerHTML=`<tr><th class="name">項目</th>${g.col.map(h=>`<th>${h}</th>`).join('')}</tr>`+g.rows.map(r=>r[0]==='s'?`<tr class="sec"><td colspan="${g.col.length+1}">${r[1]}</td></tr>`:`<tr><td class="name">${esc(r[0])}</td>${r.slice(1).map(x=>`<td class="${x==='○'?'c':'t'}">${esc(x)}</td>`).join('')}</tr>`).join('');
+const cat=K('sp')==='貓',mt=(cat?40:60)*kg,ent=N(K('ent')),net=Math.max(0,mt-ent),de=kg*N(K('deh'))*10,hs=N(K('hrs'))||24,ls=N(K('loss')),rate=net/24+de/hs+ls/24;calc=rate;
+$('calc').innerHTML=kg?`<div class="big">${rate.toFixed(1)} mL/hr</div>前 ${hs} 小時，約 ${(rate/kg).toFixed(1)} mL/kg/hr<br>維持 ${Math.round(mt)}${ent?` − 腸道與藥物 ${ent}`:''} mL/天 → ${(net/24).toFixed(1)} mL/hr<br>缺水 ${Math.round(de)} mL ÷ ${hs} 小時 → ${(de/hs).toFixed(1)} mL/hr<br>持續流失 → ${(ls/24).toFixed(1)} mL/hr<br><b>補完後改回約 ${((net+ls)/24).toFixed(1)} mL/hr</b>`+(hs<12||hs>24?'<br><span class="warn">指引建議 12–24 小時補足</span>':'')+(N(K('deh'))>12?'<br><span class="warn">脫水超過 12%，請先評估休克</span>':''):'請先在「填寫」輸入體重';
+const ks=N(K('ks')),KT=[[0,2,'≤2.0',80,6],[2,2.5,'2.1–2.5',60,8],[2.5,3,'2.6–3.0',40,12],[3,3.5,'3.1–3.5',28,18],[3.5,5,'3.6–5.0',20,25]];$('ktb').innerHTML='<tr><th>血鉀<th>每 1 L 的 KCl mEq<th>最快速率 mL/kg/hr'+(kg?'<th>這隻最快 mL/hr':'')+KT.map(t=>`<tr${ks>t[0]&&ks<=t[1]?' style="background:var(--gold);color:#2b1a16;font-weight:700"':''}><td>${t[2]}<td>${t[3]}<td>${t[4]}${kg?'<td>'+Math.round(t[4]*kg):''}`).join('');$('kmsg').textContent=ks>5?'血鉀高於 5.0，不要加鉀，請通知醫師。':'';
+$('bol').textContent=kg?`這隻 ${kg} kg：每次 ${Math.round(kg*(cat?5:15))}–${Math.round(kg*(cat?10:20))} mL`:'';save()}
+let calc=0;
+
+const T2=s=>[...s.matchAll(/(早上|上午|中午|下午|晚上|凌晨)?\s*(\d{1,2})(?:[:：](\d{2})|點(半)?)/g)].map(m=>{let h=+m[2];if(/下午|晚上/.test(m[1])&&h<12)h+=12;if(m[1]==='中午'&&h<11)h+=12;return String(h).padStart(2,'0')+':'+(m[3]||(m[4]?'30':'00'))}).join(' ');
+function med(l){let s=l.replace(/^[-–—•・]\s*/,'').replace(/^【[新改]】/,'').trim();if(/^【停】/.test(s)||!s)return null;let x='',t='',f='',r='',d='';
+const n0=s.indexOf('※');if(n0>=0){x=s.slice(n0+1).trim();s=s.slice(0,n0)}
+s=s.replace(/[（(]([^（()）]*)[)）]/g,(m,a)=>{const q=T2(a);if(q){t=(t+' '+q).trim();return' '}if(/^\s*\d[\d.]*\s*(ml|cc|#|顆|mg|包)/i.test(a)){if(/\d\s*(ml|#|顆|mg)\s*$/i.test(s.slice(0,s.indexOf(m))))return m;d=a.trim();return' '}if(/稀釋/.test(a))return m;x=(x+' '+a).trim();return' '});
+s=s.replace(/\b(SID|BID|TID|QID|EOD|Q\d+D|Q\d+H|PRN|CRI|STAT)\b/i,m=>{f=m.toUpperCase();if(f==='EOD')f='Q2D';return' '}).replace(/(^|[\s→])(SC|SQ|IV|IM|PO)(?=\s|$)/i,(m,a,b)=>{r=b.toUpperCase().replace('SQ','SC');return' '});
+s=s.replace(/飯前|飯後|隨餐|空腹|需稀釋|慢推/g,m=>{x=(x+' '+m).trim();return' '}).replace(/→|->/g,' ').replace(/\s+/g,' ').trim();
+if(!d){const m=s.match(/(^|[\s\u4e00-\u9fff])(\d[\d.]*.*)$/);if(m){d=m[2].trim();s=s.slice(0,m.index+m[1].length).trim()}}
+return R(s,d,r,f,t,x)}
+function read(txt){const s=blank(),k=s.k;let sec='';const add=(q,v)=>k[q]=k[q]?k[q]+'\n'+v:v,one={狀態:'sev',醫師:'doc',助理:'ast',動物名:'name',急救:'cpr',診斷:'dx',今日變化:'now',留置針:'iv',通知對象:'tell',聯絡不上:'tell2',飼主聯絡:'owner'},multi={食物:'food',異常要通知:'alert',待辦:'todo',注意事項:'note'};
+for(const raw of txt.split('\n')){const l=raw.trim();if(!l||/^請接手同仁/.test(l))continue;const m=l.match(/^([\u4e00-\u9fff]{2,6})\s*[：:]\s*(.*)$/),h=m&&m[1],v=m&&m[2].trim();
+if(one[h]){k[one[h]]=v;sec='';continue}if(multi[h]){sec=multi[h];if(v)add(sec,v);continue}
+if(h==='資料'){sec='';for(const p of v.split('｜')){if(/^[貓狗]$/.test(p))k.sp=p;else if(/kg$/i.test(p))k.kg=String(N(p));else if(/^病歷/.test(p))k.chart=p.slice(2);else if(/^籠位/.test(p))k.cage=p.slice(2)}continue}
+if(h==='點滴'){sec='';k.fst=/暫停/.test(v)?'暫停':/停止/.test(v)?'停止':/皮下/.test(v)?'皮下輸液':'進行中';const P=v.split('，').filter(p=>p!==k.fst);const rest=[];for(const p of P){let q;if(q=p.match(/KCl\s*([\d.]+)/i))k.fk=q[1];else if(q=p.match(/^([^\d]*?)\s*([\d.]+)\s*ml(\s*\/\s*h(r)?)?$/i)){k.frate=q[2];if(q[1].trim())k.ftype=q[1].trim()}else if(!k.ftype&&!/暫停|停止/.test(k.fst)&&!rest.length)k.ftype=p;else rest.push(p)}k.fnote=rest.join('，');continue}
+if(h==='針劑'){sec='inj';continue}if(h==='口服藥'||h==='口服'){sec='po';continue}if(h==='監測'){sec='mon';continue}
+if(sec==='inj'||sec==='po'){const r=med(l);if(r)s[sec].push(r)}else if(sec==='mon'){const q=l.replace(/^-\s*/,'').match(/^(.*)\s(\S+)$/);if(q&&MF.includes(q[2]))q[1].split('、').forEach(n=>{if(MON.includes(n))s.mon[n]=q[2]})}
+else if(sec){const q=l.match(/^-?\s*RER 約.*目標\s*([\d.]+)%/);if(sec==='food'&&q)k.pct=q[1];else add(sec,l.replace(/^[-–—•]\s*/,''))}}
+if(k.sev&&!/^[🟢🟡🔴]/u.test(k.sev))delete k.sev;
+s.base=cl({k:s.k,inj:s.inj,po:s.po,mon:s.mon});return s}
+
+const go=t=>{if(!['fill','line','sheet','fluid'].includes(t))t='fill';for(const x of['fill','line','sheet','fluid'])$(x).hidden=x!==t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));go.t=t;scrollTo(0,0)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);say('已複製，可以貼上了')}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();say(ok?'已複製，可以貼上了':'複製被擋住了，請長按文字手動複製')}};
+const upd=e=>{const t=e.target,d=t.dataset;if(d.k)S.k[d.k]=t.value;else if(d.m)S.mon[d.m]=t.value;else if(d.r){const b=t.closest('.row'),r=S[b.dataset.sec].find(x=>x.id===b.dataset.id);r[d.r]=t.value;if(d.r==='f'&&!r.t&&DT[t.value]){r.t=DT[t.value];b.querySelector('[data-r=t]').value=r.t}}else return;out()};
+document.addEventListener('input',upd);
+$('who').addEventListener('change',e=>{S=DB.list.find(p=>p.id===e.target.value);DB.cur=S.id;form()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab||d.go)return go(d.tab||d.go);if(d.copy)return copy($(d.copy).textContent);if(d.add){S[d.add].push(R('','',d.add==='po'?'PO':'','','',''));rows(d.add);out();$(S[d.add].at(-1).id+'n').focus();return}
+if(d.chip!==undefined){S.k.alert=[K('alert'),CH[d.chip]].filter(Boolean).join('\n');$('alert').value=S.k.alert;return out()}
+const w=b.closest('.row');if(w){const s=w.dataset.sec,i=S[s].findIndex(x=>x.id===w.dataset.id);if('stop'in d)S[s][i].stop=!S[s][i].stop;else if('rm'in d)S[s].splice(i,1);rows(s);return out()}
+if(b.id==='new'){S=blank();DB.list.push(S);DB.cur=S.id;form();go('fill');say('已新增，請填寫')}
+if(b.id==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再按一次確定刪除';setTimeout(()=>{delete b.dataset.sure;b.textContent='刪除這隻'},3000);return}delete b.dataset.sure;b.textContent='刪除這隻';DB.list=DB.list.filter(p=>p!==S);if(!DB.list.length)DB.list.push(blank());S=DB.list[0];DB.cur=S.id;form();say('已從這台裝置刪除')}
+if(b.id==='load'){const t=$('paste').value;if(!t.trim())return say('請先貼上交接文字');if(/更改處置/.test(t.split('\n')[0]))return say('這是「更改處置」訊息，請貼完整交接');const s=read(t);if(!s.k.name&&!s.inj.length&&!s.po.length)return say('讀不到內容，請確認有「動物名：」「針劑：」這些標題');const i=DB.list.findIndex(p=>p.k.name&&p.k.name===s.k.name&&!(p.k.chart&&s.k.chart&&p.k.chart!==s.k.chart));if(i>=0){const o=DB.list[i];s.id=o.id;for(const q of['chart','cage','kg','sp','den'])if(o.k[q]&&(!s.k[q]||q==='sp'&&!/｜/.test(t)))s.k[q]=o.k[q];s.base=cl({k:s.k,inj:s.inj,po:s.po,mon:s.mon});DB.list[i]=s}else DB.list.push(s);S=s;DB.cur=s.id;$('paste').value='';form();say(`讀到 ${s.inj.length} 項針劑、${s.po.length} 項口服藥，請逐項核對`)}
+if(b.id==='setbase'){S.base=cl({k:S.k,inj:S.inj.filter(r=>!r.stop),po:S.po.filter(r=>!r.stop),mon:S.mon});for(const s of['inj','po'])S[s]=S[s].filter(r=>!r.stop);form();say('已記下，之後改的會標記')}
+if(b.id==='fillt'){let n=0;for(const s of['inj','po'])for(const r of S[s])if(!r.stop&&!r.t&&DT[r.f]){r.t=DT[r.f];n++}form();say(n?`補了 ${n} 項，請核對時間`:'沒有需要補的')}
+if(b.id==='use'){if(!K('kg'))return say('請先填體重');S.k.frate=calc.toFixed(1);S.k.fst='進行中';form();say('已帶入點滴速率，請醫師確認')}
+if(b.id==='tsv')copy(tsv());if(b.id==='tsv2')copy(tsv(true));if(b.id==='print')print()});
+$('chips').innerHTML=CH.map((c,i)=>`<button data-chip="${i}">＋${c}</button>`).join('');
+let framed=true;try{void top.location.href;framed=false}catch{}$('back').hidden=framed||!/handover\.html$/.test(location.pathname);$('print').hidden=framed;
+const start=d=>{DB=d?.DB;if(!DB?.list?.length)try{DB=JSON.parse(localStorage.getItem(KEY))}catch{}if(!DB?.list?.length){const s=demo();DB={cur:s.id,list:[s]}}S=DB.list.find(p=>p.id===DB.cur)||DB.list[0];form();if(d?.paste)$('paste').value=d.paste;go(d?.tab||'fill')};
+const hot=window.claude?.hot;hot?.snapshot(()=>({DB,tab:go.t,paste:$('paste').value}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
