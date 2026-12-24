@@ -553,6 +553,7 @@ details summary{cursor:pointer;font-weight:700}
     <button class="tab" role="tab" id="tab-abd" data-kind="abd" aria-selected="true">腹部超音波</button>
     <button class="tab" role="tab" id="tab-card" data-kind="card" aria-selected="false">心臟超音波</button>
     <button class="tab" role="tab" id="tab-hc" data-kind="hc" aria-selected="false">健康檢查</button>
+    <button class="tab" role="tab" id="btn-handover" aria-selected="false">住院交接表</button>
     <button class="tab" role="tab" id="tab-pup" data-kind="pup" aria-selected="false">幼犬貓手冊</button>
     <button class="tab" role="tab" id="tab-eye" data-kind="eye" aria-selected="false">眼科檢查</button>
     <button class="tab" role="tab" id="tab-dent" data-kind="dent" aria-selected="false">牙科報告</button>
@@ -563,8 +564,6 @@ details summary{cursor:pointer;font-weight:700}
     <button class="btn primary" id="btn-pdf" hidden>下載 PDF</button>
     <button class="btn" id="btn-docx" hidden>下載 Word</button>
     <button class="btn" id="btn-html" hidden>下載 HTML</button>
-    <button class="btn" id="btn-handover">住院交接</button>
-    <button class="btn" id="btn-flow">輸液監測表</button>
     <div class="guide" id="guide"><button class="btn" id="btn-guide" aria-haspopup="true" aria-expanded="false">▶ 使用說明 ▾</button><div class="gmenu" id="gmenu" hidden><div class="gh">3 分鐘影片，點章節從那裡開始播</div><button data-gt="0"><span>完整影片</span><small>0:00</small></button><button data-gt="8"><span>畫面介紹</span><small>0:08</small></button><button data-gt="17"><span>健康檢查</span><small>0:17</small></button><button data-gt="42.5"><span>腹部超音波</span><small>0:42</small></button><button data-gt="63.5"><span>心臟超音波</span><small>1:03</small></button><button data-gt="83.5"><span>眼科檢查</span><small>1:23</small></button><button data-gt="96.5"><span>牙科報告</span><small>1:36</small></button><button data-gt="112"><span>營養建議</span><small>1:52</small></button><button data-gt="137"><span>糖尿病照顧</span><small>2:17</small></button><button data-gt="162.5"><span>幼犬貓手冊</span><small>2:42</small></button><button data-gt="175.5"><span>下載與複製</span><small>2:55</small></button></div></div>
     <button class="btn" id="btn-copy">複製內容（含格式）</button>
     <button class="btn" id="btn-text">複製純文字</button>
@@ -2767,9 +2766,9 @@ function renderEye(){
 /* ---- 匯入眼科資料：.json 資料檔（完整還原）、紙本檢查表照片／舊報告 PDF／病歷截圖（AI 讀取） ---- */
 const EYE_ONLY=!!window.US_EYE_ONLY;
 // 住院交接 (handover.html, source: ../guishan-handover/index.html): own page on the web, overlay inside a sandboxed viewer.
-(function(){for(const [id,url] of [['btn-handover','handover.html'],['btn-flow','handover.html#flow']]){const b=document.getElementById(id);if(!b)continue;if(EYE_ONLY){b.remove();continue}
+(function(){for(const [id,url] of [['btn-handover','handover.html']]){const b=document.getElementById(id);if(!b)continue;if(EYE_ONLY){b.remove();continue}
 let sand=false;try{void window.top.location.href}catch(e){sand=true}
-b.addEventListener('click',()=>{if(!sand){location.href=url.replace('.html','.html?v=20261224b');return}
+b.addEventListener('click',()=>{if(!sand){location.href=url.replace('.html','.html?v=20261224c');return}
 const o=document.createElement('div');o.className='hand';o.innerHTML='<button class="btn" type="button">← 回報告產生器</button><iframe title="龜山院住院交接" allow="clipboard-write"></iframe>';o.lastChild.src=url;o.firstChild.onclick=()=>o.remove();document.body.append(o)})}})();
 (function(){const g=document.getElementById('guide');if(!g)return;if(window.US_EYE_ONLY){g.remove();return}
 const b=document.getElementById('btn-guide'),m=document.getElementById('gmenu'),ov=document.getElementById('gvid'),v=document.getElementById('gvideo');
